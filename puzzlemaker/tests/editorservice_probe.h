@@ -651,6 +651,160 @@ struct EditorServiceProbe
 		void MouseReleaseMMB( QMouseEvent * ) override { routes += "m"; }
 	};
 
+	static void CheckWheel()
+	{
+		auto &service = g_PuzzleMaker;
+		Viewport view( *service.m_window->m_pViewport );
+		const auto saved = g_nOpState;
+		const auto center = g_TestChamber.m_ivChamberSize.ToQVector3D() * 0.5f;
+		view.m_widgetWidth = 800;
+		view.m_widgetHeight = 600;
+		view.minCameraDistance = 10;
+		view.maxCameraDistance = 40;
+		view.m_bExtrudeModifier = false;
+		auto wheel = [&]( int mode, int delta, int x, bool ctrl ) {
+			view.m_zoomToMouseMode = mode;
+			QWheelEvent event( QPoint( x, 240 ), delta, ctrl ? Qt::ControlModifier : Qt::NoModifier );
+			view.CQP2EditorViewport::wheelEvent( &event );
+		};
+
+		view.cameraDistance = 20;
+		g_nOpState = VWPT_PRESS_ORBIT;
+		wheel( 0, 120, 400, true );
+		bool gated = view.cameraDistance == 20 && view.m_controlHeld;
+		g_nOpState = VWPT_PRESS_PAN;
+		wheel( 0, -120, 400, false );
+		gated &= view.cameraDistance == 20 && !view.m_controlHeld;
+
+		g_nOpState = OPRT_READY;
+		view.m_camera.Update( center, 20, 0, 0, 26, 20, 1, 150, 800, 600 );
+		wheel( 0, 240, 460, false );
+		bool limits = view.cameraDistance == 17 && ( view.m_camera.pivot - center ).lengthSquared() == 0;
+		view.cameraDistance = 11;
+		wheel( 0, 120, 460, false );
+		limits &= view.cameraDistance == 10;
+		view.cameraDistance = 39;
+		wheel( 0, -240, 460, false );
+		limits &= view.cameraDistance == 40;
+
+		unsigned mask = 0;
+		auto sample = [&]( int mode, int delta, int x, bool ctrl ) {
+			view.cameraDistance = 20;
+			view.m_camera.Update( center, 20, 0, 0, 26, 20, 1, 150, 800, 600 );
+			wheel( mode, delta, x, ctrl );
+			mask = 2 * mask + ( ( view.m_camera.pivot - center ).lengthSquared() > 0.00001f );
+		};
+		sample( 0, 120, 500, true );
+		sample( 2, 120, 500, false );
+		sample( 2, 120, 500, true );
+		sample( 1, 120, 500, false );
+		sample( 1, -120, 519, false );
+		sample( 1, -120, 539, false );
+		sample( 1, 60, 540, false );
+		sample( 1, 60, 560, false );
+		Msg( "LINKED_FLOW wheel_gates=%d limits=%d targets=%02x distance=%.4f pivot=%.4f,%.4f,%.4f\n",
+			gated, limits, mask, view.cameraDistance, view.m_camera.pivot.x(), view.m_camera.pivot.y(), view.m_camera.pivot.z() );
+		g_nOpState = saved;
+	}
+
+	static void CheckClicks()
+	{
+		auto &service = g_PuzzleMaker;
+		auto &source = *service.m_window->m_pViewport;
+		const auto state = g_nOpState, before = g_nOpState_BeforeView;
+		const auto cursor = service.m_frame->GetCursor();
+		auto &carat = g_TestChamber.m_carat;
+		const auto saved = carat;
+		auto *actions = CActionFactory::Get();
+		const bool mark = actions->m_bMarkUndoAtFrameEnd;
+		CGLStateScope scope;
+		Viewport view( source );
+		// A shallow copy must never purge the live viewport's face history.
+		auto *history = new( view.m_faceHistory ) QVector<int>();
+		double timer = -1;
+		view.m_pickTimer = &timer;
+		view.m_updateUI = view.m_uiPressed = view.m_bExtrudeModifier = view.m_backgroundOrbit = false;
+		const QPoint center( source.m_widgetWidth / 2, source.m_widgetHeight / 2 );
+		const IntVector3D floor( 2, 2, 0 );
+		auto anchor = [&]() {
+			carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+			carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+		};
+		auto button = [&]( bool press, Qt::MouseButtons which, const QPoint &where, bool shift = false ) {
+			QMouseEvent event( press ? QEvent::MousePress : QEvent::MouseRelease, where, which,
+				press ? which : Qt::NoButton, shift ? Qt::ShiftModifier : Qt::NoModifier );
+			if ( press ) view.CQP2EditorViewport::mousePressEvent( &event );
+			else view.CQP2EditorViewport::mouseReleaseEvent( &event );
+		};
+
+		g_nOpState = g_nOpState_BeforeView = OPRT_READY;
+		view.ClearCarat();
+		button( true, Qt::LeftButton, center );
+		bool selected = g_nOpState == VWPT_SELECT && view.m_pressedFace == RENDER_NAME_SURFACE &&
+			history->Count() == 1 && history->at( 0 ) == RENDER_NAME_SURFACE && carat.IsValid();
+		actions->m_bMarkUndoAtFrameEnd = false;
+		button( false, Qt::LeftButton, center );
+		selected &= actions->m_bMarkUndoAtFrameEnd && g_nOpState == OPRT_READY;
+		anchor();
+		button( true, Qt::LeftButton, center, true );
+		bool extended = history->Count() == 2 && carat.GetStartCarat().m_ivVoxelPos == floor;
+		button( false, Qt::LeftButton, center, true );
+		Msg( "LINKED_FLOW click_select=%d extend=%d history=%d\n", selected, extended, history->Count() );
+
+		unsigned left = 0, right = 0;
+		const QPoint outside( -10000, -10000 );
+		for ( int distance = 6; distance <= 8; ++distance )
+		{
+			anchor();
+			const QPoint end( outside.x() + distance, outside.y() );
+			button( true, Qt::LeftButton, outside );
+			button( false, Qt::LeftButton, end );
+			left = left * 2 + !carat.IsValid();
+			button( true, Qt::RightButton, outside );
+			button( false, Qt::RightButton, end );
+			right = right * 2 + ( view.m_menuOpen && view.m_backgroundMenu );
+		}
+		view.m_backgroundOrbit = false;
+		button( true, Qt::RightButton, center );
+		button( false, Qt::RightButton, center );
+		const bool menu = view.m_menuOpen && !view.m_backgroundMenu && carat.IsValid();
+		button( true, Qt::RightButton, center );
+		view.m_dragDelta = QVector2D( 3, 0 );
+		button( false, Qt::RightButton, center );
+		Msg( "LINKED_FLOW click_left=%u right=%u menu=%d flick=%d\n", left, right, menu, !view.m_menuOpen );
+
+		view.m_backgroundOrbit = false;
+		anchor();
+		view.m_pressedFace = RENDER_NAME_HANDLE_CARAT_MINS;
+		view.DragResizeHandleStart( view.m_pressedFace );
+		carat.SetCurrentCarat( { IntVector3D( 3, 3, 1 ), ORIENTATION_Z_NEG } );
+		button( false, Qt::LeftButton, center );
+		const bool restored = carat.GetCurrentCarat().m_ivVoxelPos == floor;
+		view.m_pressedFace = RENDER_NAME_HANDLE_CARAT_MAXS;
+		view.DragResizeHandleStart( view.m_pressedFace );
+		const IntVector3D high( 3, 3, 1 );
+		carat.SetCurrentCarat( { high, ORIENTATION_Z_NEG } );
+		button( false, Qt::LeftButton, center );
+		const bool committed = carat.GetCurrentCarat().m_ivVoxelPos == high;
+		g_nOpState = VWPT_DRAG_EXTRUDE;
+		view.m_extrusionDirection = IntVector3D( 1, 0, 0 );
+		button( false, Qt::LeftButton, center );
+		const bool extrude = view.m_extrusionDirection.isNull() && g_nOpState == OPRT_READY;
+		g_nOpState = VWPT_CREATE_ITEM;
+		view.m_previewModel = { 7, 8, 9 };
+		view.m_previewIndex = view.m_previewSubType = 3;
+		button( false, Qt::LeftButton, center );
+		const bool preview = !view.m_previewModel.nRenderModel && view.m_previewIndex == -1 &&
+			view.m_previewSubType == -1 && g_nOpState == OPRT_READY;
+		Msg( "LINKED_FLOW click_restore=%d commit=%d extrude=%d preview=%d\n", restored, committed, extrude, preview );
+		history->~QVector();
+		carat = saved;
+		actions->m_bMarkUndoAtFrameEnd = mark;
+		g_nOpState = state;
+		g_nOpState_BeforeView = before;
+		service.m_frame->SetCursor( cursor );
+	}
+
 	static void CheckMouse()
 	{
 		auto &service = g_PuzzleMaker;

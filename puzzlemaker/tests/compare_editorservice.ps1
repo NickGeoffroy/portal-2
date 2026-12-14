@@ -34,6 +34,10 @@ $expected = @(
     'FLOW mouse_orbit=1 mouse_pan=1'
     'FLOW pick=2 anchored=1 throttle=1 cell=5,5,0 side=4'
     'FLOW double_click=1 suppress_move=1'
+    'FLOW wheel_gates=1 limits=1 targets=d9 distance=18.4391 pivot=4.1468,3.0000,2.0550'
+    'FLOW click_select=1 extend=1 history=2'
+    'FLOW click_left=4 right=6 menu=1 flick=1'
+    'FLOW click_restore=1 commit=1 extrude=1 preview=1'
 )
 foreach ($variant in 'reference','candidate') {
     $rows = @(Get-Content -LiteralPath (Join-Path $Results "$variant.log") | ForEach-Object {
@@ -44,4 +48,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched 30 editor service results including mouse routing, camera drags and face selection.'
+Write-Host 'Matched 34 editor service results including wheel zoom, click thresholds and drag completion.'
