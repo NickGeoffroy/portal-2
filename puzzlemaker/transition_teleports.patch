@@ -1,0 +1,34 @@
+--- a/update/scripts/vscripts/transitions/sp_transition_list.nut
++++ b/update/scripts/vscripts/transitions/sp_transition_list.nut
+@@ -255,4 +255,15 @@
+ 
+ 
++// Different chambers provide different start points. Keep the original
++// teleport order when a chamber supplies both.
++function TeleportToDefaultStart()
++{
++	foreach ( target in [ "@elevator_entry_teleport", "@arrival_teleport" ] )
++	{
++		if ( Entities.FindByName( null, target ) != null )
++			EntFire( target, "Teleport", 0, 0 )
++	}
++}
++
+ // --------------------------------------------------------
+ // OnPostTransition - we just transitioned, teleport us to the correct place.
+@@ -274,6 +285,5 @@
+ 				{
+ 					printl( "Teleporting to default start pos" )
+-					EntFire( "@elevator_entry_teleport", "Teleport", 0, 0 )		
+-					EntFire( "@arrival_teleport", "Teleport", 0, 0 )		
++					TeleportToDefaultStart()
+ 				}
+ 				else
+@@ -289,6 +299,5 @@
+ 	if (foundMap == false )
+ 	{
+-		EntFire( "@elevator_entry_teleport", "Teleport", 0, 0 )
+-		EntFire( "@arrival_teleport", "Teleport", 0, 0 )		
++		TeleportToDefaultStart()
+ 	}
+ 
