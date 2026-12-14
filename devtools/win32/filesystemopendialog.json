@@ -46,8 +46,8 @@
   "libraries": [
     "@interfaces.lib",
     "@jpeglib_mfc.lib",
-    "lib/public/tier0.lib",
-    "lib/public/vstdlib.lib"
+    "@tier0.lib",
+    "@vstdlib.lib"
   ],
   "sources": [
     "common/debug_dll_check.cpp",

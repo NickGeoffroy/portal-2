@@ -17,7 +17,7 @@ if ($PortalDynamics) { $PortalCollision = $true }
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $donor = (Resolve-Path -LiteralPath $SourceEngineRoot).Path
 if ($BuildOnly) {
-    if (!$LibraryDirectory) { throw 'BuildOnly requires a directory containing the five physics libraries.' }
+    if (!$LibraryDirectory) { throw 'BuildOnly requires the five physics libraries and the Tier0 and VStdLib import libraries.' }
     $LibraryDirectory = (Resolve-Path -LiteralPath $LibraryDirectory).Path
 } else {
     $install = (Resolve-Path -LiteralPath $PortalInstall).Path
@@ -119,7 +119,7 @@ $supportFlags = @(
     "/I$donor\public\mathlib", "/I$donor\tier1", "/I$donor\mathlib"
 )
 $commonLib = if ($BuildOnly) { $LibraryDirectory } else { "$install\lib\common" }
-$publicLib = if ($BuildOnly) { "$repo\lib\public" } else { "$install\lib\public" }
+$publicLib = if ($BuildOnly) { $LibraryDirectory } else { "$install\lib\public" }
 $libraries = @(
     'ivp_physics', 'ivp_compactbuilder', 'havana_constraints', 'hk_math', 'hk_base'
 ) | ForEach-Object { "$commonLib\$_.lib" }

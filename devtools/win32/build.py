@@ -239,8 +239,7 @@ def build(name, spec, out, tools, jobs):
     else:
         link += ["/DLL", "/SUBSYSTEM:WINDOWS"]
     link += [f'/OUT:"{product}"', f'/PDB:"{work / name}.pdb"', f'/MAP:"{work / name}.map"',
-             f'/IMPLIB:"{out / "lib" / name}.lib"', f'/LIBPATH:"{ROOT / "lib/common"}"',
-             f'/LIBPATH:"{ROOT / "lib/public"}"']
+             f'/IMPLIB:"{out / "lib" / name}.lib"', f'/LIBPATH:"{out / "lib"}"']
     if name == "portal2":
         link += ["/LARGEADDRESSAWARE", "/FIXED:NO"]
     if name == "engine":

@@ -11,7 +11,7 @@
     "@havana_constraints.lib",
     "@hk_math.lib",
     "@hk_base.lib",
-    "lib/public/tier0.lib",
-    "lib/public/vstdlib.lib"
+    "@tier0.lib",
+    "@vstdlib.lib"
   ]
 }

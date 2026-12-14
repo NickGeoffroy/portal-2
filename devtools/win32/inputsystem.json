@@ -42,10 +42,10 @@
   "libraries": [
     "@interfaces.lib",
     "lib/public/steam_api.lib",
-    "lib/public/tier0.lib",
+    "@tier0.lib",
     "@tier1.lib",
     "@tier2.lib",
-    "lib/public/vstdlib.lib"
+    "@vstdlib.lib"
   ],
   "sources": [
     "common/debug_dll_check.cpp",

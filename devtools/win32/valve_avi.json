@@ -40,11 +40,11 @@
   "libraries": [
     "lib/common/binkw32.lib",
     "@interfaces.lib",
-    "lib/public/tier0.lib",
+    "@tier0.lib",
     "@tier1.lib",
     "@tier2.lib",
     "@tier3.lib",
-    "lib/public/vstdlib.lib"
+    "@vstdlib.lib"
   ],
   "sources": [
     "avi/avi.cpp",

@@ -44,12 +44,12 @@
   ],
   "libraries": [
     "@interfaces.lib",
-    "lib/public/tier0.lib",
+    "@tier0.lib",
     "@tier1.lib",
     "@tier2.lib",
     "@tier3.lib",
     "@vgui_surfacelib.lib",
-    "lib/public/vstdlib.lib"
+    "@vstdlib.lib"
   ],
   "sources": [
     "vgui2/src/bitmap.cpp",
