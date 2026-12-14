@@ -105,7 +105,7 @@ bool CQP2EditorViewport::CancelForViewPress()
 {
 	switch ( g_nOpState )
 	{
-	case 1: case 2: case 3: case VWPT_DRAG_EXTRUDE:
+	case 1: case VWPT_CONNECT: case VWPT_DRAG_ITEM_HANDLE: case VWPT_DRAG_EXTRUDE:
 	case VWPT_PRESS_PIECE: case VWPT_PRESS_PIECE_LOCK: case 11: case 12:
 		CancelPendingActions();
 		m_menuOpen = false;
@@ -138,4 +138,143 @@ void CQP2EditorViewport::MouseReleaseMMB( QMouseEvent *event )
 	if ( g_nOpState == OPRT_READY ) return;
 	InitKineticFlick();
 	Hover( float( event->pos().x() ), float( event->pos().y() ), m_controlHeld );
+}
+
+static_assert( offsetof( CEditorItemFactory::ItemData, m_bCanAnchorOnBarriers ) == 0x52 &&
+	offsetof( CEditorItemBase, m_vFacingOffset ) == 0x1ec, "Win32 item drag state" );
+
+namespace
+{
+	bool Changed( const QVector3D &a, const QVector3D &b )
+	{
+		return a.v[0] != b.v[0] || a.v[1] != b.v[1] || a.v[2] != b.v[2];
+	}
+
+	void PlayHandleSound( HandleType_t handle )
+	{
+		switch ( handle )
+		{
+		case HANDLE_4_DIRECTIONS: g_ItemManager.EmitSound( SOUND_HANDLE_4_WAY ); break;
+		case HANDLE_5_POSITIONS: g_ItemManager.EmitSound( SOUND_HANDLE_5_WAY ); break;
+		case HANDLE_6_POSITIONS:
+		case HANDLE_8_POSITIONS: g_ItemManager.EmitSound( SOUND_HANDLE_POSITION ); break;
+		case HANDLE_36_DIRECTIONS: g_ItemManager.EmitSound( SOUND_HANDLE_ROTATE ); break;
+		}
+	}
+}
+
+void CQP2EditorViewport::MoveSelectedPiece( const QPoint &mouse )
+{
+	if ( GetFaceIDAtPositionUpdateCarat( mouse, true, true ) == RENDER_NAME_NONE ) return;
+	auto *item = g_ItemManager.GetSelectedItem();
+	if ( !item ) return;
+
+	const auto &carat = g_TestChamber.m_carat.GetCurrentCarat();
+	const auto normal = FaceNormal( carat.m_planeSide );
+	auto *action = new CMoveObject( item, true );
+	const auto local = item->m_pItemData->m_bCanAnchorOnBarriers ?
+		normal.ToQVector3D() * m_surfaceOffset : item->GetLocalPos();
+	g_TestChamber.MovePiece( item, carat.m_ivVoxelPos, local, normal );
+	action->SetEndData();
+	CActionFactory::Get()->AddAction( action );
+}
+
+void CQP2EditorViewport::MoveItemHandle( const QPoint &mouse )
+{
+	const auto face = GetFaceIDAtPositionUpdateCarat( mouse, false, false );
+	if ( face == RENDER_NAME_DEADZONE ) return;
+	auto *item = g_ItemManager.GetSelectedItem();
+	if ( !item ) return;
+	if ( item->GetHandleType() == HANDLE_CATAPULT )
+	{
+		DragCatapultHandle( mouse );
+		return;
+	}
+
+	const auto local = item->GetLocalPos();
+	const auto angles = item->GetAngles();
+	const auto facing = item->m_vFacingOffset;
+	const auto *data = item->m_pItemData;
+	auto *action = new CMoveObject( item, true );
+	g_TestChamber.SetPieceConfigValue( item, face == RENDER_NAME_CENTER ? RENDER_NAME_CENTER : m_pickedConfig );
+	if ( Changed( local, item->GetLocalPos() ) || angles != item->GetAngles() ||
+		data != item->m_pItemData || Changed( facing, item->m_vFacingOffset ) )
+		PlayHandleSound( item->GetHandleType() );
+	action->SetEndData();
+	CActionFactory::Get()->AddAction( action );
+}
+
+void CQP2EditorViewport::mouseMoveEvent( QMouseEvent *event )
+{
+	UpdateModifiers( event );
+	if ( m_doubleClick ) return;
+	const auto &mouse = event->pos();
+	if ( g_nOpState == VWPT_CREATE_ITEM ) UpdateItemDragCreation( mouse.x(), mouse.y() );
+	if ( m_updateUI )
+	{
+		auto &ui = *reinterpret_cast<CEditorUIManager *>( uiStorage );
+		UI_MouseState_t state;
+		GetMouseState( state, event );
+		if ( AnyButtonDown( state ) && !m_uiPressed ) ui.UpdateMousePos( state.m_nX, state.m_nY );
+		else ui.MouseMoveEvent( state );
+	}
+	if ( m_uiPressed ) return;
+
+	switch ( g_nOpState )
+	{
+	case VWPT_SELECT:
+	case VWPT_EXTEND_SELECTION:
+		// Limit the full selection render to one sample per 15 ms during a drag.
+		if ( ( Plat_FloatTime() - *m_pickTimer ) * 1000 >= 15 )
+		{
+			*m_pickTimer = Plat_FloatTime();
+			GetFaceIDAtPositionUpdateCarat( mouse, false, true );
+		}
+		return;
+	case VWPT_PRESS_PIECE:
+	case VWPT_PRESS_PIECE_LOCK:
+		MoveSelectedPiece( mouse );
+		return;
+	case VWPT_PALETTE_SUPPRESSED:
+		if ( GetFaceIDAtPositionUpdateCarat( mouse, true, true ) == RENDER_NAME_BACKGROUND || !PlaceItemLandOnSurface() )
+			UpdateDragSpeed( mouse );
+		return;
+	case VWPT_CONNECT:
+		GetFaceIDAtPosition( mouse );
+		reinterpret_cast<CEditorUIManager *>( uiStorage )->UpdateConnectionView( m_pHoveringItem );
+		return;
+	case VWPT_DRAG_ITEM_HANDLE:
+		MoveItemHandle( mouse );
+		return;
+	case VWPT_DRAG_EXTRUDE:
+		if ( CanDragExtrude() )
+		{
+			DragExtrudeHandle( mouse );
+			if ( !m_extrusionDirection.isNull() ) SetDirectionalCursor( m_extrusionDirection );
+			return;
+		}
+		break;
+	case VWPT_DRAG_RESIZE:
+		DragResizeHandle( mouse );
+		return;
+	}
+
+	const auto &delta = UpdateDragSpeed( mouse );
+	if ( !event->buttons() )
+	{
+		m_freeMouseX = mouse.x();
+		m_freeMouseY = mouse.y();
+		Hover( float( m_freeMouseX ), float( m_freeMouseY ), m_controlHeld );
+	}
+	else if ( g_nOpState == VWPT_PRESS_PAN ) DragPanUpdate( delta );
+	else if ( g_nOpState == VWPT_PRESS_ORBIT )
+	{
+		if ( m_backgroundOrbit )
+		{
+			const float x = float( m_pressX - mouse.x() ), y = float( m_pressY - mouse.y() );
+			if ( x * x + y * y > 9 ) m_backgroundOrbit = false;
+		}
+		DragOrbitUpdate( delta );
+	}
+	else if ( g_nOpState == VWPT_PRESS_ZOOM ) DragZoomUpdate( delta );
 }

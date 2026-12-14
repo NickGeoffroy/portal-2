@@ -133,6 +133,8 @@ public:
 	bool ExtrudeVolume( const IntVector3D & );
 	void SetSelectionTo( const IntVector3D &, const IntVector3D &, bool, bool, bool );
 	void FixUpWorldSize();
+	void SetPieceConfigValue( CEditorItemBase *, int );
+	bool MovePiece( CEditorItemBase *, const IntVector3D &, const QVector3D &, const IntVector3D & );
 	void OnDoubleClicked();
 	void DeleteSelection( bool );
 	void SetSelectionSurfacePortalable( bool );

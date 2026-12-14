@@ -74,6 +74,7 @@ enum EditorSoundEvent_t
 	SOUND_REMOVE_CONNECTION = 2, SOUND_EXTRUDE_SOLID, SOUND_EXTRUDE_VOID, SOUND_ERROR = 5,
 	SOUND_MENU_FOCUS = 6, SOUND_MENU_SELECT, SOUND_TIMER_UP, SOUND_TIMER_DOWN,
 	SOUND_PANEL_LOWER, SOUND_PANEL_RAISE,
+	SOUND_HANDLE_4_WAY, SOUND_HANDLE_5_WAY, SOUND_HANDLE_POSITION, SOUND_HANDLE_ROTATE,
 	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_DOUBLE_CLICK = 19, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
 	EDITOR_SOUND_COUNT
 };
@@ -175,6 +176,11 @@ class CQP2EditorViewport
 		const int sign = side < ORIENTATION_X_NEG ? 1 : -1;
 		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
 	}
+	void MoveSelectedPiece( const QPoint & );
+	void MoveItemHandle( const QPoint & );
+	void UpdateItemDragCreation( int, int );
+	bool PlaceItemLandOnSurface();
+	void DragCatapultHandle( const QPoint & );
 	bool CancelForViewPress();
 	void ClearCarat();
 	void ClearSelectionIfFloatingItem();
@@ -414,9 +420,10 @@ public:
 CQP2EditorViewport *GetViewport();
 enum ViewportOperationState_t
 {
-	OPRT_READY = 0, VWPT_DRAG_EXTRUDE = 4, VWPT_DRAG_RESIZE = 5, VWPT_SELECT = 8,
+	OPRT_READY = 0, VWPT_CONNECT = 2, VWPT_DRAG_ITEM_HANDLE, VWPT_DRAG_EXTRUDE, VWPT_DRAG_RESIZE,
+	VWPT_CREATE_ITEM, VWPT_SELECT = 8,
 	VWPT_PRESS_PIECE = 9, VWPT_PRESS_PIECE_LOCK = 10,
-	VWPT_PRESS_ORBIT = 13, VWPT_PRESS_PAN, VWPT_PRESS_ZOOM, VWPT_PALETTE_SUPPRESSED = 18
+	VWPT_PRESS_ORBIT = 13, VWPT_PRESS_PAN, VWPT_PRESS_ZOOM, VWPT_EXTEND_SELECTION, VWPT_PALETTE_SUPPRESSED = 18
 };
 extern ViewportOperationState_t g_nOpState, g_nOpState_BeforeView;
 QVector3D GetCenterOnPlane( const IntVector3D &pos, const IntVector3D &normal );

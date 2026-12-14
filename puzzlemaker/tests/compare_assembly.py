@@ -371,7 +371,7 @@ def compare(name):
         owners["viewportselection.obj"] = selection
         mouse_methods = {
             "event", "enterEvent", "leaveEvent", "contextMenuEvent",
-            "mousePressEvent", "mouseReleaseEvent", "mouseDoubleClickEvent",
+            "mousePressEvent", "mouseReleaseEvent", "mouseDoubleClickEvent", "mouseMoveEvent",
             "MousePressMMB", "MousePressRMB", "MouseReleaseMMB",
         }
         mouse = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
