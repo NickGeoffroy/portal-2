@@ -1,4 +1,5 @@
 #include "render_utils.h"
+#include "batchgeometry.h"
 #include "utils.h"
 
 Orientation_t NormalSurface( const IntVector3D & );
@@ -8,11 +9,13 @@ void glLoadName( unsigned );
 void glEnable( int );
 void glDisable( int );
 void glDepthMask( bool );
+void glDepthFunc( int );
 void glEnd();
 
 namespace
 {
 	const GeometryTypeFlag_t mainPass = GeometryTypeFlag_t( 8 );
+	const int depthAlways = 0x59574c41, depthLess = 0x5353454c;
 	const int blend = 0x444e4c42;
 }
 
@@ -159,4 +162,81 @@ void CQP2EditorViewport::DrawCaratSelectionMesh()
 		}
 	}
 	glPopMatrix();
+}
+
+void CQP2EditorViewport::DrawCarat()
+{
+	if ( !ShouldDrawCarat() ) return;
+	if ( IsGeometryEnabled( GeometryTypeFlag_t( 32 ) ) ) DrawCaratSelectionMesh();
+	else if ( g_TestChamber.m_carat.IsSurfaceSelection() ) DrawCaratSurface();
+	else if ( g_nOpState != VWPT_DRAG_ITEM_HANDLE ) DrawCaratVolume();
+}
+
+void CQP2EditorViewport::DrawCaratSurface()
+{
+	auto &carat = g_TestChamber.m_carat;
+	const auto offset = FaceNormal( carat.GetCurrentCarat().m_planeSide ).ToQVector3D() * 0.001f;
+	const auto low = carat.GetMins().ToQVector3D() + offset;
+	const auto high = carat.GetMaxs().ToQVector3D() + QVector3D( 1, 1, 1 ) + offset;
+	const int factor = !m_dragState && m_nHoverState == RENDER_NAME_HANDLE_EXTRUDE ? 150 : 100;
+
+	glDepthFunc( depthAlways );
+	DrawFaceHighlight( low, high, QColor( 0x0f04222e ).lighter( factor ), 0.025f, 3, true );
+	DrawFaceHighlight( low, high, QColor( 0x1044e4ff ).lighter( factor ), -0.03f, 3, false );
+	DrawFaceHighlight( low, high, QColor( 0x1044e4ff ).lighter( factor ), 0.07f, 3, false );
+	glDepthFunc( depthLess );
+	const bool extruding = g_nOpState == VWPT_DRAG_EXTRUDE;
+	const auto color = QColor( 255, 228, 68, extruding ? 95 : 215 ).lighter( factor );
+	DrawFaceHighlight( low, high, color, -0.03f, extruding ? 3 : 2, false );
+	DrawFaceHighlight( low, high, color, 0.025f, extruding ? 3 : 2, false );
+	if ( !extruding )
+	{
+		DrawLineAABB( low, high, QColor( 0x0f44e4ff ).lighter( factor ), -0.02f, 1, 0 );
+		DrawLineAABB( low, high, QColor( 0x0f44e4ff ).lighter( factor ), 0.02f, 1, 0 );
+		DrawLineAABB( low, high, QColor( 0x2308445f ).lighter( factor ), 0, 1, 0 );
+	}
+}
+
+void CQP2EditorViewport::DrawCaratVolume()
+{
+	auto &carat = g_TestChamber.m_carat;
+	const auto mins = carat.GetMins(), maxs = carat.GetMaxs();
+	const auto low = mins.ToQVector3D();
+	const auto high = maxs.ToQVector3D() + QVector3D( 1, 1, 1 );
+	const int factor = !m_dragState && m_nHoverState == RENDER_NAME_HANDLE_EXTRUDE ? 150 : 100;
+	glDepthMask( false );
+	glDepthFunc( depthAlways );
+	DrawBoundingQuadsInner( low, high, QColor( 0x1944e4ff ).lighter( factor ), 0.02f, 2, false );
+	DrawBoundingQuadsInner( low, high, QColor( 0x1944e4ff ).lighter( factor ), -0.02f, 2, false );
+	DrawBoundingQuadsInner( low, high, QColor( 0x3704222e ).lighter( factor ), 0, 2, true );
+	glDepthFunc( depthLess );
+	DrawBoundingQuadsInner( low, high, QColor( 0xe144e4ff ).lighter( factor ), -0.03f, 2, false );
+	DrawBoundingQuadsInner( low, high, QColor( 0xdc44e4ff ).lighter( factor ), 0.03f, 2, false );
+	DrawBoundingQuadsInner( low, high, QColor( 0xe108445f ).lighter( factor ), 0, 2, false );
+
+	if ( m_caratSolidHint )
+	{
+		CBatchGeometryQuadPrivate batch;
+		const QColor fill( 0x8038383a );
+		for ( int x = mins.x(); x <= maxs.x(); ++x )
+		for ( int y = mins.y(); y <= maxs.y(); ++y )
+		for ( int z = mins.z(); z <= maxs.z(); ++z )
+		{
+			const IntVector3D cell( x, y, z );
+			if ( !g_TestChamber.IsSolid( cell ) ) continue;
+			for ( int i = 0; i < ORIENTATION_COUNT; ++i )
+			{
+				const auto side = Orientation_t( i );
+				if ( !g_TestChamber.IsInSelectionBoundary( cell, side ) ) continue;
+				IntVector3D u, v;
+				GetXYonPlane( side, u, v );
+				const auto p = GetQuadStartPosition( u, v, cell, side ).ToQVector3D();
+				QVector3D points[4];
+				InitQuad( u, v, p.x(), p.y() + 1, p.x() + 1, p.y(), p.z(), points );
+				batch.AddQuad( points, fill, fill );
+			}
+		}
+		batch.Draw();
+	}
+	glDepthMask( true );
 }

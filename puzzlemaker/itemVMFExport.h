@@ -217,6 +217,9 @@ class CQP2EditorViewport
 	void DrawDropShadowsHard();
 	void DrawDropShadowsSoft();
 	int HighlightDashPixels( bool );
+	void DrawCarat();
+	void DrawCaratSurface();
+	void DrawCaratVolume();
 	void DrawCaratSelectionMesh();
 	void DrawVoxelDecorators();
 	void DrawFrontFaceProfile( const IntVector3D &, Orientation_t );

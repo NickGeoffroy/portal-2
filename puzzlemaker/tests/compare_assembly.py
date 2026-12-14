@@ -409,6 +409,7 @@ def compare(name):
             "Reset", "ResetTestChamber",
             "DrawVoxelDecorators", "DrawFrontFaceProfile",
             "DrawCaratSelectionMesh",
+            "DrawCarat", "DrawCaratSurface", "DrawCaratVolume",
         }
         overlay = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in overlay_methods}

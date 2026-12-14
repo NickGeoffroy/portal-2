@@ -48,6 +48,7 @@ class CBatchGeometryQuadPrivate : public CBatchGeometry
 	friend class CItemBarrierAnchor;
 	friend class CEditorItemBase;
 	friend class BatchGeometryProbe;
+	friend class CQP2EditorViewport;
 	CBatchGeometryQuadPrivate();
 	void Submit( int ) override;
 };
