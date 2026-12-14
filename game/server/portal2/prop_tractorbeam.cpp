@@ -139,13 +139,7 @@ void CPropTractorBeamProjector::Precache( void )
 	PrecacheScriptSound( "VFX.TBeamNegPolarity" );
 
 	V_snprintf( s_AmbientBeamMusic, sizeof( s_AmbientBeamMusic ), "music.%s_tbout", STRING( gpGlobals->mapname ) );
-	HSOUNDSCRIPTHASH tempMusicHash = PrecacheScriptSound( s_AmbientBeamMusic );
-	if( tempMusicHash == SOUNDEMITTER_INVALID_HASH )
-	{
-		V_snprintf( s_AmbientBeamMusic, sizeof( s_AmbientBeamMusic ), "music.sp_all_maps_tbout" );
-		tempMusicHash = PrecacheScriptSound( s_AmbientBeamMusic );
-		Assert( tempMusicHash != SOUNDEMITTER_INVALID_HASH );
-	}
+	PrecacheAmbientMusic( s_AmbientBeamMusic, sizeof( s_AmbientBeamMusic ), "music.sp_all_maps_tbout" );
 
 	// Precache for triggers
 	UTIL_PrecacheOther( "trigger_tractorbeam" );

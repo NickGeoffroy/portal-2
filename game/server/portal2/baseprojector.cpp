@@ -77,6 +77,19 @@ void CBaseProjector::TestProjectionChangesThink()
 }
 
 
+extern ISoundEmitterSystemBase *soundemitterbase;
+
+void CBaseProjector::PrecacheAmbientMusic( char *pSoundName, int nSize, const char *pFallback )
+{
+	// Map-specific layers are optional. Precache only the entry the projector will play.
+	if ( !soundemitterbase->IsValidIndex( soundemitterbase->GetSoundIndex( pSoundName ) ) )
+	{
+		V_strncpy( pSoundName, pFallback, nSize );
+	}
+
+	Verify( PrecacheScriptSound( pSoundName ) != SOUNDEMITTER_INVALID_HASH );
+}
+
 void CBaseProjector::Spawn( void )
 {
 	BaseClass::Spawn();

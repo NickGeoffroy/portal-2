@@ -91,13 +91,7 @@ void CPropWallProjector::Precache( void )
 	{
 		V_snprintf( s_AmbientBridgeMusic, sizeof( s_AmbientBridgeMusic ), "music.%s_lbout", STRING( gpGlobals->mapname ) );
 	}
-	HSOUNDSCRIPTHASH tempMusicHash = PrecacheScriptSound( s_AmbientBridgeMusic );
-	if( tempMusicHash == SOUNDEMITTER_INVALID_HASH )
-	{
-		V_snprintf( s_AmbientBridgeMusic, sizeof( s_AmbientBridgeMusic ), "music.sp_all_maps_lbout" );
-		tempMusicHash = PrecacheScriptSound( s_AmbientBridgeMusic );
-		Assert( tempMusicHash != SOUNDEMITTER_INVALID_HASH );
-	}
+	PrecacheAmbientMusic( s_AmbientBridgeMusic, sizeof( s_AmbientBridgeMusic ), "music.sp_all_maps_lbout" );
 }
 
 void CPropWallProjector::Project()

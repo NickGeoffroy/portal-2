@@ -48,6 +48,7 @@ public:
 	virtual void SetTransmit( CCheckTransmitInfo *pInfo, bool bAlways );
 
 protected:
+	static void PrecacheAmbientMusic( char *pSoundName, int nSize, const char *pFallback );
 	virtual void Shutdown( void );
 	void Cleanup( void );
 	int DrawDebugTextOverlays( void );
