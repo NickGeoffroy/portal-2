@@ -386,6 +386,7 @@ def compare(name):
             "ShouldDrawItemsDebugInfo", "ToggleFog", "ToggleItemFog", "ToggleVerticalCue", "ToggleDropShadows",
             "ToggleProfileLines", "ToggleDrawItemsDebugInfo", "ToggleVisibleSelection", "MarkVoxelDataDirty",
             "ToggleAmbientShadingFloor", "ToggleAmbientShadingWalls",
+            "NudgeCarat", "NudgeCaratLeft", "NudgeCaratRight", "NudgeCaratTop", "NudgeCaratBottom",
         }
         keyboard = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                     and k[1:].split("@", 1)[0] in keyboard_methods}

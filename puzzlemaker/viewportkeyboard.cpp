@@ -67,3 +67,82 @@ void CQP2EditorViewport::ToggleAmbientShadingWalls()
 	m_ambientWalls = !m_ambientWalls;
 	MarkVoxelDataDirty();
 }
+
+namespace
+{
+	IntVector3D RightStep( float yaw, bool diagonal )
+	{
+		if ( diagonal )
+		{
+			if ( yaw > 40 && yaw < 50 ) return IntVector3D( 1, -1, 0 );
+			if ( yaw > 130 && yaw < 140 ) return IntVector3D( -1, -1, 0 );
+			if ( yaw > 220 && yaw < 230 ) return IntVector3D( -1, 1, 0 );
+			if ( yaw > 310 && yaw < 320 ) return IntVector3D( 1, 1, 0 );
+		}
+		if ( yaw < 45 || yaw > 315 ) return IntVector3D( 1, 0, 0 );
+		if ( yaw < 135 ) return IntVector3D( 0, -1, 0 );
+		if ( yaw < 225 ) return IntVector3D( -1, 0, 0 );
+		if ( yaw < 315 ) return IntVector3D( 0, 1, 0 );
+		// At exactly 315 degrees the original cardinal ranges leave both axes zero.
+		return IntVector3D();
+	}
+
+	IntVector3D TopStep( float yaw, float pitch, bool diagonal )
+	{
+		if ( pitch >= -45 && pitch <= 45 ) return IntVector3D( 0, 0, 1 );
+		// In the underside view the first two diagonal sectors share the same step.
+		if ( pitch < -45 && diagonal )
+		{
+			if ( ( yaw > 40 && yaw < 50 ) || ( yaw > 130 && yaw < 140 ) ) return IntVector3D( -1, -1, 0 );
+			if ( yaw > 220 && yaw < 230 ) return IntVector3D( 1, 1, 0 );
+			if ( yaw > 310 && yaw < 320 ) return IntVector3D( 1, -1, 0 );
+		}
+		const auto right = RightStep( yaw, diagonal );
+		return IntVector3D( -right.y(), right.x(), 0 );
+	}
+}
+
+void CQP2EditorViewport::NudgeCarat( const IntVector3D &delta, bool extend, bool moveStart )
+{
+	auto &carat = g_TestChamber.m_carat;
+	if ( !carat.IsValid() ) return;
+	const auto &current = carat.GetCurrentCarat();
+	const auto &start = carat.GetStartCarat();
+	auto end = current.m_ivVoxelPos + delta;
+	auto anchor = start.m_ivVoxelPos + delta;
+	if ( extend && moveStart )
+	{
+		// Moving both endpoints must preserve the dimensions of the selection.
+		if ( !g_TestChamber.IsPositionInBound( end ) || !g_TestChamber.IsPositionInBound( anchor ) ) return;
+	}
+	else
+	{
+		const auto last = g_TestChamber.m_ivChamberSize - IntVector3D( 1, 1, 1 );
+		ClampIntVector3D( IntVector3D(), end, last );
+		ClampIntVector3D( IntVector3D(), anchor, last );
+		if ( extend ) anchor = start.m_ivVoxelPos;
+		else if ( moveStart ) end = current.m_ivVoxelPos;
+		else anchor = end;
+	}
+	g_TestChamber.MoveCarat( anchor, Orientation_t( start.m_planeSide ), end, Orientation_t( current.m_planeSide ) );
+}
+
+void CQP2EditorViewport::NudgeCaratLeft( bool extend, bool moveStart )
+{
+	NudgeCarat( -RightStep( m_cameraYaw, m_diagonalNudge ), extend, moveStart );
+}
+
+void CQP2EditorViewport::NudgeCaratRight( bool extend, bool moveStart )
+{
+	NudgeCarat( RightStep( m_cameraYaw, m_diagonalNudge ), extend, moveStart );
+}
+
+void CQP2EditorViewport::NudgeCaratTop( bool extend, bool moveStart )
+{
+	NudgeCarat( TopStep( m_cameraYaw, m_cameraPitch, m_diagonalNudge ), extend, moveStart );
+}
+
+void CQP2EditorViewport::NudgeCaratBottom( bool extend, bool moveStart )
+{
+	NudgeCarat( -TopStep( m_cameraYaw, m_cameraPitch, m_diagonalNudge ), extend, moveStart );
+}

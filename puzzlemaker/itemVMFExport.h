@@ -214,6 +214,11 @@ class CQP2EditorViewport
 	RenderName_t GetFaceIDAtPosition( const QPoint & );
 	RenderName_t PickFace( const QPoint &, bool update, bool start, bool extend );
 	RenderName_t GetFaceIDAtPositionUpdateCarat( const QPoint &, bool start, bool extend );
+	void NudgeCarat( const IntVector3D &, bool extend, bool moveStart );
+	void NudgeCaratLeft( bool, bool );
+	void NudgeCaratRight( bool, bool );
+	void NudgeCaratTop( bool, bool );
+	void NudgeCaratBottom( bool, bool );
 	void NudgeCursor( const IntVector3D &, bool );
 	void NudgeCursorIn( bool );
 	void NudgeCursorOut( bool );
