@@ -12,3 +12,7 @@
 /lib/public/unitlib.exp
 /portal2-scratch-tests/catapult_eric_1.vmf
 /portal2-scratch-tests/vbsp.log
+
+# Local Windows toolchain and reproducible build outputs
+/.build-tools/
+/out/win32/

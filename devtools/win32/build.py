@@ -1,0 +1,223 @@
+"""Build the Win32 core in a fresh directory, without a game installation."""
+import argparse
+from collections import defaultdict
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess as sp
+import sys
+from uuid import uuid4
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+OUT = ROOT / "out/win32"
+SDK = Path(os.environ.get("PORTAL2_SDK", ROOT / ".build-tools/sdk")).resolve()
+ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).resolve()
+VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
+WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
+PROTOC = ROOT / "gcsdk/bin/protoc.exe"
+TARGETS = ("engine", "server", "client")
+HELPERS = {
+    "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
+    "responserules_runtime": "responserules/runtime/build_runtime.ps1",
+}
+SCRIPTS = {
+    "client": ["game/client/vscript_client.nut"],
+    "server": ["game/server/vscript_server.nut", "game/server/spawn_helper.nut"],
+}
+
+
+def find_tools():
+    where = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
+    vs = sp.check_output([where, "-latest", "-products", "*", "-version", "[17.0,18.0)",
+                          "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                          "-property", "installationPath"], text=True).strip()
+    if not vs:
+        raise RuntimeError("Install Visual Studio 2022 with the C++ x86/x64 tools")
+    vc = Path(vs) / "VC"
+    version = (vc / "Auxiliary/Build/Microsoft.VCToolsVersion.default.txt").read_text().strip()
+    return vc / "Tools/MSVC" / version / "bin/Hostx64/x86"
+
+
+def run(args, log, cwd=ROOT, env=None):
+    with log.open("wb") as stream:
+        result = sp.run(args, cwd=cwd, env=env, stdout=stream, stderr=sp.STDOUT)
+    if result.returncode:
+        lines = log.read_text(encoding="mbcs", errors="replace").splitlines()
+        errors = [line for line in lines if "error " in line.lower()]
+        print("\n".join(errors[:12] or lines[-12:]))
+        raise RuntimeError(f"{args[0]} failed ({result.returncode}), see {log}")
+
+
+def generate(folder, targets):
+    scripts = [ROOT / s for t in targets for s in SCRIPTS.get(t, [])]
+    if not scripts:
+        return
+    folder.mkdir()
+    run([PROTOC, "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
+         f"--cpp_out={folder}", "gcsdk/steammessages.proto", "game/shared/base_gcmessages.proto"],
+        folder / "protoc.log")
+    for src in scripts:
+        data = src.read_bytes() + b"\0"
+        with (folder / f"{src.stem}_nut.h").open("w", encoding="ascii") as f:
+            f.write(f"static unsigned char g_Script_{src.stem}[] = {{\n")
+            for i in range(0, len(data), 16):
+                f.write("    " + ", ".join(f"0x{b:02x}" for b in data[i:i+16]) + ",\n")
+            f.write("};\n")
+
+
+def helper(name, out):
+    work = out / name
+    args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            ROOT / HELPERS[name], "-SdkRoot", SDK, "-BuildOnly", "-BuildDirectory", work]
+    if name == "puzzlemaker_lib":
+        args += ["-Zig", ZIG]
+    run(args, out / f"{name}.log")
+    shutil.copyfile(work / f"{name}.lib", out / "lib" / f"{name}.lib")
+
+
+def build(name, spec, out, tools, jobs):
+    project = ROOT / spec["project"]
+    work = out / name
+    work.mkdir()
+    env = os.environ.copy()
+    env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
+    env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
+    env["PATH"] = f"{VC / 'bin'};{VC.parent / 'Common7/IDE'};{env['PATH']}"
+
+    def invoke(step, exe, options):
+        rsp = work / f"{step}.rsp"
+        rsp.write_text("\n".join(options) + "\n", encoding="mbcs")
+        run([exe, "@" + str(rsp)], work / f"{step}.log", project, env)
+
+    flags = ("/c /Z7 /nologo /W4 /WX- /O2 /Ob2 /Oi /Ot /Oy- /GF /Gm- /MT /GS- /Gy "
+             "/fp:fast /Zc:wchar_t /Zc:forScope /GR /Gd /analyze- /FC").split()
+    flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
+              "/TC" if name == "bzip2" else "/TP", f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
+    if name == "client":
+        flags.append(r"/FItier0\platform.h")
+    flags += [f'/D"{d}"' for d in spec["defines"]]
+    includes = [f'/I"{out / "generated"}"'] + [f'/I"{ROOT / inc}"' for inc in spec["includes"]]
+
+    # Group by PCH mode for parallel compilation but preserve the link order.
+    groups = defaultdict(list)
+    objects = []
+    for entry in spec["sources"]:
+        src, _, mode = entry.partition(" ")
+        path = out / "generated" / src[1:] if src.startswith("@") else ROOT / src
+        groups[mode].append(f'"{path}"')
+        objects.append(f'"{work / path.stem}.obj"')
+    if len(set(s.lower() for s in objects)) != len(objects):
+        raise RuntimeError(f"Object name collision in {name}")
+    for i, mode in enumerate(sorted(groups, key=lambda m: not m.startswith("create:"))):
+        batch = groups[mode]
+        options = [f"/MP{jobs}"] if len(batch) > 1 else []
+        if mode.startswith(("create:", "use:")):
+            action, header = mode.split(":")
+            options += [f'/Y{action[0]}"{header}"', f'/Fp"{work / header}.pch"']
+        elif mode == "windows-sdk":
+            # DeviceTopology.h needs the matching Windows 7 ksmedia.h ahead of DirectX 9.
+            options += [f'/I"{VC / "include"}"', f'/I"{WIN / "Include"}"']
+        elif mode == "/EHa":
+            options.append(mode)
+        elif mode:
+            raise RuntimeError(f"Unknown compilation mode {mode}")
+        print(f"  Compiling {len(batch)} source(s) {mode}".rstrip())
+        invoke(f"compile-{i}", VC / "bin/cl.exe", flags + options + includes + batch)
+
+    if name not in TARGETS:
+        invoke("archive", tools / "lib.exe",
+               ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + objects)
+        return
+    dest = out / ("bin" if name == "engine" else "portal2/bin")
+    dest.mkdir(parents=True, exist_ok=True)
+    dll = dest / f"{name}.dll"
+    link = ("/DLL /INCREMENTAL:NO /NOLOGO /NODEFAULTLIB:LIBC /NODEFAULTLIB:LIBCD "
+            "/NODEFAULTLIB:LIBCMTD /MANIFEST:NO /DEBUG /SUBSYSTEM:WINDOWS /OPT:REF "
+            "/OPT:ICF /TLBID:1 /DYNAMICBASE /NXCOMPAT /MACHINE:X86 /SAFESEH").split()
+    link += [f'/OUT:"{dll}"', f'/PDB:"{work / name}.pdb"', f'/MAP:"{work / name}.map"',
+             f'/IMPLIB:"{out / "lib" / name}.lib"', f'/LIBPATH:"{ROOT / "lib/common"}"',
+             f'/LIBPATH:"{ROOT / "lib/public"}"']
+    if name == "engine":
+        link += ["/NODEFAULTLIB:msvcrt.lib", f'/LIBPATH:"{ROOT / "lib/common/vc7"}"',
+                 f'/LIBPATH:"{ROOT / "dx9sdk/lib"}"']
+    libraries = [out / "lib" / s[1:] if s.startswith("@") else ROOT / s for s in spec["libraries"]]
+    invoke("link", tools / "link.exe",
+           link + spec["system_libraries"] + objects + [f'"{p}"' for p in libraries])
+    print(f"  Linked {dll}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=TARGETS, action="append", help="repeat to select multiple DLLs")
+    parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
+    parser.add_argument("--check", action="store_true", help="check inputs without compiling")
+    args = parser.parse_args()
+    if not 1 <= args.jobs <= 64:
+        parser.error("--jobs must be between 1 and 64")
+    targets = list(dict.fromkeys(args.target or TARGETS))
+    tools = find_tools()
+    needed = [tools / "link.exe", tools / "lib.exe", tools / "cl.exe", VC / "bin/cl.exe",
+              VC / "include/stdio.h", VC / "lib/libcmt.lib", WIN / "Include/windows.h",
+              WIN / "Lib/kernel32.lib"]
+    if "client" in targets:
+        needed.append(ZIG)
+    if any(t in SCRIPTS for t in targets):
+        needed += [PROTOC, ROOT / "gcsdk/steammessages.proto", ROOT / "game/shared/base_gcmessages.proto",
+                   ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto"]
+    specs = {}
+    queue = list(targets)
+    while queue:
+        name = queue.pop(0)
+        if name in specs:
+            continue
+        if name in HELPERS:
+            needed.append(ROOT / HELPERS[name])
+            continue
+        spec = json.loads((HERE / f"{name}.json").read_text())
+        specs[name] = spec
+        queue.extend(Path(lib[1:]).stem for lib in spec.get("libraries", []) if lib.startswith("@"))
+        for item in spec["sources"] + spec.get("libraries", []) + SCRIPTS.get(name, []):
+            if not item.startswith("@"):
+                needed.append(ROOT / item.partition(" ")[0])
+    missing = [str(p) for p in dict.fromkeys(needed) if not p.is_file()]
+    if missing:
+        raise RuntimeError("Missing build inputs\n" + "\n".join(missing))
+    print("Inputs found for", ", ".join(targets))
+    if args.check:
+        return
+
+    # Inherit the checkout's permissions so the interactive account can use the DLLs.
+    out = OUT / (datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:8])
+    out.mkdir(parents=True)
+    print(f"Build directory {out}")
+    (out / "lib").mkdir()
+    generate(out / "generated", targets)
+    built = set()
+    for target in targets:
+        for lib in specs[target]["libraries"]:
+            if not lib.startswith("@") or lib in built:
+                continue
+            name = Path(lib[1:]).stem
+            print(f"Building {name}")
+            if name in HELPERS:
+                helper(name, out)
+            else:
+                build(name, specs[name], out, tools, args.jobs)
+            built.add(lib)
+        print(f"Building {target}")
+        build(target, specs[target], out, tools, args.jobs)
+    if set(targets) == set(TARGETS):
+        pointer = out / "latest.txt"
+        pointer.write_text(out.name + "\n", encoding="ascii")
+        pointer.replace(OUT / "latest.txt")
+    print(f"Build complete in {out}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, sp.CalledProcessError) as error:
+        sys.exit(f"Build failed: {error}")
