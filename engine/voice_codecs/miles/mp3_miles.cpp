@@ -128,6 +128,9 @@ public:
 
 	IAudioStream *CreateMP3StreamDecoder( IAudioStreamEvent *pEventHandler )
 	{
+		if ( !pEventHandler )
+			return NULL;
+
 		CMilesMP3 *pMP3 = new CMilesMP3;
 		if ( !pMP3->Init( pEventHandler ) )
 		{
@@ -146,11 +149,16 @@ public:
 	{
 		IncrementRefMiles();
 		HDIGDRIVER hDriver = AIL_open_digital_driver( 44100, 16, MSS_MC_51_DISCRETE, 0 );
+		if ( !hDriver )
+			DecrementRefMiles();
 		return (void *)hDriver;
 	}
 
 	void DestroyMilesAudioEngine( void *pEngine )
 	{
+		if ( !pEngine )
+			return;
+
 		HDIGDRIVER hDriver = HDIGDRIVER(pEngine);
 		AIL_close_digital_driver( hDriver );
 		DecrementRefMiles();
