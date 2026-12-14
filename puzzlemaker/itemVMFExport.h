@@ -213,6 +213,11 @@ class CQP2EditorViewport
 	float GetMouseDistanceRelativeToPoint( const QPoint &, const QVector3D &, const QVector3D &, const IntVector3D & );
 	void Draw3DScene( RenderPass_t );
 	void Draw2DBackdropRadial();
+	void DrawHandleSelectionQuad( float, float, float, float, float, bool, float );
+	void DrawHandleSelection4Way( const QVector3D &, const IntVector3D & );
+	void DrawHandleSelection5Way( const QVector3D &, const IntVector3D & );
+	void DrawHandleSelection6Way( const QVector3D &, const IntVector3D & );
+	void DrawHandleSelection36Way( const QVector3D &, const IntVector3D & );
 	void DrawBackground();
 	void DrawForeground();
 	void DrawUI();

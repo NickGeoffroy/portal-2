@@ -132,3 +132,88 @@ void CQP2EditorViewport::Draw2DBackdropRadial()
 	glDepthMask( true );
 	glPopMatrix();
 }
+
+void glLoadName( unsigned );
+void glPushName( unsigned );
+void glPopName();
+
+static void BeginHandleSelection( const QVector3D &origin, const IntVector3D &angles )
+{
+	glPushMatrix();
+	glTranslatef( origin.x(), origin.y(), origin.z() );
+	glRotateEulerAngles( angles );
+	glLoadName( RENDER_NAME_ITEM_HANDLE );
+}
+
+static void HandleVertex( float radians, float radius, float height )
+{
+	glVertex3f( float( sin( double( radians ) ) ) * radius, float( cos( double( radians ) ) ) * radius, height );
+}
+
+void CQP2EditorViewport::DrawHandleSelectionQuad( float inner, float outer, float innerGap,
+	float outerGap, float height, bool deadZone, float offset )
+{
+	// Four wedges. Each quarter turn spans nine slots of the 36-position handle.
+	auto vertex = [height]( float degrees, float radius ) {
+		HandleVertex( float( degrees * 0.0174532925 ), radius, height );
+	};
+	for ( int i = 0; i < 4; ++i )
+	{
+		const int shade = i * 60;
+		qglColor( deadZone ? QColor( 0xff000080 ) : QColor( shade, shade, 255 - shade, 255 ) );
+		if ( !deadZone ) glPushName( int( i * 9 + offset ) );
+		const float start = float( i * 90 - 135 ), end = start + 90;
+		glBegin( quads, 1 );
+		vertex( start + outerGap, outer );
+		vertex( start + innerGap, inner );
+		vertex( end - innerGap, inner );
+		vertex( end - outerGap, outer );
+		glEnd();
+		if ( !deadZone ) glPopName();
+	}
+}
+
+void CQP2EditorViewport::DrawHandleSelection4Way( const QVector3D &origin, const IntVector3D &angles )
+{
+	BeginHandleSelection( origin, angles );
+	DrawHandleSelectionQuad( 0.1f, 20, 15, 0.25f, -0.4f, false, 0 );
+	glPopMatrix();
+}
+
+void CQP2EditorViewport::DrawHandleSelection5Way( const QVector3D &origin, const IntVector3D &angles )
+{
+	BeginHandleSelection( origin, angles );
+	DrawHandleSelectionQuad( 0.29f, 20, 15, 0.25f, -0.25f, false, 0 );
+	glLoadName( RENDER_NAME_DEADZONE );
+	DrawHandleSelectionQuad( 0.25f, 0.313f, 0, 0, -0.25f, true, 0 );
+	glLoadName( RENDER_NAME_CENTER );
+	DrawHandleSelectionQuad( 0, 0.25f, 0, 0, -0.25f, false, 0 );
+	glPopMatrix();
+}
+
+void CQP2EditorViewport::DrawHandleSelection6Way( const QVector3D &origin, const IntVector3D &angles )
+{
+	BeginHandleSelection( origin, angles );
+	DrawHandleSelectionQuad( 0.49f, 20, 5, 0.25f, -0.25f, false, 0 );
+	DrawHandleSelectionQuad( 0.1f, 0.5f, 5, 1, -0.25f, false, 4 );
+	glPopMatrix();
+}
+
+void CQP2EditorViewport::DrawHandleSelection36Way( const QVector3D &origin, const IntVector3D &angles )
+{
+	BeginHandleSelection( origin, angles );
+	// The pick IDs use five-degree steps. Shift snaps to 45 degrees.
+	const int step = m_shiftHeld ? 9 : 1;
+	auto edge = []( float slot ) { HandleVertex( ( slot * 5 - 90 ) * 0.0174532925f, 20, -0.25f ); };
+	for ( int slot = 0; slot < 72; slot += step )
+	{
+		glPushName( slot );
+		glBegin( triangles, 1 );
+		edge( slot - step * 0.5f );
+		glVertex3f( 0, 0, -0.25f );
+		edge( slot + step * 0.5f );
+		glEnd();
+		glPopName();
+	}
+	glPopMatrix();
+}
