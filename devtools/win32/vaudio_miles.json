@@ -39,7 +39,7 @@
   ],
   "libraries": [
     "@interfaces.lib",
-    "lib/common/mss32.lib",
+    "@mss32.lib",
     "@tier0.lib",
     "@tier1.lib",
     "@vstdlib.lib"
