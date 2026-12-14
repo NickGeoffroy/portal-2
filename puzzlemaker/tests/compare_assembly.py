@@ -1,0 +1,259 @@
+"""Compare original Win32 COFF objects with their assembled replacements.
+
+Run in the build output directory with Python and iced-x86 1.21.
+Only supports the section, symbol and relocation types used in these four objects.
+"""
+from pathlib import Path
+import struct
+import sys
+from typing import NamedTuple
+
+from iced_x86 import Decoder, Mnemonic, OpKind
+
+
+class Section(NamedTuple):
+    name: str
+    size: int
+    data: bytes
+    relocations: dict
+    alignment: int
+    symbols: list
+
+
+class Symbol(NamedTuple):
+    name: str
+    offset: int
+    section: int
+    kind: int
+    storage: int
+
+
+class Object:
+    def __init__(self, path):
+        data = Path(path).read_bytes()
+        machine, count, table, total = struct.unpack_from("<HH4xII", data)
+        assert machine == 0x14C, path
+        self.sections = {}
+        self.symbols = {}
+        self.fallback = {}
+        for i in range(count):
+            name, size, raw, rel, num, flags = struct.unpack_from(
+                "<8s8xIII4xH2xI", data, 20 + i * 40)
+            name = name.rstrip(b"\0").decode()
+            if name.startswith(".debug") or name == ".drectve":
+                continue
+            relocations = {}
+            for j in range(num):
+                offset, target, kind = struct.unpack_from("<IIH", data, rel + 10 * j)
+                assert kind in (6, 20)  # IMAGE_REL_I386_DIR32 or REL32
+                relocations[offset] = (target, kind)
+            align = max(0, ((flags >> 20) & 15) - 1)
+            self.sections[i + 1] = Section(name, size, data[raw:raw + size] if raw else b"",
+                                           relocations, 1 << align, [])
+
+        strings = table + 18 * total
+        i = 0
+        while i < total:
+            pos = table + 18 * i
+            name, value, section, kind, storage, aux = struct.unpack_from("<8sIhHBB", data, pos)
+            if name[:4] == bytes(4):
+                start = strings + struct.unpack_from("<I", name, 4)[0]
+                name = data[start:data.index(b"\0", start)]
+            name = name.rstrip(b"\0").decode("ascii", "replace")
+            self.symbols[i] = Symbol(name, value, section, kind, storage)
+            if storage == 105:  # MSVC weak externals use the linked destructor variant.
+                target, search = struct.unpack_from("<II", data, pos + 18)
+                assert search == 2
+                self.fallback[i] = target
+            if section in self.sections:
+                block = self.sections[section]
+                if not (storage == 3 and aux and name == block.name):
+                    block.symbols.append(i)
+            i += 1 + aux
+
+    def source_name(self, i):
+        symbol = self.symbols[self.fallback.get(i, i)]
+        if symbol.storage == 3 and symbol.section > 0:
+            return f"local_{i}_{symbol.name}"
+        return symbol.name
+
+    def public(self):
+        return {s.name for s in self.symbols.values()
+                if s.storage == 2 and s.section in self.sections}
+
+
+# Zero-based instruction indices in the reference viewport. Each pair identifies
+# the CopyItem call and the original cleanup/continuation on a failed copy.
+COPY_GUARDS = {
+    "?ReviseItemCopyInProgressToStampCopy@CQP2EditorViewport@@QAEXXZ": (9, 19),
+    "?ReviseItemMoveInProgressToCopy@CQP2EditorViewport@@QAEXXZ": (55, 112),
+    "?PlaceItemDuplicateSelected@CQP2EditorViewport@@QAEXXZ": (12, 38),
+    "?MousePressLMB@CQP2EditorViewport@@MAEXPAVQMouseEvent@@@Z": (96, 106),
+}
+
+
+def decode(section, start, end=None, count=None, guard=None):
+    """Compare operands by instruction index, independent of branch relaxation."""
+    decoder = Decoder(32, section.data[start:end], ip=start)
+    instructions = []
+    offsets = []
+    extra = 0
+    if guard:
+        call, cleanup = guard
+        # The move-to-copy handler has a local QString to release on failure.
+        extra = 4 if call == 55 else 2
+        count += extra
+    for ins in decoder:
+        assert not ins.is_invalid
+        fields = decoder.get_constant_offsets(ins)
+        refs = []
+        for pos, size, field in (
+            (fields.displacement_offset, fields.displacement_size, "memory_displacement"),
+            (fields.immediate_offset, fields.immediate_size, "immediate32"),
+        ):
+            offset = ins.ip + pos
+            if size != 4 or offset not in section.relocations:
+                continue
+            offsets.append(offset)
+            kind = section.relocations[offset][1]
+            if kind == 20:
+                field = "near_branch32"
+            refs.append(field)
+            setattr(ins, field, 0x5BAD0000)
+        instructions.append((ins, refs))
+        if len(instructions) == count:
+            break
+
+    if guard:
+        at = call + 1
+        check = [i for i, refs in instructions[at:at + extra] if not refs]
+        assert len(check) == extra and str(check[0]) == "test eax,eax", guard
+        if extra == 4:
+            assert check[1].mnemonic == Mnemonic.JNE
+            assert check[1].near_branch_target == instructions[at + extra][0].ip
+            assert str(check[2]) == "lea ecx,[ebp-4Ch]" and check[3].mnemonic == Mnemonic.JMP
+        else:
+            assert check[1].mnemonic == Mnemonic.JE
+        del instructions[at:at + extra]
+        assert check[-1].near_branch_target == instructions[cleanup][0].ip, guard
+
+    indices = {ins.ip: i for i, (ins, _) in enumerate(instructions)}
+    result = []
+    for ins, refs in instructions:
+        if ins.op0_kind == OpKind.NEAR_BRANCH32 and not refs:
+            ins.near_branch32 = indices[ins.near_branch_target]
+        text = str(ins).replace("near ptr ", "").replace("short ", "")
+        result.append((text.replace("st(0)", "st"), refs))
+    return result, indices, decoder.ip, offsets
+
+
+def compare(name):
+    old = Object(f"original-{name}.obj")
+    new = Object(f"{name}.obj")
+    ported = set()
+    if name == "mainwindow":
+        # The build checks these exact decorated names against the reference.
+        ported = set(Path("window-methods.txt").read_text(encoding="ascii").splitlines())
+        assert len(ported) == 58 and all("@CQP2EditorMainWindow@@" in key for key in ported)
+    assert old.public() - new.public() == ported and not new.public() - old.public(), name
+    symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
+               for i in sec.symbols}
+    guards = COPY_GUARDS.copy() if name == "viewport" else {}
+    addresses = {}
+    pairs = []
+    instructions = tables = ported_refs = 0
+    for k, section in old.sections.items():
+        if not section.size:
+            continue
+        first, *rest = section.symbols
+        key = old.source_name(first)
+        if key in ported:
+            assert section.name.startswith(".text") and not rest, key
+            ported_refs += len(section.relocations)
+            continue
+        target = symbols[key]
+        j = target.section
+        rebuilt = new.sections[j]
+        start = target.offset - old.symbols[first].offset
+        assert rebuilt.name == section.name and start >= 0, key
+        assert rebuilt.alignment >= section.alignment and start % section.alignment == 0, key
+        if not section.name.startswith(".text"):
+            # LLVM may combine several local data sections into a single section.
+            stop = start + section.size
+            assert stop <= rebuilt.size and section.data == rebuilt.data[start:stop], key
+            for i in section.symbols:
+                other = symbols[old.source_name(i)]
+                assert other.section == j and other.offset == start + old.symbols[i].offset, key
+            pairs.extend((k, off, j, start + off) for off in section.relocations)
+            continue
+
+        # Each original code section has one function, sometimes followed by tables.
+        end = min((old.symbols[i].offset for i in rest if old.symbols[i].storage == 3),
+                  default=section.size)
+        before, src, _, left = decode(section, 0, end)
+        guard = guards.pop(key, None)
+        if guard:
+            call = list(src)[guard[0]]
+            symbol, kind = section.relocations[call + 1]
+            assert kind == 20 and old.source_name(symbol).startswith("?CopyItem@CEditorItemFactory@@")
+        after, dst, stop, right = decode(rebuilt, start, count=len(before), guard=guard)
+        assert before == after and len(left) == len(right), key
+        instructions += len(before)
+        for a, b in zip(src, dst):
+            addresses[k, a] = (j, b)
+        pairs.extend((k, a, j, b) for a, b in zip(left, right))
+        if end == section.size:
+            continue
+        tables += 1
+        table = (stop + 3) & ~3
+        contents = bytearray(rebuilt.data[table:table + section.size - end])
+        for off in range(end, section.size):
+            addresses[k, off] = (j, table + off - end)
+            if off in section.relocations:
+                pairs.append((k, off, j, table + off - end))
+                contents[off - end:off - end + 4] = bytes(4)
+        assert section.data[end:] == contents, key
+
+    assert not guards, guards
+    # Every reference must point to the same named symbol and addend, or to the
+    # corresponding local instruction/table byte when assemblers use section offsets.
+    assert len(pairs) + ported_refs == sum(len(s.relocations) for s in old.sections.values())
+    assert len(pairs) == sum(len(s.relocations) for s in new.sections.values())
+    fallback_paths = 0
+    for k, a, j, b in pairs:
+        src = old.sections[k]
+        dst = new.sections[j]
+        i, kind = src.relocations[a]
+        other, new_kind = dst.relocations[b]
+        assert kind == new_kind
+        add = struct.unpack_from("<i", src.data, a)[0]
+        new_add = struct.unpack_from("<i", dst.data, b)[0]
+        ref = old.symbols[i]
+        rebuilt = new.symbols[other]
+        # Only the constructor loads the full path. IsValid must still compare
+        # the original basename, which is checked by the normal relocation rule.
+        if (name == "puzzlemaker_internal" and
+                old.source_name(src.symbols[0]) == "??0CPuzzleMaker@@QAE@XZ" and
+                ref.name == "??_C@_09BBKEEMCJ@error?4mdl?$AA@"):
+            assert kind == 6 and add == new_add == 0
+            assert rebuilt.name == "pm_fallback_model_path" and rebuilt.storage == 3
+            data = new.sections[rebuilt.section]
+            assert data.name == ".rdata" and data.data.startswith(b"models/error.mdl\0", rebuilt.offset)
+            fallback_paths += 1
+            continue
+        if (ref.storage in (3, 6) and not ref.kind
+                and old.sections[ref.section].name.startswith(".text")):
+            assert addresses[ref.section, ref.offset + add] == (
+                rebuilt.section, rebuilt.offset + new_add), ref.name
+        else:
+            assert (old.source_name(i), add) == (rebuilt.name, new_add), ref.name
+    assert fallback_paths == (1 if name == "puzzlemaker_internal" else 0)
+    print(f"{name} matched {instructions} instructions, {len(pairs)} references, "
+          f"{tables} embedded table regions")
+
+
+if __name__ == "__main__":
+    if not __debug__ or len(sys.argv) < 2:
+        sys.exit("Run python compare_assembly.py <module> ... without optimization")
+    for module in sys.argv[1:]:
+        compare(module)

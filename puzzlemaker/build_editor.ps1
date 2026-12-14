@@ -1,0 +1,430 @@
+# Run in a fresh PowerShell process. Uses the same VC10 headers and libraries as the Win32 client.
+param(
+    [string]$SdkRoot = "$env:TEMP\portal2-win7-sdk-71\tools",
+    [string]$GameBin = "C:\Portal2\bin",
+    [string]$ClientLinkResponse,
+    [switch]$BuildOnly,
+    [switch]$CheckAssembly,
+    [string]$Zig = "$env:TEMP\pm-compiler\ziglang\zig.exe",
+    [string]$BitmapLibrary = "$env:TEMP\portal2-extra-build\bitmap-safeseh\bin\bitmap.lib"
+)
+$ErrorActionPreference = 'Stop'
+if ($BuildOnly -and $CheckAssembly) { throw 'Assembly comparison requires a reference build' }
+$root = (Resolve-Path "$PSScriptRoot\..").Path
+$work = Join-Path $env:TEMP ("portal2-pm-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+Write-Host "Build directory $work"
+function Assert-BuildStep([string]$step) {
+    if ($LASTEXITCODE -ne 0) { throw "$step failed with exit code $LASTEXITCODE" }
+}
+$actionClasses = @('CBatchActions','CAddObject','CMoveObject','CPlaceConnection','CSetSolid','CSetPortalable',
+    'CSetChamberSize','CSelectItem','CMoveCarat','CMoveCamera','CSetItemProperty','CTransmuteItem',
+    'CSetConfig','CMoveAntLine','CSetConnectionVisibility','CAdjustCatapultHeight','CToggleUIItem')
+
+$batchClasses = @('CBatchGeometryTrianglePrivate','CBatchGeometryQuadPrivate','CBatchGeometrySurfaceTexturePrivate')
+
+function Get-ItemVirtualMethods([string]$object, [string[]]$classes) {
+    $relocations = & $dumpbin /nologo /relocations $object
+    Assert-BuildStep "Read relocations from $object"
+    $tables = @{}
+    $current = $null
+    foreach ($line in $relocations) {
+        if ($line -match '^RELOCATIONS #') { $current = $null }
+        if ($line -notmatch '\sDIR32\s+\w+\s+\w+\s+(\S+)') { continue }
+        $symbol = $Matches[1]
+        if ($symbol -match '^\?\?_R4(C\w+)@@6B@$') {
+            $name = $Matches[1]
+            if ($name -in $classes) {
+                $current = $name
+                $tables[$name] = @()
+            }
+        } elseif ($current) {
+            $tables[$current] += $symbol
+        }
+    }
+    foreach ($name in $classes) {
+        $slots = switch ($name) {
+            { $_ -in $actionClasses } { 9 }
+            { $_ -in $batchClasses } { 1 }
+            'CEditorItemConnectionAntLine' { 5 }
+            'CBaseRenderable' { 1 }
+            { $_ -in 'CEditorUIPanel','CEditorUIBorderControls','CEditorUIMenu','CEditorUIBudgetBar','CEditorUISubMenu',
+                'CEditorUIConnectionView','CEditorUIMainMenu','CEditorUIToolbar','CEditorUIPalette' } { 17 }
+            { $_ -in 'CEditorUISubMenuItem','CEditorUITimerItem' } { 20 }
+            { $_ -in 'CEditorUIPushButton','CEditorUICheckBox','CEditorUIDraggableButton' } { 18 }
+            'CItemBarrierAnchor' { 53 }
+            { $_ -in 'CItemBaseDoor','CItemEntranceDoor','CItemCoopEntranceDoor' } { 56 }
+            { $_ -in 'CItemExitDoorBase','CItemExitDoor','CItemCoopExitDoor' } { 58 }
+            default { 52 }
+        }
+        if ($tables[$name].Count -ne $slots) { throw "Expected $slots virtual methods for $name in $object" }
+        $tables[$name]
+    }
+}
+# Compare the complete public and private item base method set, including
+# the constructor, destructor and inline methods emitted with the vtable.
+function Get-ItemBaseMethods([string]$object) {
+    $symbols = & $dumpbin /nologo /symbols $object
+    Assert-BuildStep "Read item base methods in $object"
+    foreach ($line in $symbols) {
+        if ($line -cmatch ' SECT\w+ .*External\s+\| (\?(?:\w+@|\?[01])CEditorItemBase@@\S+)' -and
+            $Matches[1] -notlike '?ValidateVoxelPlacement@*') {
+            $Matches[1]
+        }
+    }
+}
+
+if (!$PSBoundParameters.ContainsKey('Zig') -and !(Test-Path -LiteralPath $Zig)) { $Zig = 'zig.exe' }
+$Zig = (Get-Command $Zig -CommandType Application -ErrorAction Stop).Source
+$oldZigCache = $env:ZIG_GLOBAL_CACHE_DIR
+$oldInclude = $env:INCLUDE
+$oldLib = $env:LIB
+Push-Location $work
+try {
+    $programFiles = ${env:ProgramFiles(x86)}
+    $vsWhere = Join-Path $programFiles 'Microsoft Visual Studio\Installer\vswhere.exe'
+    $visualStudio = & $vsWhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    $vcVersion = (Get-Content -LiteralPath "$visualStudio\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt" -Raw).Trim()
+    $vc = Join-Path $visualStudio "VC\Tools\MSVC\$vcVersion"
+    $compiler = Join-Path $vc 'bin\Hostx64\x86\cl.exe'
+    $linker = Join-Path $vc 'bin\Hostx64\x86\link.exe'
+    $vc="$SdkRoot\vc_stdx86\Program Files\Microsoft Visual Studio 10.0\VC"
+    $sdk="$SdkRoot\WinSDKBuild\Program Files\Microsoft SDKs\Windows\v7.1"
+    $env:INCLUDE="$vc\include;$sdk\Include"
+    $env:LIB="$vc\lib;$sdk\Lib"
+    $librarian=Join-Path (Split-Path $compiler) 'lib.exe'
+    $flags=@('/nologo','/c','/MT','/O2','/Gy','/GF','/Zc:sizedDealloc-','/Zc:threadSafeInit-','/DWIN32','/D_WIN32','/DNDEBUG','/DCOMPILER_MSVC','/DCOMPILER_MSVC32','/DLIBNAME=puzzlemaker_lib',"/I$root\public","/I$root\public\tier0","/I$root\public\tier1","/I$root\common")
+    $libpath="$root\lib\public"
+    $linkFlags=@('/nologo','/SAFESEH','/MACHINE:X86','/SUBSYSTEM:CONSOLE','/OPT:REF',"/LIBPATH:$libpath",'tier1.lib','tier0.lib','vstdlib.lib','mathlib.lib','user32.lib','advapi32.lib','kernel32.lib')
+
+    $reference = "$root\lib\common\puzzlemaker_lib.lib"
+    $candidate = "$work\puzzlemaker_lib.lib"
+    $itemClasses = @('itembuttonfloor','itempedestalbutton','itemcatapulttarget','itembasedropper',
+        'itemcubedropper','itemcatapult','itemcube','itempaintdropper','itempaintsplat','itemlightstrip',
+        'itemlightbridge','itemstairs','itemangledpanel','itempanelflip','itempistonplatform','itempistonplatformextent',
+        'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
+        'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
+    $assemblyNames = 'viewport','puzzlemaker_internal','mainwindow','datamodel'
+    $names = @('mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+        'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
+        'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
+        'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
+        'editoruisubmenu','editoruisubmenuitem','editoruitimeritem','editoruiconnectionview',
+        'editoruimainmenu','editoruitoolbar','editoruipalette','editoruicallbacks','actionfactory','actions','brushcreation','render_batch','render_utils','vbsp_test','reader3ds','puzzlemaker_jpeg','utils','editoruimanager') + $itemClasses
+    $sources = @($names | ForEach-Object { "$PSScriptRoot\$_.cpp" })
+    $sources += "$root\common\debug_lib_check.cpp"
+    $objects = @($sources | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) + '.obj' })
+    $probes = [ordered]@{ editor = 4721; export = 9720; item = 167085; keybindings = 689; save = 3483; ui = 12636; actions = 234; brushcreation = 9701;
+        render_utils = 834; vbsp_test = 895; reader3ds = 828; puzzlemaker_jpeg = 16; utils = 1827 }
+    $tests = @($probes.Keys | ForEach-Object { "$PSScriptRoot\tests\${_}_probe.cpp" })
+    $tests += "$PSScriptRoot\tests\factory_fixture.cpp"
+    $tests += "$PSScriptRoot\tests\viewport_controls_probe.cpp"
+    $tests += "$PSScriptRoot\tests\menu_budget_probe.cpp"
+    $tests += "$PSScriptRoot\tests\callback_probe.cpp"
+    $itemTests = @('button_probe','linked_item_probe','cube_probe','catapult_probe','box_probe','paint_probe',
+        'splat_probe','bridge_probe','panel_probe','piston_probe','rail_probe','barrier_probe','hazard_probe','beam_probe','door_probe',
+        'antline_probe','routing_probe','turret_probe','renderable_probe','connection_view_probe')
+    $tests += @($itemTests | ForEach-Object { "$PSScriptRoot\tests\$_.cpp" })
+    if ($BuildOnly) { $tests = @() }
+    & $compiler @flags /arch:SSE2 @sources @tests > compile.log
+    Get-Content compile.log
+    Assert-BuildStep 'Compile editor sources and probe'
+
+    $env:ZIG_GLOBAL_CACHE_DIR = "$work\zig-cache"
+    foreach ($name in $assemblyNames) {
+        Write-Host "Assembling recovered/$name.s"
+        & $Zig cc -target x86-windows-msvc -g0 -Wno-unused-command-line-argument -c -x assembler "$PSScriptRoot\recovered\$name.s" -o "$name.obj"
+        Assert-BuildStep "Assemble $name"
+        $objects += "$name.obj"
+    }
+    # Always create a fresh archive. Only the comparison tests need the supplied one.
+    & $librarian /nologo /machine:x86 "/out:$candidate" @objects > archive.log
+    Get-Content archive.log
+    Assert-BuildStep 'Create editor archive'
+    if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
+    $built = @(& $librarian /nologo /list $candidate)
+    Assert-BuildStep 'Check archive membership'
+    if ($built.Count -ne 74 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
+
+    if (!$BuildOnly) {
+        Copy-Item "$GameBin\tier0.dll","$GameBin\vstdlib.dll" -Destination $work
+        $members = @(& $librarian /nologo /list $reference)
+        Assert-BuildStep 'Read supplied archive'
+        $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
+        foreach ($object in ($objects + 'keyvalues_qt.obj')) {
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj') { continue } # split reference objects
+            $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
+            if ($match.Count -ne 1) { throw "Expected one copy of $object" }
+            if ($object -eq 'editoritemfactory.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
+                & $librarian /nologo "/extract:$($match[0])" "/out:original-$object" $reference
+                Assert-BuildStep "Extract comparison reference for $object"
+            }
+            if ([IO.Path]::GetFileNameWithoutExtension($object) -in $itemClasses -or
+                $object -in 'editoritemconnectionantline.obj','baserenderable.obj','editoruicheckbox.obj',
+                    'editoruipanel.obj','editoruipushbutton.obj','editoruidraggablebutton.obj','editoruibordercontrols.obj',
+                    'editoruimenu.obj','editoruibudgetbar.obj','editoruisubmenu.obj','editoruisubmenuitem.obj',
+                    'editoruitimeritem.obj','editoruiconnectionview.obj','editoruimainmenu.obj','editoruitoolbar.obj',
+                    'editoruipalette.obj','actions.obj','render_batch.obj') {
+                & $librarian /nologo "/extract:$($match[0])" "/out:original-$object" $reference
+                Assert-BuildStep "Extract original $object"
+                $classes = if ($object -eq 'render_batch.obj') {
+                    $batchClasses
+                } elseif ($object -eq 'actions.obj') {
+                    $actionClasses
+                } elseif ($object -eq 'itemexitdoor.obj') {
+                    'CItemBaseDoor','CItemExitDoorBase'
+                } elseif ($object -eq 'editoritemconnectionantline.obj') {
+                    'CEditorItemConnectionAntLine'
+                } elseif ($object -eq 'baserenderable.obj') {
+                    'CBaseRenderable'
+                } elseif ($object -eq 'editoruicheckbox.obj') {
+                    'CEditorUICheckBox'
+                } elseif ($object -eq 'editoruipanel.obj') {
+                    'CEditorUIPanel'
+                } elseif ($object -eq 'editoruipushbutton.obj') {
+                    'CEditorUIPushButton'
+                } elseif ($object -eq 'editoruidraggablebutton.obj') {
+                    'CEditorUIDraggableButton'
+                } elseif ($object -eq 'editoruibordercontrols.obj') {
+                    'CEditorUIBorderControls'
+                } elseif ($object -eq 'editoruimenu.obj') {
+                    'CEditorUIMenu'
+                } elseif ($object -eq 'editoruibudgetbar.obj') {
+                    'CEditorUIBudgetBar'
+                } elseif ($object -eq 'editoruisubmenu.obj') {
+                    'CEditorUISubMenu'
+                } elseif ($object -eq 'editoruisubmenuitem.obj') {
+                    'CEditorUISubMenuItem'
+                } elseif ($object -eq 'editoruitimeritem.obj') {
+                    'CEditorUITimerItem'
+                } elseif ($object -eq 'editoruiconnectionview.obj') {
+                    'CEditorUIConnectionView'
+                } elseif ($object -eq 'editoruimainmenu.obj') {
+                    'CEditorUIMainMenu'
+                } elseif ($object -eq 'editoruitoolbar.obj') {
+                    'CEditorUIToolbar'
+                } elseif ($object -eq 'editoruipalette.obj') {
+                    'CEditorUIPalette'
+                } else { 'C' + [IO.Path]::GetFileNameWithoutExtension($object) }
+                $originalMethods = Get-ItemVirtualMethods "original-$object" $classes
+                $rebuiltMethods = Get-ItemVirtualMethods $object $classes
+                if (($originalMethods -join '|') -cne ($rebuiltMethods -join '|')) {
+                    throw "Virtual method order or signatures changed in $object"
+                }
+            }
+            if ($object -eq 'keyvalues_qt.obj') {
+                # The Win32 editor has no Qt key/value implementation in this member.
+                & $librarian /nologo "/extract:$($match[0])" "/out:$object" $reference
+                Assert-BuildStep "Inspect $object"
+                $headers = & $dumpbin /nologo /headers $object
+                Assert-BuildStep "Check $object sections"
+                $sections = @($headers | Where-Object { $_ -match '^\s*(\.\S+) name\s*$' } |
+                    ForEach-Object { $_.Trim().Split(' ')[0] })
+                if (!$sections.Count -or ($sections | Where-Object { $_ -notin '.debug$S','.debug$T','.drectve' })) {
+                    throw 'Cannot confirm that keyvalues_qt.obj has no code or data'
+                }
+            }
+        }
+
+        $baseMember = $members | Where-Object { (Split-Path -Leaf $_) -eq 'editoritembase.obj' }
+        & $librarian /nologo "/extract:$baseMember" /out:original-editoritembase.obj $reference
+        Assert-BuildStep 'Extract item base'
+        $baseSlots = Get-ItemVirtualMethods 'original-editoritembase.obj' 'CEditorItemBase'
+        $newSlots = Get-ItemVirtualMethods 'editoritembase.obj' 'CEditorItemBase'
+        if (($baseSlots -join '|') -cne ($newSlots -join '|')) { throw 'Item base virtual methods changed' }
+        $baseOriginal = @(Get-ItemBaseMethods 'original-editoritembase.obj')
+        $baseRebuilt = @(Get-ItemBaseMethods 'editoritembase.obj')
+        if ($baseOriginal.Count -ne 139 -or (Compare-Object $baseOriginal $baseRebuilt -CaseSensitive)) {
+            throw 'Item base method set changed'
+        }
+
+        # The factory constructs the four concrete door types and owns their virtual tables.
+        $doors = 'CItemEntranceDoor','CItemCoopEntranceDoor','CItemExitDoor','CItemCoopExitDoor'
+        $originalDoors = Get-ItemVirtualMethods 'original-editoritemfactory.obj' $doors
+        $rebuiltDoors = Get-ItemVirtualMethods 'door_probe.obj' $doors
+        if (($originalDoors -join '|') -cne ($rebuiltDoors -join '|')) { throw 'Door factory virtual methods changed' }
+
+        $cppDoors = Get-ItemVirtualMethods 'editoritemfactory_create.obj' $doors
+        if (($originalDoors -join '|') -cne ($cppDoors -join '|')) { throw 'C++ door virtual methods changed' }
+        function Get-FactoryMethods([string]$object) {
+            $symbols = & $dumpbin /nologo /symbols $object
+            Assert-BuildStep "Read factory methods in $object"
+            foreach ($line in $symbols) {
+                if ($line -cmatch ' SECT\w+ .*External\s+\| (\?\w+@CEditorItemFactory@@\S+)') { $Matches[1] }
+            }
+        }
+        # Also compare the support functions and constructors outside the 106 named methods.
+        $supportPattern = '^(\?\?[01]CEditorItemFactory@@|\?\?0(ItemData|ItemSubType)@CEditorItemFactory@@|\?(VerifyInstanceData|DepthTest)@@|\?Mark(EntireSurface|EntirePosition|PartialSlice|Slice)@OccupiedVoxel@CEditorItemFactory@@|\?IsValidPosition@ItemTransformedOffsetConnectionPoints_t@CEditorItemFactory@@)'
+        function Get-FactorySupport([string]$object) {
+            $symbols = & $dumpbin /nologo /symbols $object
+            Assert-BuildStep "Read factory support in $object"
+            foreach ($line in $symbols) {
+                if ($line -cmatch ' SECT\w+ .*External\s+\| (\S+)') {
+                    $symbol = $Matches[1]
+                    if ($symbol -cmatch $supportPattern) { $symbol }
+                }
+            }
+        }
+        $oldSupport = @(Get-FactorySupport 'original-editoritemfactory.obj')
+        $newSupport = @(Get-FactorySupport 'editoritemfactory.obj') + @(Get-FactorySupport 'editoritemfactory_create.obj')
+        if ($oldSupport.Count -ne 11 -or (Compare-Object $oldSupport $newSupport -CaseSensitive)) {
+            throw 'Factory support method set changed'
+        }
+        $oldFactory = @(Get-FactoryMethods 'original-editoritemfactory.obj')
+        $cppFactory = @(Get-FactoryMethods 'editoritemfactory_create.obj')
+        $cppFactory += @(Get-FactoryMethods 'editoritemfactory.obj')
+        if ($cppFactory.Count -ne 106 -or $oldFactory.Count -ne 106 -or
+            (Compare-Object $oldFactory $cppFactory -CaseSensitive)) {
+            throw 'Factory method set changed'
+        }
+        Write-Host "Matched $($cppFactory.Count) C++ factory methods and $($newSupport.Count) support symbols."
+        function Get-WindowMethods([string]$object) {
+            $symbols = & $dumpbin /nologo /symbols $object
+            Assert-BuildStep "Read window methods in $object"
+            foreach ($line in $symbols) {
+                if ($line -cmatch ' SECT\w+ .*External\s+\| (\?\w+@CQP2EditorMainWindow@@\S+)') {
+                    $symbol = $Matches[1]
+                    if ($symbol -cnotmatch '^\?(SetMapFileName|GetViewport|SetPuzzleTitle)@') { $symbol }
+                }
+            }
+        }
+        $oldWindow = @(Get-WindowMethods 'original-mainwindow.obj')
+        $cppWindow = @(Get-WindowMethods 'mainwindow_state.obj')
+        $asmWindow = @(Get-WindowMethods 'mainwindow.obj')
+        if ($oldWindow.Count -ne 58 -or $cppWindow.Count -ne 58 -or $asmWindow.Count -ne 0 -or
+            (Compare-Object $oldWindow ($cppWindow + $asmWindow) -CaseSensitive)) {
+            throw 'Main window method set changed'
+        }
+        Write-Host "Matched $($cppWindow.Count) C++ and $($asmWindow.Count) assembly window methods."
+        if ($CheckAssembly) {
+            $cppWindow | Set-Content -Encoding ASCII window-methods.txt
+            & python "$PSScriptRoot\tests\compare_assembly.py" @assemblyNames
+            Assert-BuildStep 'Compare recovered x86 code and data'
+        }
+
+        foreach ($probe in $probes.Keys) {
+            $prefix = if ($probe -eq 'editor') { '' } else { "$probe-" }
+            $lines = $probes[$probe]
+            foreach ($variant in 'reference','candidate') {
+                $library = if ($variant -eq 'reference') { $reference } else { $candidate }
+                $name = "$prefix$variant"
+                $probeObjects = @("${probe}_probe.obj")
+                if ($probe -in 'item','ui','actions','utils') { $probeObjects += 'factory_fixture.obj' }
+                if ($probe -eq 'ui') { $probeObjects += 'viewport_controls_probe.obj','menu_budget_probe.obj','callback_probe.obj' }
+                if ($probe -eq 'puzzlemaker_jpeg') {
+                    $probeObjects += "$root\lib\common\jpeglib.lib",$BitmapLibrary,'tier2.lib'
+                }
+                if ($probe -eq 'item') { $probeObjects += @($itemTests | ForEach-Object { "$_.obj" }) }
+                & $linker @linkFlags "/out:$name.exe" "/map:$name.map" @probeObjects $library
+                Assert-BuildStep "Link $variant $probe probe"
+                & "$work\$name.exe" | Where-Object { $_ -notmatch '^CDynamicFunction:' } |
+                    Set-Content "$name.txt" -Encoding ASCII
+                Assert-BuildStep "Run $variant $probe probe"
+            }
+            $expectedPath = "${prefix}reference.txt"
+            if ($probe -eq 'ui') {
+                & "$PSScriptRoot\tests\expected_palette.ps1" -Trace (Get-Content $expectedPath) |
+                    Set-Content ui-expected.txt -Encoding ASCII
+                $expectedPath = 'ui-expected.txt'
+            }
+            $expected = Get-Content $expectedPath
+            $actual = Get-Content "${prefix}candidate.txt"
+            if ($expected.Count -ne $lines -or (Get-FileHash $expectedPath).Hash -ne (Get-FileHash "${prefix}candidate.txt").Hash) {
+                Compare-Object $expected $actual -CaseSensitive -SyncWindow 0 | Select-Object -First 12 | Out-Host
+                throw "$probe comparison failed"
+            }
+            Write-Host "Matched all $lines lines of $probe probe output."
+        }
+        & "$work\ui-candidate.exe" -palette > palette-tab.txt
+        Assert-BuildStep 'Check localized palette tab dimensions, resize and click bounds'
+        & "$work\utils-candidate.exe" -guards > utils-guards.txt
+        Assert-BuildStep 'Bound adjacent line searches and reject invalid surface orientations'
+        & "$work\reader3ds-candidate.exe" -guards > reader3ds-guards.txt
+        Assert-BuildStep 'Reject malformed and unsupported meshes'
+        & "$work\puzzlemaker_jpeg-candidate.exe" -guards > jpeg-guards.txt
+        Assert-BuildStep 'Detect preview resize and file errors and release render contexts'
+        & "$work\vbsp_test-candidate.exe" -guards > vbsp-guards.txt
+        Assert-BuildStep 'Reject malformed plane data and stop cyclic instance loads'
+        & "$work\actions-candidate.exe" -limits > actions-limits.txt
+        Assert-BuildStep 'Check empty extrusion undo and history truncation'
+        # Exercise invalid inputs only against the guarded replacement.
+        & "$work\save-candidate.exe" -reject > save-rejected.txt
+        Assert-BuildStep 'Reject unsupported puzzle versions, invalid grids, overflowing indices and failed backups'
+        if (!(Select-String -SimpleMatch 'Rejected six unsafe upgrades' save-rejected.txt -Quiet)) {
+            throw 'Missing save rejection results'
+        }
+    }
+    if ($ClientLinkResponse) {
+        # Replay the existing SafeSEH client link using isolated outputs.
+        $linkText = Get-Content -LiteralPath $ClientLinkResponse -Raw
+        if ($linkText -notmatch '(?i)/SAFESEH(\s|$)' -or $linkText -match '(?i)/SAFESEH:NO') {
+            throw 'Expected a SafeSEH client link'
+        }
+        foreach ($pair in @{OUT='dll'; MAP='map'; PDB='pdb'; IMPLIB='lib'}.GetEnumerator()) {
+            $option = '/' + $pair.Key + ':'
+            $pattern = $option + '"[^"]+"'
+            if ($pair.Key -eq 'IMPLIB' -and $linkText -notmatch $option) { continue }
+            if ($linkText -notmatch $pattern) { throw "Missing $option" }
+            $linkText = $linkText -replace $pattern, ($option + '"' + $work + '\client.' + $pair.Value + '"')
+        }
+        $pattern = '(?im)^\.\.\\\.\.\\lib\\common\\puzzlemaker_lib\.lib\r?$'
+        if ($linkText -notmatch $pattern) { throw 'Cannot identify Puzzle Maker input' }
+        $linkText = $linkText -replace $pattern, ('"' + $candidate + '"')
+        Set-Content client.rsp $linkText -Encoding ASCII
+        Set-Location "$root\game\client"
+        & $linker "@$work\client.rsp" /LTCG > "$work\client-link.log"
+        Get-Content "$work\client-link.log" -Tail 12
+        Assert-BuildStep 'Relink client'
+        foreach ($name in ($names + $assemblyNames)) {
+            if (!(Select-String -SimpleMatch "puzzlemaker_lib:$name.obj" "$work\client.map" -Quiet)) {
+                throw "No linked symbols for $name"
+            }
+        }
+        foreach ($method in 'UpdateMainTimer','CanPlaySounds','ShouldShowBudgetNumbers','IsBudgetBarEnabled',
+            'GetCurrentCompileProgress','NewChamber','GetPuzzlePath','DestroyProcess','CreateProcess',
+            'CheckForAutoSave','ClearAutoSaveFlag','CopyFileTo','GetExportFileName','OpenChamber','SaveChamber',
+            'ReadOptionsFromRegistryAndApply','ExportFileToVMF','CompileMapVis','CompileMapLight',
+            'CopyToGameMaps','CompileFinished','ExportAndCompileMap','closeEvent') {
+            if (!(Select-String -Path "$work\client.map" -Pattern "\?$method@CQP2EditorMainWindow@@.*puzzlemaker_lib:mainwindow_state\.obj$" -Quiet)) {
+                throw "Missing linked C++ main window method $method"
+            }
+        }
+        $factoryMap = Select-String -Path "$work\client.map" -Pattern '\?\w+@CEditorItemFactory@@.*puzzlemaker_lib:editoritemfactory_create\.obj$'
+        foreach ($method in 'Init','SetUpItemCreationFunctions','CreateItemFromItemIndex','CreateItemFromPalette','FrameUpdate',
+            'MarkItemDeleted','MarkItemNotDeleted','DeleteItem','CreateConnection','DeleteConnection',
+            'MarkConnectionDeleted','MarkConnectionNotDeleted','CopyItem','SelectItemsInCarat',
+            'DoesItemIntersectWithOtherItems','AllItemsValid','LoadItemData','LoadRenderableModels',
+            'SetRenderInfoForItemData','GetModelHandleFromIndex','GetRenderableData',
+            'ReadDataFromKeyValues','WriteDataToKeyValues','ExportItemsToVMF','CreateGooTriggers','AddIndicatorItems') {
+            if (!($factoryMap | Where-Object { $_.Line -cmatch "\?$method@CEditorItemFactory@@" })) {
+                throw "Factory method $method did not link from the C++ implementation"
+            }
+        }
+        $supportMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editoritemfactory\.obj$'
+        foreach ($method in '??0CEditorItemFactory@@','??1CEditorItemFactory@@','?DepthTest@@','?IsValidPosition@ItemTransformedOffsetConnectionPoints_t@',
+            '?MarkEntireSurface@OccupiedVoxel@','?MarkEntirePosition@OccupiedVoxel@','?MarkSlice@OccupiedVoxel@','?MarkPartialSlice@OccupiedVoxel@') {
+            if (!($supportMap | Where-Object { $_.Line.Contains($method) })) {
+                throw "Factory support symbol $method did not link"
+            }
+        }
+        # ReAnchorOntoBarrier can be inlined into the OnWorldChanged virtual method.
+        foreach ($method in 'Validate','GetProperties','SetPropertyValue','IsValid','GetModel','SetAngles','OnUpdate','AddInput',
+            'SetValidPos','FindNearestBarrier','OnWorldChanged','TransformCollisionVoxelStandard','RecomputeCollisionVoxels',
+            'Initialize','ConnectItemToConnectionPoint','RecomputeConnectionPoints',
+            'SetConfig','SetAnimation','QueueAnimation','QueueNextAnimation','UpdateAnimations','CopyItemData',
+            'ExportOverlays','ExportWorldSolidsForItem','GetRenderColor','RenderBackFacingSurfaceHint',
+            'Render','RenderOpaque','RenderEmbeddingVoxels','RenderCollision','RenderDebugInfo') {
+            if (!(Select-String -Path "$work\client.map" -Pattern "\?$method@CEditorItemBase@@.*puzzlemaker_lib:editoritembase\.obj$" -Quiet)) {
+                throw "Item base method $method did not link from the rebuilt source"
+            }
+        }
+        Get-FileHash "$work\client.dll"
+    }
+}
+finally {
+    Pop-Location
+    $env:ZIG_GLOBAL_CACHE_DIR = $oldZigCache
+    $env:INCLUDE = $oldInclude
+    $env:LIB = $oldLib
+}
