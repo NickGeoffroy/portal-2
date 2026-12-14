@@ -3,6 +3,13 @@
   
 # Portal 2 Source
 
+## Building this fork
+
+See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
+and `build_all.bat`. The current build covers the engine, client and server
+DLLs and four supporting libraries. It still uses precompiled dependencies.
+
+## Original archive notes
 
 An archival mirror of the leaked Portal 2 / Source engine development tree. This archive contains 16,768 files, approximately 2.43 GB uncompressed.
 
