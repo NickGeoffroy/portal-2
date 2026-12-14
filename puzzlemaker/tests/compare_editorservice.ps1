@@ -38,6 +38,10 @@ $expected = @(
     'FLOW click_select=1 extend=1 history=2'
     'FLOW click_left=4 right=6 menu=1 flick=1'
     'FLOW click_restore=1 commit=1 extrude=1 preview=1'
+    'FLOW key_steps=36000 bounds=4940c0d7'
+    'FLOW key_camera=1 display=1 space=1'
+    'FLOW key_surfaces=1 select_all=1 cancel=1'
+    'FLOW key_copy=1 repeat=1 stamp=1 duplicate=1 replay=1'
 )
 foreach ($variant in 'reference','candidate') {
     $rows = @(Get-Content -LiteralPath (Join-Path $Results "$variant.log") | ForEach-Object {
@@ -48,4 +52,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched 34 editor service results including wheel zoom, click thresholds and drag completion.'
+Write-Host 'Matched 38 editor service results including keyboard shortcuts, selection movement and item history.'

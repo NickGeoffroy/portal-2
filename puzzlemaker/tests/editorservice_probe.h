@@ -651,6 +651,164 @@ struct EditorServiceProbe
 		void MouseReleaseMMB( QMouseEvent * ) override { routes += "m"; }
 	};
 
+	static void CheckKeyMovement( Viewport &view )
+	{
+		auto &carat = g_TestChamber.m_carat;
+		auto *actions = CActionFactory::Get();
+		const bool ignore = actions->m_bIgnoreNewActions;
+		actions->m_bIgnoreNewActions = true;
+		const int angles[] = { 0, 40, 41, 45, 49, 50, 90, 130, 131, 135, 139, 140, 180,
+			220, 221, 225, 229, 230, 270, 310, 311, 315, 319, 320, 359 };
+		const int pitches[] = { -46, -45, 0, 45, 46 };
+		const IntVector3D cells[] = { IntVector3D(), IntVector3D( 2, 2, 1 ),
+			g_TestChamber.m_ivChamberSize - IntVector3D( 1, 1, 1 ) };
+		unsigned hash = 2166136261u;
+		int cases = 0;
+		for ( const auto &cell : cells )
+		for ( int yaw : angles )
+		for ( int pitch : pitches )
+		for ( int flags = 0; flags < 16; ++flags )
+		for ( int action = KEYACTION_CURSOR_LEFT; action <= KEYACTION_CURSOR_OUT; ++action )
+		{
+			carat.SetStartCarat( { IntVector3D( 1, 1, 1 ), ORIENTATION_X_POS } );
+			carat.SetCurrentCarat( { cell, ORIENTATION_Y_NEG } );
+			view.m_cameraYaw = float( yaw );
+			view.m_cameraPitch = float( pitch );
+			view.m_shiftHeld = ( flags & 1 ) != 0;
+			view.m_bShowBackfaces = ( flags & 2 ) != 0;
+			view.m_diagonalNudge = ( flags & 4 ) != 0;
+			view.m_screenSpaceNudge = ( flags & 8 ) != 0;
+			view.ExecuteKeyAction( KeyAction_t( action ) );
+			const CaratData_t ends[] = { carat.GetStartCarat(), carat.GetCurrentCarat() };
+			for ( const auto &end : ends )
+			{
+				const auto &p = end.m_ivVoxelPos;
+				hash = ( hash ^ unsigned( p.x() + 32 * p.y() + 1024 * p.z() + 32768 * end.m_planeSide ) ) * 16777619u;
+			}
+			++cases;
+		}
+		actions->m_bIgnoreNewActions = ignore;
+		Msg( "LINKED_FLOW key_steps=%d bounds=%08x\n", cases, hash );
+	}
+
+	static void CheckKeyboard()
+	{
+		auto &service = g_PuzzleMaker;
+		auto &carat = g_TestChamber.m_carat;
+		const auto saved = carat;
+		const auto op = g_nOpState;
+		const auto cursor = service.m_frame->GetCursor();
+		auto *actions = CActionFactory::Get();
+		const bool mark = actions->m_bMarkUndoAtFrameEnd;
+		Viewport view( *service.m_window->m_pViewport );
+		view.m_updateUI = view.m_bExtrudeModifier = view.m_controlHeld = view.m_stampCopy = false;
+		view.m_freeMouseX = view.m_widgetWidth / 2;
+		view.m_freeMouseY = view.m_widgetHeight / 2;
+		g_nOpState = OPRT_READY;
+		CGLStateScope scope;
+		CheckKeyMovement( view );
+
+		view.m_fogMode = 0;
+		view.m_itemFog = view.m_verticalCue = view.m_profileLines = view.m_dropShadows = false;
+		view.m_ambientFloor = view.m_ambientWalls = view.m_voxelDataDirty = false;
+		view.m_visibleSelection = view.m_itemDebugInfo = false;
+		for ( int i = KEYACTION_TOGGLE_VERTICAL_CUE; i <= KEYACTION_TOGGLE_VISIBLE_SELECTION; ++i )
+			view.ExecuteKeyAction( KeyAction_t( i ) );
+		bool display = view.m_verticalCue && view.m_profileLines && view.m_dropShadows && view.m_ambientFloor &&
+			view.m_ambientWalls && view.m_voxelDataDirty && view.m_visibleSelection && view.m_itemDebugInfo &&
+			view.m_fogMode == 1 && !view.m_itemFog;
+		view.m_controlHeld = true;
+		view.ExecuteKeyAction( KEYACTION_TOGGLE_FOG );
+		display &= view.m_itemFog && view.m_fogMode == 1;
+		view.m_controlHeld = false;
+
+		auto press = [&]( Qt::Key key, Qt::KeyboardModifiers mods ) {
+			QKeyEvent event( QEvent::KeyPress, key, mods, false );
+			view.CQP2EditorViewport::keyPressEvent( &event );
+			return event.modifiers();
+		};
+		auto release = [&]( Qt::Key key, Qt::KeyboardModifiers mods ) {
+			QKeyEvent event( QEvent::KeyRelease, key, mods, false );
+			view.CQP2EditorViewport::keyReleaseEvent( &event );
+		};
+		view.ZeroKineticMotion();
+		press( Qt::Key_W, Qt::NoModifier );
+		bool camera = view.m_zoomVelocity.y() > 0;
+		press( Qt::Key_W, Qt::ShiftModifier );
+		camera &= view.m_panVelocity.y() < 0;
+		press( Qt::Key_D, Qt::ShiftModifier );
+		camera &= view.m_orbitVelocity.x() < 0;
+		const auto space = press( Qt::Key_Space, Qt::NoModifier );
+		bool modifiers = view.m_bExtrudeModifier && ( space & Qt::MetaModifier );
+		release( Qt::Key_Space, Qt::NoModifier );
+		modifiers &= !view.m_bExtrudeModifier;
+		Msg( "LINKED_FLOW key_camera=%d display=%d space=%d\n", camera, display, modifiers );
+
+		const IntVector3D floor( 2, 2, 0 );
+		carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+		carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+		press( Qt::Key_BracketLeft, Qt::NoModifier );
+		bool surfaces = g_TestChamber.SelectionPortalabilityFactor( false ) == 1;
+		press( Qt::Key_P, Qt::NoModifier );
+		surfaces &= g_TestChamber.SelectionPortalabilityFactor( false ) == 0;
+		press( Qt::Key_O, Qt::NoModifier );
+		surfaces &= g_TestChamber.SelectionPortalabilityFactor( false ) == 1;
+		press( Qt::Key_BracketRight, Qt::NoModifier );
+		surfaces &= g_TestChamber.SelectionPortalabilityFactor( false ) == 0;
+		press( Qt::Key_A, Qt::ControlModifier );
+		const bool all = g_TestChamber.IsSelectingEverything();
+		press( Qt::Key_Escape, Qt::NoModifier );
+		Msg( "LINKED_FLOW key_surfaces=%d select_all=%d cancel=%d\n", surfaces, all, !carat.IsValid() );
+
+		// Copy a temporary pedestal at the end of the session so its history is isolated.
+		auto *item = g_ItemManager.CreateItem( QString( "ITEM_BUTTON_PEDESTAL" ), floor, IntVector3D() );
+		bool copied = false, repeat = false, stamp = false, duplicate = false, replay = false;
+		if ( item )
+		{
+			item->SetDroppedIn( true );
+			item->m_ivUp = IntVector3D( 0, 0, 1 );
+			g_ItemManager.SetSelectedItem( item );
+			carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+			carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+			actions->MarkUndoPointNow();
+			g_nOpState = VWPT_PRESS_PIECE;
+			view.m_controlHeld = view.m_moveCopy = view.m_stampCopy = false;
+			press( Qt::Key_Control, Qt::ControlModifier );
+			auto *copy = g_ItemManager.GetSelectedItem();
+			copied = view.m_moveCopy && copy && copy != item;
+			press( Qt::Key_Control, Qt::ControlModifier );
+			repeat = !view.m_stampCopy && copy == g_ItemManager.GetSelectedItem();
+			release( Qt::Key_Control, Qt::NoModifier );
+			press( Qt::Key_Control, Qt::ControlModifier );
+			stamp = view.m_stampCopy && g_ItemManager.GetSelectedItem() != copy;
+			release( Qt::Key_Control, Qt::NoModifier );
+			stamp &= !view.m_stampCopy;
+			g_nOpState = OPRT_READY;
+			actions->AbortPending();
+			g_ItemManager.SetSelectedItem( item );
+			view.m_moveCopy = view.m_duplicatePending = false;
+			press( Qt::Key_D, Qt::ControlModifier );
+			duplicate = view.m_duplicatePending && g_nOpState == VWPT_PRESS_PIECE_LOCK &&
+				g_ItemManager.GetSelectedItem() && g_ItemManager.GetSelectedItem() != item;
+			actions->AbortPending();
+			g_nOpState = OPRT_READY;
+			g_ItemManager.SetSelectedItem( item );
+			const unsigned id = item->GetID();
+			view.ExecuteKeyAction( KEYACTION_DELETE_SELECTED_ITEMS );
+			const bool deleted = !g_ItemManager.GetItemByID( id );
+			view.ExecuteKeyAction( KEYACTION_UNDO );
+			const bool restored = g_ItemManager.GetItemByID( id ) == item;
+			view.ExecuteKeyAction( KEYACTION_REDO );
+			replay = deleted && restored && !g_ItemManager.GetItemByID( id );
+		}
+		Msg( "LINKED_FLOW key_copy=%d repeat=%d stamp=%d duplicate=%d replay=%d\n",
+			copied, repeat, stamp, duplicate, replay );
+		carat = saved;
+		g_nOpState = op;
+		actions->m_bMarkUndoAtFrameEnd = mark;
+		service.m_frame->SetCursor( cursor );
+	}
+
 	static void CheckWheel()
 	{
 		auto &service = g_PuzzleMaker;
