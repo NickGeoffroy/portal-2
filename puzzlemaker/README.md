@@ -17,9 +17,9 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Three more objects implement the widget helpers, viewport cursors
-and viewport startup. The library contains 79 objects from 76 C++ and
-three assembly sources.
+three. Five more objects implement widgets, vectors, viewport cursors,
+startup and camera controls. The library contains 81 objects from
+78 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -66,6 +66,18 @@ Its assembly constructor and destructor still own the maps, grid vectors
 and UI manager. The render batch reads the size of the texture map.
 Resizing clamps the widget height to at least one pixel. The next frame
 applies the new dimensions to the UI.
+
+`editorvectors.cpp` implements the editor's 2D, 3D and 4D vector helpers.
+Normalization calls the engine's `VectorNormalize`. Converting a 4D vector
+to 3D copies its first three coordinates without dividing by the fourth.
+
+`viewportcamera.cpp` updates the UI dimensions and camera each frame.
+It implements keyboard nudges, orbit, pan, zoom, pivot changes and reset.
+Releasing a drag starts a flick only when the last displacement exceeds
+one pixel. Pan, zoom and orbit decay at different rates. The frame code
+applies the shadow and main camera matrices inside the editor's matrix
+stack. The underlying camera transform, frustum calculation and shadow
+parameters still come from `viewport.s`.
 
 The C++ service implements the public `IPuzzleMaker` interface. Standalone
 probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
@@ -124,7 +136,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 65,021 original instructions, 9,043 references
+The remaining assembly has 63,068 original instructions, 8,858 references
 and 29 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
@@ -138,6 +150,9 @@ The checker also verifies the 95 definitions moved into `viewportinit.obj`,
 including repeated color methods and container operations. The client map
 must resolve both model loader overloads, the texture loader, initialization,
 resizing and `QColor::lighter` to this object.
+The checker verifies 38 camera methods and 48 vector definitions across
+the three original objects. The camera object provides the inline 2D
+constructors and assignment operator used by the motion code.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -631,7 +646,7 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks thirteen service and event
+named `reference.log` and `candidate.log`. It checks sixteen service and event
 results against the expected values, including the 94 mapped keys.
 The cursor probe checks the 31 loaded slots, nested overrides, widget
 dimensions, font copying and elapsed times beyond 32 bits. It substitutes
@@ -642,6 +657,12 @@ The startup probe checks both grid sets, 12 tool handles and 91 item model
 pairs in the standard chamber. It repeats resource lookups to verify cache
 reuse, resizes a viewport copy and checks color conversion, alpha and
 brightness rounding.
+The vector and camera probes check normalization, products, reset, zoom
+limits, drag transitions and opposing nudges. A copied viewport runs
+18 frames at 50 ms per frame inside a graphics scope. The expected angles,
+distance, pivot and pan limits come from the previous Win32 client on the
+standard new chamber. The test restores the frame delta, operation states
+and cursor before dispatching further input.
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
 deduplication, wheel direction and scale, right-click menu ordering, ignored
