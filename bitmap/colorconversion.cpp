@@ -11,6 +11,7 @@
 #include "basetypes.h"
 #include "tier0/dbg.h"
 #ifndef _PS3
+#include <limits.h>
 #include <malloc.h>
 #include <memory.h>
 #endif
@@ -852,6 +853,7 @@ static void ConvertFromATIxN( const uint8 *src, CDestPixel *dst, int width, int 
 	}
 }
 
+#if !defined( BITMAP_SAFESEH )
 static uint32 GetDXTCEncodeType( ImageFormat imageFormat )
 {
 	switch ( imageFormat )
@@ -868,6 +870,8 @@ static uint32 GetDXTCEncodeType( ImageFormat imageFormat )
 		return 0;
 	}
 }
+
+#endif
 
 // Use ATI compressor to convert RGBA input to ATI1N, ATI2N or DXT5_GA format
 bool ConvertToATIxN(  const uint8 *src, ImageFormat srcImageFormat,
@@ -953,6 +957,72 @@ bool ConvertToDXT(  const uint8 *src, ImageFormat srcImageFormat,
 	if( srcStride != 0 || dstStride != 0 )
 		return false;
 
+#if defined( BITMAP_SAFESEH )
+	// The S3 encoder's prebuilt objects are incompatible with /SAFESEH.
+	if ( !src || !dst || width <= 0 || height <= 0 || width > INT_MAX / 4 / height ||
+		 ( width > 4 && width % 4 ) || ( height > 4 && height % 4 ) )
+		return false;
+
+	ATI_TC_FORMAT destFormat;
+	switch ( dstImageFormat )
+	{
+	case IMAGE_FORMAT_DXT1:
+	case IMAGE_FORMAT_DXT1_ONEBITALPHA:
+		destFormat = ATI_TC_FORMAT_DXT1;
+		break;
+	case IMAGE_FORMAT_DXT3:
+		destFormat = ATI_TC_FORMAT_DXT3;
+		break;
+	case IMAGE_FORMAT_DXT5:
+		destFormat = ATI_TC_FORMAT_DXT5;
+		break;
+	default:
+		return false;
+	}
+
+	switch ( srcImageFormat )
+	{
+	case IMAGE_FORMAT_RGBA8888:
+	case IMAGE_FORMAT_BGRA8888:
+	case IMAGE_FORMAT_BGRX8888:
+	case IMAGE_FORMAT_RGB888:
+		break;
+	default:
+		return false;
+	}
+
+	// ATI's packed ARGB format stores pixels in BGRA byte order on Win32.
+	const int pitch = width * 4;
+	const int sourceSize = pitch * height;
+	uint8 *bgra = static_cast<uint8 *>( malloc( sourceSize ) );
+	if ( !bgra )
+		return false;
+
+	if ( !ConvertImageFormat( src, srcImageFormat, bgra, IMAGE_FORMAT_BGRA8888, width, height ) )
+	{
+		free( bgra );
+		return false;
+	}
+
+	ATI_TC_Texture source = { sizeof( ATI_TC_Texture ), width, height, pitch,
+		ATI_TC_FORMAT_ARGB_8888, sourceSize, bgra };
+	const ImageFormat sizeFormat = dstImageFormat == IMAGE_FORMAT_DXT1_ONEBITALPHA ? IMAGE_FORMAT_DXT1 : dstImageFormat;
+	ATI_TC_Texture dest = { sizeof( ATI_TC_Texture ), width, height, 0,
+		destFormat, GetMemRequired( width, height, 1, sizeFormat, false ), dst };
+
+	ATI_TC_CompressOptions options = {};
+	options.dwSize = sizeof( options );
+	options.bUseChannelWeighting = true;
+	options.fWeightingRed = 0.3086;
+	options.fWeightingGreen = 0.6094;
+	options.fWeightingBlue = 0.0820;
+	options.bDXT1UseAlpha = dstImageFormat == IMAGE_FORMAT_DXT1_ONEBITALPHA;
+	options.nAlphaThreshold = 128;
+
+	const ATI_TC_ERROR result = ATI_TC_ConvertTexture( &source, &dest, &options, NULL, NULL, NULL );
+	free( bgra );
+	return result == ATI_TC_OK;
+#else
 	DDSURFACEDESC descIn;
 	DDSURFACEDESC descOut;
 	memset( &descIn, 0, sizeof(descIn) );
@@ -1016,6 +1086,7 @@ bool ConvertToDXT(  const uint8 *src, ImageFormat srcImageFormat,
 	// Encode the texture
 	S3TCencode( &descIn, NULL, &descOut, dst, dwEncodeType, weight );
 	return true;
+#endif
 #else
 	Assert( 0 );
 	return false;

@@ -12,6 +12,7 @@ $Configuration
 {
 	$Compiler
 	{
+		$PreprocessorDefinitions		"$BASE;BITMAP_SAFESEH"			[$WIN32 && $BITMAP_SAFESEH]
 		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\dx9sdk\include"			[$WINDOWS]
 		$AdditionalIncludeDirectories	"$BASE;$(XEDK)\include\win32\vs2005"	[$WINDOWS && $VS2005 && $XDKINSTALLED]
 		$AdditionalIncludeDirectories	"$BASE;$(XEDK)\include\win32"			[$WINDOWS && $XDKINSTALLED]
@@ -56,7 +57,7 @@ $Project "bitmap"
 
 	$Folder "Link Libraries" [$WIN32]
 	{
-		$File	"$SRCDIR\lib\public\nvtc.lib"
+		$File	"$SRCDIR\lib\public\nvtc.lib"		[!$BITMAP_SAFESEH]
 		$File	"$SRCDIR\lib\public\ATI_Compress_MT_VC8.lib"
 	}
 }
