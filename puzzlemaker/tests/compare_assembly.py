@@ -344,6 +344,9 @@ def compare(name):
     transforms = {k for k in old.public() if transform_symbol(k)}
     assert len(transforms) == {"puzzlemaker_internal": 1, "viewport": 13, "datamodel": 0}[name]
     owners["cameratransform.obj"] = transforms
+    if name == "viewport":
+        owners["viewportcamera.obj"].add(
+            "?GetShadowMapParams@CQP2EditorViewport@@AAE_NAAVQMatrix4x4@@AAVQVector3D@@111AAM22AAVQColor@@@Z")
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)

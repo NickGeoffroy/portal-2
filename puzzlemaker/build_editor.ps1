@@ -452,7 +452,7 @@ try {
         }
         $cameraMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportcamera\.obj$'
         foreach ($method in 'FrameUpdate','ViewReset','DragOrbitUpdate','DragPanStart','DragZoomStart',
-            'ApplyMainCameraMatrix','ApplyShadowCameraMatrix','DragPanUpdate','DragZoomUpdate',
+            'ApplyMainCameraMatrix','ApplyShadowCameraMatrix','GetShadowMapParams','DragPanUpdate','DragZoomUpdate',
             'InitKineticFlick','UpdateAnimatedMotion','Pan','ConstrainPan','NudgeViewUp') {
             if (!($cameraMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport camera method $method"

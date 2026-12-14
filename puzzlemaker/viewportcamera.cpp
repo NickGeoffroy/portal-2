@@ -156,14 +156,42 @@ void CQP2EditorViewport::ApplyMainCameraMatrix()
 	LoadCamera( m_camera );
 }
 
+namespace ShadowTweaks
+{
+	extern float flZoomScale, flZoomBias, flInclScale, flInclBias, flAzScale, flAzBias;
+	extern float flNearZoomScale, flFarZoomScale, flFov;
+}
+
+bool CQP2EditorViewport::GetShadowMapParams( QMatrix4x4 &matrix, QVector3D &position,
+	QVector3D &right, QVector3D &up, QVector3D &forward, float &fov, float &nearClip,
+	float &farClip, QColor &color )
+{
+	using namespace ShadowTweaks;
+	const float range = GetZoomFactor() * flZoomScale + flZoomBias;
+	const float pitch = m_cameraPitch * flInclScale + flInclBias;
+	const float yaw = m_cameraYaw * flAzScale + flAzBias;
+	nearClip = range * flNearZoomScale;
+	farClip = range * flFarZoomScale;
+	fov = flFov;
+	const int size = m_shadowCamera.width;
+	m_shadowCamera.Update( m_camera.pivot, range, pitch, yaw, fov, fov, nearClip, farClip, size, size );
+
+	matrix = m_shadowCamera.viewMatrix;
+	position = m_shadowCamera.position;
+	right = m_shadowCamera.cameraRight;
+	up = m_shadowCamera.cameraUp;
+	forward = QVector3D( m_shadowCamera.cameraX, m_shadowCamera.cameraY, m_shadowCamera.cameraVertical );
+	color = QColor();
+	return true;
+}
+
 void CQP2EditorViewport::ApplyShadowCameraMatrix()
 {
-	QMatrix4x4 matrix = {};
-	for ( int i = 0; i < 4; ++i ) matrix.m[i][i] = 1;
-	QVector3D position, forward, right, up;
-	float a, b, c;
+	QMatrix4x4 matrix;
+	QVector3D position, right, up, forward;
+	float fov, nearClip, farClip;
 	QColor color;
-	GetShadowMapParams( matrix, position, forward, right, up, a, b, c, color );
+	GetShadowMapParams( matrix, position, right, up, forward, fov, nearClip, farClip, color );
 	LoadCamera( m_shadowCamera );
 }
 
