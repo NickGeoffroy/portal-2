@@ -243,8 +243,7 @@ def build(name, spec, out, tools, jobs):
     if name == "portal2":
         link += ["/LARGEADDRESSAWARE", "/FIXED:NO"]
     if name == "engine":
-        link += ["/NODEFAULTLIB:msvcrt.lib", f'/LIBPATH:"{ROOT / "lib/common/vc7"}"',
-                 f'/LIBPATH:"{ROOT / "dx9sdk/lib"}"']
+        link.append("/NODEFAULTLIB:msvcrt.lib")
     invoke("link", tools / "link.exe", link + spec["system_libraries"] + inputs)
     print(f"  Linked {product}")
 
