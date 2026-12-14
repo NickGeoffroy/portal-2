@@ -204,6 +204,8 @@ def build(name, spec, out, tools, jobs):
         elif mode == "windows-sdk":
             # DeviceTopology.h needs the matching Windows 7 ksmedia.h ahead of DirectX 9.
             options += [f'/I"{VC / "include"}"', f'/I"{WIN / "Include"}"']
+        elif mode == "/EHsc":
+            options.append(mode)
         elif mode in ("squirrel", "/EHa squirrel", "/EHa"):
             if "squirrel" in mode:
                 options.append("/DPROTECTED_THINGS_DISABLE")
@@ -224,7 +226,8 @@ def build(name, spec, out, tools, jobs):
         inputs.insert(0, f'"{res}"')
     if name not in TARGETS + OPTIONAL_TARGETS:
         invoke("archive", tools / "lib.exe",
-               ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + inputs)
+               ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"']
+               + spec.get("system_libraries", []) + inputs)
         return
     product = out / inventory.product_path(name, spec)
     product.parent.mkdir(parents=True, exist_ok=True)

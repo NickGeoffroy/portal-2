@@ -49,7 +49,7 @@
     "@mathlib.lib",
     "lib/public/shaderlib.lib",
     "lib/public/tier0.lib",
-    "lib/public/tier1.lib",
+    "@tier1.lib",
     "lib/public/vstdlib.lib"
   ],
   "sources": [

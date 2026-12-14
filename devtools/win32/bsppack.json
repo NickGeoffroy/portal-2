@@ -44,7 +44,7 @@
     "lib/common/vc8/lzma.lib",
     "@mathlib.lib",
     "lib/public/tier0.lib",
-    "lib/public/tier1.lib",
+    "@tier1.lib",
     "lib/public/tier2.lib",
     "lib/public/vstdlib.lib"
   ],
