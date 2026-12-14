@@ -18,7 +18,10 @@ ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).res
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
 PROTOC = ROOT / "gcsdk/bin/protoc.exe"
-TARGETS = ("engine", "server", "client")
+TARGETS = (
+    "engine", "server", "client",
+    "datacache",
+)
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
     "responserules_runtime": "responserules/runtime/build_runtime.ps1",
