@@ -11,6 +11,7 @@ import subprocess as sp
 import sys
 from uuid import uuid4
 
+import gc_schema
 import inventory
 
 HERE = Path(__file__).resolve().parent
@@ -20,7 +21,6 @@ SDK = Path(os.environ.get("PORTAL2_SDK", ROOT / ".build-tools/sdk")).resolve()
 ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).resolve()
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
-SCHEMA_COMPILER = ROOT / "gcsdk/bin/SchemaCompiler.exe"
 GC_SCHEMA = ROOT / "game/gc/portal2/portal2_gcschema.sch"
 DONOR = Path(os.environ.get("PORTAL2_SOURCE_ENGINE", ROOT.parent / "source-engine")).resolve()
 SDK10 = "10.0.19041.0"
@@ -164,8 +164,7 @@ def generate(folder, targets):
         run([resource_compiler().with_name("mc.exe"), "-um", "-z", "ValveETWProviderEvents",
              ROOT / "tier0/valveetwprovider.man"], folder / "mc.log", folder)
     if "gc" in targets:
-        run([SCHEMA_COMPILER, GC_SCHEMA, folder / "portal2_gcschema.cpp",
-             folder / "portal2_gcschema.h"], folder / "schema.log", GC_SCHEMA.parent)
+        gc_schema.generate(GC_SCHEMA, folder)
     for src in scripts:
         data = src.read_bytes() + b"\0"
         with (folder / f"{src.stem}_nut.h").open("w", encoding="ascii") as f:
@@ -360,9 +359,8 @@ def main():
     if "vphysics" in targets:
         needed += [DONOR / "vphysics/main.cpp", DONOR / "tier1/interface.cpp",
                    DONOR / "mathlib/mathlib_base.cpp"]
-    if "gc" in targets:
-        needed += [SCHEMA_COMPILER, GC_SCHEMA, ROOT / "game/gc/base_gcschema.sch",
-                   ROOT / "game/gc/econ/econ_gcschema.sch"]
+    if "gc" in targets and args.check:
+        gc_schema.parse(GC_SCHEMA)
     messages = message_sources(targets)
     if messages:
         # Build the compiler and its runtime before any generated source is compiled.
