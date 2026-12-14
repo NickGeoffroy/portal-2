@@ -45,8 +45,6 @@
     "@bitmap.lib",
     "@dmxloader.lib",
     "@interfaces.lib",
-    "lib/win32/release/libcef.lib",
-    "lib/win32/release/libcef_dll_wrapper.lib",
     "@mathlib.lib",
     "@tier0.lib",
     "@tier1.lib",
