@@ -582,6 +582,7 @@ public:
 	void ClientCmd( const char * );
 	void PrecacheSounds();
 	void PlaySound( const char * );
+	void SetMouseCursor( unsigned );
 	void GetAnimationInfo( unsigned model, int sequence, float *rate, bool *looping );
 	void GetTextSize( unsigned long font, const wchar_t *text, int &width, int &height );
 
@@ -589,6 +590,7 @@ private:
 	friend struct EditorServiceProbe;
 	bool UpdateQProcesses();
 	void ProcessQtEventQueue();
+	void EnableInput( bool );
 	int GetKeyboardModifiers();
 	void QueueKeyEvent( int type, ButtonCode_t code );
 	void QueueMouseEvent( int type, ButtonCode_t code );

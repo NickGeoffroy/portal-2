@@ -168,6 +168,19 @@ void CPuzzleMaker::QueueMouseEvent( int type, ButtonCode_t code )
 		Qt::MouseButtons( down ), modifiers ) );
 }
 
+void CPuzzleMaker::EnableInput( bool enabled )
+{
+	m_inputEnabled = enabled;
+	m_events.PushItem( new QEvent( enabled ? QEvent::Enter : QEvent::Leave ) );
+	if ( enabled ) SetMouseCursor( 0 );
+}
+
+void CPuzzleMaker::Shutdown()
+{
+	m_events.PushItem( new QEvent( QEvent::Close ) );
+	ProcessQtEventQueue();
+}
+
 void CPuzzleMaker::OnKeyCodeTyped( ButtonCode_t code )
 {
 	QueueKeyEvent( QEvent::KeyPress, code );

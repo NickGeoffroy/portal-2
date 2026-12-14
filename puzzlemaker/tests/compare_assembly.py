@@ -180,6 +180,8 @@ WINDOW_HELPERS = {
 
 
 SERVICE_METHODS = {
+    "?EnableInput@CPuzzleMaker@@AAEX_N@Z",
+    "?Shutdown@CPuzzleMaker@@UAEXXZ",
     "?GetKeyboardModifiers@CPuzzleMaker@@AAEHXZ",
     "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ",
     "?OnCursorMoved@CPuzzleMaker@@UAEXHH@Z",
