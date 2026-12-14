@@ -79,7 +79,7 @@
     "@puzzlemaker_lib.lib",
     "lib/public/vpklib.lib",
     "@bitmap.lib",
-    "lib/public/bonesetup.lib",
+    "@bonesetup.lib",
     "lib/public/choreoobjects.lib",
     "lib/public/dmxloader.lib",
     "@gcsdk.lib",
