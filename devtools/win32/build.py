@@ -10,6 +10,8 @@ import subprocess as sp
 import sys
 from uuid import uuid4
 
+import inventory
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "out/win32"
@@ -214,6 +216,7 @@ def main():
             built.add(lib)
         print(f"Building {target}")
         build(target, specs[target], out, tools, args.jobs)
+    inventory.write_build(out, targets, specs, [lib[1:] for lib in built])
     if set(targets) == set(TARGETS):
         pointer = out / "latest.txt"
         pointer.write_text(out.name + "\n", encoding="ascii")
