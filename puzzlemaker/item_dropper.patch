@@ -1,0 +1,106 @@
+--- a/sdk_content/maps/instances/p2editor/item_dropper.vmf
++++ b/sdk_content/maps/instances/p2editor/item_dropper.vmf
+@@ -1071,11 +1071,13 @@
+ {
+ 	"id" "1571"
+-	"classname" "math_counter"
+-	"max" "6"
+-	"startvalue" "$cube_type"
+-	"targetname" "counter_cube_type"
++	"classname" "logic_case"
++	"Case01" "6"
++	"targetname" "cube_dropper_case_spawn"
+ 	connections
+ 	{
+-		"OnGetValue" "case_cube_typeInValue0-1"
++		"OnCase01" "cube_dropper_monster_box_spawnerForceSpawn0-1"
++		"OnCase01" "cube_dropper_box_spawnerKill01"
++		"OnDefault" "cube_dropper_box_spawnerForceSpawn0-1"
++		"OnDefault" "cube_dropper_monster_box_spawnerKill01"
+ 	}
+ 	"origin" "-11 -9.81617 -61.2711"
+@@ -1091,9 +1093,11 @@
+ {
+ 	"id" "1589"
+-	"classname" "logic_auto"
+-	"spawnflags" "1"
++	"classname" "logic_case"
++	"Case01" "6"
++	"targetname" "cube_dropper_case_release"
+ 	connections
+ 	{
+-		"OnMapSpawn" "counter_cube_typeGetValue0-1"
++		"OnCase01" "cube_dropper_monster_boxFireUser10-1"
++		"OnDefault" "cube_dropper_boxFireUser10-1"
+ 	}
+ 	"origin" "11 -7.61857 -59.6556"
+@@ -1110,21 +1114,10 @@
+ 	"id" "1623"
+ 	"classname" "logic_case"
+-	"Case01" "1"
+-	"Case02" "2"
+-	"Case03" "3"
+-	"Case04" "4"
+-	"Case05" "5"
+-	"Case06" "6"
+-	"Case07" "0"
+-	"targetname" "case_cube_type"
++	"Case01" "6"
++	"targetname" "cube_dropper_case_arm"
+ 	connections
+ 	{
+-		"OnCase01" "cube_dropper_monster_box_spawnerKill0-1"
+-		"OnCase02" "cube_dropper_monster_box_spawnerKill0-1"
+-		"OnCase03" "cube_dropper_monster_box_spawnerKill0-1"
+-		"OnCase04" "cube_dropper_monster_box_spawnerKill0-1"
+-		"OnCase05" "cube_dropper_monster_box_spawnerKill0-1"
+-		"OnCase07" "cube_dropper_monster_box_spawnerKill0-1"
+-		"OnCase06" "cube_dropper_box_spawnerKill0-1"
++		"OnCase01" "cube_dropper_monster_boxAddOutputOnUser1 !self:Dissolve::0:10-1"
++		"OnDefault" "cube_dropper_boxAddOutputOnUser1 !self:Dissolve::0:10-1"
+ 	}
+ 	"origin" "-11 9.13085 -57.977"
+@@ -1679,7 +1672,6 @@
+ 	connections
+ 	{
+-		"OnMapSpawn" "cube_dropper_box_spawnerForceSpawn0.1-1"
++		"OnMapSpawn" "cube_dropper_case_spawnInValue$cube_type0.1-1"
+ 		"OnMapSpawn" "cube_dropper_clips_relayTrigger0.1-1"
+-		"OnMapSpawn" "cube_dropper_monster_box_spawnerForceSpawn0.1-1"
+ 	}
+ 	"origin" "-2.47004e-005 0 112"
+@@ -1703,5 +1695,5 @@
+ 		"OnTrigger" "cube_dropper_box_drop_clipDisable1.1-1"
+ 		"OnTrigger" "cube_dropper_close_triggerEnable0-1"
+-		"OnTrigger" "cube_dropper_boxFireUser10-1"
++		"OnTrigger" "cube_dropper_case_releaseInValue$cube_type0-1"
+ 		"OnTrigger" "cube_dropper_done_spawning_branchSetValue00-1"
+ 		"OnTrigger" "cube_dropper_gate_relayDisable0-1"
+@@ -1714,5 +1706,4 @@
+ 		"OnTrigger" "cube_dropper_indicator_toggleSetTextureIndex02-1"
+ 		"OnTrigger" "cube_dropper_box_reenter_clipDisable0-1"
+-		"OnTrigger" "cube_dropper_monster_boxFireUser10-1"
+ 	}
+ 	"origin" "-2.60992e-005 0 128"
+@@ -1738,12 +1729,10 @@
+ 	connections
+ 	{
+-		"OnEndTouchAll" "cube_dropper_box_spawnerForceSpawn0.7-1"
+-		"OnEndTouchAll" "cube_dropper_boxAddOutputOnUser1 !self:Dissolve::0:10-1"
++		"OnEndTouchAll" "cube_dropper_case_spawnInValue$cube_type0.7-1"
++		"OnEndTouchAll" "cube_dropper_case_armInValue$cube_type0-1"
+ 		"OnEndTouchAll" "cube_dropper_modelSetDefaultAnimationitem_dropper_idle_closed0.2-1"
+ 		"OnEndTouchAll" "cube_dropper_close_triggerDisable0.2-1"
+ 		"OnEndTouchAll" "cube_dropper_modelSetAnimationitem_dropper_close0.1-1"
+ 		"OnEndTouchAll" "cube_dropper_box_reenter_clipEnable0-1"
+-		"OnEndTouchAll" "cube_dropper_monster_box_spawnerForceSpawn0.7-1"
+-		"OnEndTouchAll" "cube_dropper_monster_boxAddOutputOnUser1 !self:Dissolve::0:10-1"
+ 	}
+ 	solid
+@@ -2337,5 +2326,5 @@
+ 	"id" "913"
+ 	"classname" "trigger_multiple"
+-	"filtername" "cube_dropper_box_filter"
++	"filtername" "cube_dropper_normal_box_filter"
+ 	"origin" "0 0 54"
+ 	"spawnflags" "8"
