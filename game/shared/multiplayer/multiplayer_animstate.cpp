@@ -937,7 +937,7 @@ float CMultiPlayerAnimState::GetCurrentMaxGroundSpeed()
 // Input  : *bIsMoving - 
 // Output : float
 //-----------------------------------------------------------------------------
-ConVar movement_anim_playback_minrate( "movement_anim_playback_minrate", "0.25" );
+ConVar movement_anim_playback_minrate( "movement_anim_playback_minrate", "0.25", FCVAR_REPLICATED );
 float CMultiPlayerAnimState::CalcMovementPlaybackRate( bool *bIsMoving )
 {
 	// Get the player's current velocity and speed.
