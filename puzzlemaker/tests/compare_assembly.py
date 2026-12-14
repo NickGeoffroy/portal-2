@@ -159,14 +159,18 @@ SHARED_SETTERS = {
 }
 WINDOW_HELPERS = {
     "datamodel": SHARED_SETTERS,
+    "viewport": {"?GetZoomToMouseMode@CQP2EditorViewport@@QAEHXZ"},
     "puzzlemaker_internal": SHARED_SETTERS | {
         "??0QFileInfo@@QAE@ABVQString@@@Z",
         "??1QFileInfo@@QAE@XZ",
         "?DrainPipes@QProcess@@AAEXXZ",
+        "?OutlineWipeSpeedChanged@CQP2EditorViewport@@QAEXH@Z",
         "?SetMapFileName@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
         "?SetPuzzleFileName@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
         "?SetScreenShotName@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+        "?SetShouldDrawSelectionMeshes@CQP2EditorViewport@@QAEX_N@Z",
         "?SetSteamIDPath@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+        "?SetZoomToMouseMode@CQP2EditorViewport@@QAEXH@Z",
         "?close@QProcess@@QAEXXZ",
         "?completeBaseName@QFileInfo@@QBEABVQString@@XZ",
         "?exitCode@QProcess@@QAEHXZ",

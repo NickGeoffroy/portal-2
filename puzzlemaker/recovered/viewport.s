@@ -7346,14 +7346,6 @@ L612_2d:
 "?DrawUIText@CQP2EditorViewport@@QAEXXZ":
     retl
 
-.section .text,"xr",one_only,"?GetZoomToMouseMode@CQP2EditorViewport@@QAEHXZ"
-.p2align 4
-.def "?GetZoomToMouseMode@CQP2EditorViewport@@QAEHXZ"; .scl 2; .type 32; .endef
-.globl "?GetZoomToMouseMode@CQP2EditorViewport@@QAEHXZ"
-"?GetZoomToMouseMode@CQP2EditorViewport@@QAEHXZ":
-    movl 0x3a8(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"??C?$CBatchGeometrySubmitter@VCBatchGeometryQuadPrivate@@@@QAEPAVCBatchGeometryQuadPrivate@@XZ"
 .p2align 4
 .def "??C?$CBatchGeometrySubmitter@VCBatchGeometryQuadPrivate@@@@QAEPAVCBatchGeometryQuadPrivate@@XZ"; .scl 2; .type 32; .endef

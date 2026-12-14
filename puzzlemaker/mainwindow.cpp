@@ -74,11 +74,18 @@ void Window::SetPuzzleFileID( unsigned value ) { m_puzzle.m_uFileID = value; }
 void Window::SetPuzzleCoopState( bool value ) { m_puzzle.m_bIsCoop = value; }
 
 using Viewport = CQP2EditorViewport;
-static_assert( offsetof( Viewport, m_diagonalNudge ) == 0x3ac &&
+static_assert( offsetof( Viewport, m_zoomToMouseMode ) == 0x3a8 &&
+	offsetof( Viewport, m_diagonalNudge ) == 0x3ac &&
 	offsetof( Viewport, m_screenSpaceNudge ) == 0x3ad &&
+	offsetof( Viewport, m_outlineWipeSpeed ) == 0x3b0 &&
 	offsetof( Viewport, m_fullOutline ) == 0x3b4 &&
 	offsetof( Viewport, m_caratSolidHint ) == 0x3c0 &&
+	offsetof( Viewport, m_selectionMeshes ) == 0x3c1 &&
 	offsetof( Viewport, m_itemDebugInfo ) == 0x3c2, "Win32 viewport preferences" );
+int Viewport::GetZoomToMouseMode() { return m_zoomToMouseMode; }
+void Viewport::SetZoomToMouseMode( int value ) { m_zoomToMouseMode = value; }
+void Viewport::OutlineWipeSpeedChanged( int value ) { m_outlineWipeSpeed = value; }
+void Viewport::SetShouldDrawSelectionMeshes( bool value ) { m_selectionMeshes = value; }
 void Viewport::SetDiagonalNudgingEnabled( bool value ) { m_diagonalNudge = value; }
 void Viewport::SetNudgeScreenSpaceEnabled( bool value ) { m_screenSpaceNudge = value; }
 void Viewport::SetFull3DOutlineEnabled( bool value ) { m_fullOutline = value; }

@@ -395,6 +395,8 @@ try {
             '?PORTAL2_INSTALL_FOLDER@@','?PORTAL2_MOD_FOLDER@@','?SetFull3DOutlineEnabled@CQP2EditorViewport@@',
             '?SetShouldDrawCaratSolidHint@CQP2EditorViewport@@','?SetShouldDrawItemsDebugInfo@CQP2EditorViewport@@',
             '?SetDiagonalNudgingEnabled@CQP2EditorViewport@@','?SetNudgeScreenSpaceEnabled@CQP2EditorViewport@@',
+            '?GetZoomToMouseMode@CQP2EditorViewport@@','?SetZoomToMouseMode@CQP2EditorViewport@@',
+            '?OutlineWipeSpeedChanged@CQP2EditorViewport@@','?SetShouldDrawSelectionMeshes@CQP2EditorViewport@@',
             '??0QFileInfo@@','??1QFileInfo@@','?completeBaseName@QFileInfo@@',
             '?DrainPipes@QProcess@@','?state@QProcess@@','?close@QProcess@@',
             '?start@QProcess@@','?readAllStandardOutput@QProcess@@','?exists@QFile@@','?remove@QFile@@',

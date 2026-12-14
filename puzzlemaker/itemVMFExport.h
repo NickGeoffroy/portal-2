@@ -177,9 +177,11 @@ public:
 	int gratingTexture;
 	unsigned char textureState[46];
 	unsigned short m_textureCount;
-	unsigned char textureAndInputState[176];
+	unsigned char textureAndInputState[172];
+	int m_zoomToMouseMode;
 	bool m_diagonalNudge, m_screenSpaceNudge;
-	unsigned char nudgeSettings[6];
+	unsigned char nudgeSettings[2];
+	int m_outlineWipeSpeed;
 	bool m_fullOutline;
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;

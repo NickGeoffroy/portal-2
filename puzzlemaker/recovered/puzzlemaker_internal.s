@@ -1383,42 +1383,6 @@ L198_2a:
     popl %ecx
     retl
 
-.section .text,"xr",discard,"?OutlineWipeSpeedChanged@CQP2EditorViewport@@QAEXH@Z"
-.p2align 4
-.def "?OutlineWipeSpeedChanged@CQP2EditorViewport@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?OutlineWipeSpeedChanged@CQP2EditorViewport@@QAEXH@Z"
-"?OutlineWipeSpeedChanged@CQP2EditorViewport@@QAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl %eax, 0x3b0(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?SetShouldDrawSelectionMeshes@CQP2EditorViewport@@QAEX_N@Z"
-.p2align 4
-.def "?SetShouldDrawSelectionMeshes@CQP2EditorViewport@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?SetShouldDrawSelectionMeshes@CQP2EditorViewport@@QAEX_N@Z"
-"?SetShouldDrawSelectionMeshes@CQP2EditorViewport@@QAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 8(%ebp), %al
-    movb %al, 0x3c1(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?SetZoomToMouseMode@CQP2EditorViewport@@QAEXH@Z"
-.p2align 4
-.def "?SetZoomToMouseMode@CQP2EditorViewport@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?SetZoomToMouseMode@CQP2EditorViewport@@QAEXH@Z"
-"?SetZoomToMouseMode@CQP2EditorViewport@@QAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl %eax, 0x3a8(%ecx)
-    popl %ebp
-    retl $4
-
 .section .text,"xr",discard,"?DrawLine@@YAXABVQVector3D@@0ABVQColor@@@Z"
 .p2align 4
 .def "?DrawLine@@YAXABVQVector3D@@0ABVQColor@@@Z"; .scl 2; .type 32; .endef
