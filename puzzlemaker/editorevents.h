@@ -13,7 +13,12 @@ public:
 class QEvent : public IQEvent
 {
 public:
-	enum Type { MousePress = 2, MouseRelease, MouseDoubleClick, MouseMove, KeyPress, KeyRelease };
+	enum Type
+	{
+		None = 0, MousePress = 2, MouseRelease, MouseDoubleClick, MouseMove, KeyPress, KeyRelease,
+		Enter = 10, Leave, Close = 19, Wheel = 31, ContextMenu = 82
+	};
+	explicit QEvent( Type );
 	virtual ~QEvent();
 	void Process() override;
 	bool IsReady() override;
@@ -52,6 +57,23 @@ public:
 	Qt::MouseButtons m_button, m_buttons;
 };
 
+class QWheelEvent : public QInputEvent
+{
+public:
+	QWheelEvent( const QPoint &, int, Qt::KeyboardModifiers );
+	QPoint m_position;
+	int m_delta;
+};
+
+class QContextMenuEvent : public QInputEvent
+{
+public:
+	explicit QContextMenuEvent( Qt::KeyboardModifiers );
+};
+
+static_assert( sizeof( QEvent ) == 8 && sizeof( QContextMenuEvent ) == 12 &&
+	sizeof( QWheelEvent ) == 24 && offsetof( QWheelEvent, m_delta ) == 20,
+	"Win32 wheel and context menu layout" );
 static_assert( sizeof( QKeyEvent ) == 16 && offsetof( QKeyEvent, m_key ) == 12 &&
 	sizeof( QMouseEvent ) == 28 && offsetof( QMouseEvent, m_position ) == 12 &&
 	offsetof( QMouseEvent, m_button ) == 20, "Win32 event payload layout" );

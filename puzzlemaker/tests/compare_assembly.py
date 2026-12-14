@@ -182,8 +182,13 @@ WINDOW_HELPERS = {
 SERVICE_METHODS = {
     "?GetKeyboardModifiers@CPuzzleMaker@@AAEHXZ",
     "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ",
+    "?OnCursorMoved@CPuzzleMaker@@UAEXHH@Z",
     "?OnKeyCodeReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
     "?OnKeyCodeTyped@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
+    "?OnMouseDoublePressed@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
+    "?OnMousePressed@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
+    "?OnMouseReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
+    "?OnMouseWheeled@CPuzzleMaker@@UAEXH@Z",
     "?ProcessQtEventQueue@CPuzzleMaker@@AAEXXZ",
     "?QueueKeyEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",
     "?QueueMouseEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",

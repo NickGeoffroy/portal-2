@@ -145,7 +145,7 @@ void CPuzzleMaker::QueueMouseEvent( int type, ButtonCode_t code )
 		g_pVGuiInput->GetCursorPos( x, y );
 		// The client cursor callback queues a move before the button event.
 		if ( x != m_cursorX || y != m_cursorY )
-			g_pPuzzleMaker->OnCursorMoved( x, y );
+			OnCursorMoved( x, y );
 	}
 
 	Qt::MouseButtons button;
@@ -176,4 +176,39 @@ void CPuzzleMaker::OnKeyCodeTyped( ButtonCode_t code )
 void CPuzzleMaker::OnKeyCodeReleased( ButtonCode_t code )
 {
 	QueueKeyEvent( QEvent::KeyRelease, code );
+}
+
+void CPuzzleMaker::OnMousePressed( ButtonCode_t code )
+{
+	if ( m_inputEnabled ) QueueMouseEvent( QEvent::MousePress, code );
+}
+
+void CPuzzleMaker::OnMouseReleased( ButtonCode_t code )
+{
+	if ( !m_inputEnabled ) return;
+	QueueMouseEvent( QEvent::MouseRelease, code );
+	if ( code == MOUSE_RIGHT )
+		m_events.PushItem( new QContextMenuEvent( Qt::KeyboardModifiers( GetKeyboardModifiers() ) ) );
+}
+
+void CPuzzleMaker::OnMouseDoublePressed( ButtonCode_t code )
+{
+	if ( m_inputEnabled ) QueueMouseEvent( QEvent::MouseDoubleClick, code );
+}
+
+void CPuzzleMaker::OnCursorMoved( int x, int y )
+{
+	if ( !m_inputEnabled || ( x == m_cursorX && y == m_cursorY ) ) return;
+	m_cursorX = x;
+	m_cursorY = y;
+	QueueMouseEvent( QEvent::MouseMove, BUTTON_CODE_NONE );
+}
+
+void CPuzzleMaker::OnMouseWheeled( int delta )
+{
+	if ( !m_inputEnabled ) return;
+	const QPoint position = { m_cursorX, m_cursorY };
+	const auto modifiers = Qt::KeyboardModifiers( GetKeyboardModifiers() );
+	// The Win32 editor uses eighths of a degree for each 15-degree detent.
+	m_events.PushItem( new QWheelEvent( position, delta * 120, modifiers ) );
 }
