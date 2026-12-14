@@ -8,8 +8,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "out/win32"
 REPORT = "Build inventory.csv"
-COMMON_LIBS = {"bzip2.lib", "jpeglib.lib", "ivp_physics.lib", "ivp_compactbuilder.lib",
-               "havana_constraints.lib", "hk_math.lib", "hk_base.lib"}
+COMMON_LIBS = {"bzip2.lib", "blobulator.lib", "jpeglib.lib", "jpeglib_mfc.lib",
+               "ivp_physics.lib", "ivp_compactbuilder.lib", "havana_constraints.lib",
+               "hk_math.lib", "hk_base.lib"}
 
 
 def digest(path):
@@ -75,6 +76,8 @@ def compare(out, game, steam):
             path = row["Path"].lower()
             if path.startswith("lib/"):
                 folder = "common" if Path(path).name in COMMON_LIBS else "public"
+                if path == "lib/lzma.lib":
+                    folder = "common/vc8"
                 path = f"lib/{folder}/{Path(path).name}"
             built[path] = row["SHA256"]
 

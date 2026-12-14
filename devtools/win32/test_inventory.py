@@ -101,6 +101,25 @@ class InventoryTest(unittest.TestCase):
         for path in products.values():
             self.assertEqual(rows[path]["Matches build"], "Yes", path)
 
+    def test_rebuilt_libraries_and_runtime_imports(self):
+        libs = {"blobulator.lib": "common", "lzma.lib": "common/vc8",
+                "jpeglib.lib": "common", "jpeglib_mfc.lib": "common",
+                "tier1.lib": "public"}
+        for name, folder in libs.items():
+            put(self.out / "lib" / name, name.encode())
+            put(self.game / "lib" / folder / name, name.encode())
+        put(self.out / "bin/tier0.dll", b"runtime")
+        put(self.out / "lib/tier0.lib", b"import")
+        specs = {"tier0": {}, "client": {"libraries": ["@tier0.lib", "@tier1.lib"]}}
+        inventory.write_build(self.out, list(specs), specs, list(libs))
+        rows = read_rows(self.out / inventory.REPORT)
+        self.assertEqual(rows["lib/tier0.lib"]["Kind"], "Import library")
+        self.assertEqual(rows["lib/tier1.lib"]["Kind"], "Static library")
+        inventory.compare(self.out, self.game, self.steam)
+        rows = read_rows(self.out / "Installed binaries.csv")
+        for name, folder in libs.items():
+            self.assertEqual(rows[f"lib/{folder}/{name}"]["Matches build"], "Yes", name)
+
     def test_map_tools_and_physics(self):
         for name in ("vbsp", "vrad"):
             put(self.out / f"bin/{name}.exe", b"exe")
