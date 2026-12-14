@@ -40,7 +40,6 @@
   ],
   "libraries": [
     "@interfaces.lib",
-    "lib/common/vc8/libmad.lib",
     "@lzma.lib",
     "@mathlib.lib",
     "@tier0.lib",
