@@ -35,11 +35,8 @@
     "winmm.lib"
   ],
   "libraries": [
-    "dx9sdk/lib/dsound.lib",
-    "dx9sdk/lib/dxguid.lib",
     "@interfaces.lib",
     "@mathlib.lib",
-    "lib/common/mss32.lib",
     "@tier0.lib",
     "@tier1.lib",
     "@tier2.lib",
