@@ -25,7 +25,7 @@ TARGETS = (
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
     "materialsystem", "shaderapidx9", "stdshader_dbg", "stdshader_dx9",
-    "tier0", "vscript", "serverbrowser",
+    "tier0", "vscript", "serverbrowser", "vbsp",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
@@ -164,23 +164,25 @@ def build(name, spec, out, tools, jobs):
         return
     dest = out / ("portal2/bin" if name in ("client", "server") else "bin")
     dest.mkdir(parents=True, exist_ok=True)
-    dll = dest / f"{name}.dll"
-    link = ("/DLL /INCREMENTAL:NO /NOLOGO /NODEFAULTLIB:LIBC /NODEFAULTLIB:LIBCD "
-            "/NODEFAULTLIB:LIBCMTD /MANIFEST:NO /DEBUG /SUBSYSTEM:WINDOWS /OPT:REF "
+    executable = spec.get("executable", False)
+    product = dest / (name + (".exe" if executable else ".dll"))
+    link = ("/INCREMENTAL:NO /NOLOGO /NODEFAULTLIB:LIBC /NODEFAULTLIB:LIBCD "
+            "/NODEFAULTLIB:LIBCMTD /MANIFEST:NO /DEBUG /OPT:REF "
             "/OPT:ICF /TLBID:1 /DYNAMICBASE /NXCOMPAT /MACHINE:X86 /SAFESEH").split()
-    link += [f'/OUT:"{dll}"', f'/PDB:"{work / name}.pdb"', f'/MAP:"{work / name}.map"',
+    link += ["/SUBSYSTEM:CONSOLE"] if executable else ["/DLL", "/SUBSYSTEM:WINDOWS"]
+    link += [f'/OUT:"{product}"', f'/PDB:"{work / name}.pdb"', f'/MAP:"{work / name}.map"',
              f'/IMPLIB:"{out / "lib" / name}.lib"', f'/LIBPATH:"{ROOT / "lib/common"}"',
              f'/LIBPATH:"{ROOT / "lib/public"}"']
     if name == "engine":
         link += ["/NODEFAULTLIB:msvcrt.lib", f'/LIBPATH:"{ROOT / "lib/common/vc7"}"',
                  f'/LIBPATH:"{ROOT / "dx9sdk/lib"}"']
     invoke("link", tools / "link.exe", link + spec["system_libraries"] + inputs)
-    print(f"  Linked {dll}")
+    print(f"  Linked {product}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=TARGETS, action="append", help="repeat to select multiple DLLs")
+    parser.add_argument("--target", choices=TARGETS, action="append", help="repeat to select multiple targets")
     parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true", help="check inputs without compiling")
     parser.add_argument("--game-dir", type=Path, help="custom installation to compare against Steam")

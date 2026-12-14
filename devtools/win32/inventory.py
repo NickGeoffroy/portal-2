@@ -20,8 +20,13 @@ def write_build(out, targets, specs, static):
     rows = []
     for name in targets:
         folder = "portal2/bin" if name in ("client", "server") else "bin"
-        rows.append(("Built DLL", f"{folder}/{name}.dll", name))
-        rows.append(("Import library", f"lib/{name}.lib", name))
+        executable = specs[name].get("executable", False)
+        if executable:
+            rows.append(("Built EXE", f"{folder}/{name}.exe", name))
+        else:
+            rows.append(("Built DLL", f"{folder}/{name}.dll", name))
+        if not executable or (out / "lib" / f"{name}.lib").is_file():
+            rows.append(("Import library", f"lib/{name}.lib", name))
     for filename in sorted(static):
         rows.append(("Static library", f"lib/{filename}", Path(filename).stem))
 
