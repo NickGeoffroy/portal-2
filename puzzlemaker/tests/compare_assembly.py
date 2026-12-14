@@ -373,6 +373,7 @@ def compare(name):
             "event", "enterEvent", "leaveEvent", "contextMenuEvent",
             "mousePressEvent", "mouseReleaseEvent", "mouseDoubleClickEvent", "mouseMoveEvent",
             "MousePressMMB", "MousePressRMB", "MouseReleaseMMB",
+            "wheelEvent",
         }
         mouse = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in mouse_methods}
@@ -405,6 +406,12 @@ def compare(name):
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
+            continue
+        # The C++ wheel handler owns the remembered target, cursor and zoom constants.
+        if name == "viewport" and "??wheelEvent@CQP2EditorViewport" in key:
+            sizes = {4479: 1, 4482: 4, 4485: 8, 4488: 4, 4493: 4}
+            assert section.name in (".data", ".bss") and section.size == sizes[int(key.split("_")[1])]
+            assert not rest and not section.relocations and key not in symbols
             continue
         # All 1024-word pick buffers are now scoped to one query.
         if name == "viewport" and key.startswith(("local_1343_?iSelectBuffer@", "local_5294_?iSelectBuffer@", "local_5308_?iSelectBuffer@")):

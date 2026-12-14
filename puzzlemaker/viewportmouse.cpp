@@ -2,9 +2,14 @@
 #include "editoractions.h"
 #include "editorevents.h"
 #include "editoruimanager.h"
+#include "editoruibordercontrols.h"
+#include <math.h>
 #include "editorwidgets.h"
 #include "utils.h"
 #include "tier0/platform.h"
+
+// Use the VC10 CRT entry point for fractional wheel steps.
+#pragma function( pow )
 
 static_assert( offsetof( CQP2EditorViewport, m_pressX ) == 0x22c &&
 	offsetof( CQP2EditorViewport, m_freeMouseX ) == 0x23c &&
@@ -277,4 +282,50 @@ void CQP2EditorViewport::mouseMoveEvent( QMouseEvent *event )
 		DragOrbitUpdate( delta );
 	}
 	else if ( g_nOpState == VWPT_PRESS_ZOOM ) DragZoomUpdate( delta );
+}
+
+namespace
+{
+	float MouseDistanceSquared( const QPoint &mouse, int x, int y )
+	{
+		const float dx = float( mouse.x() - x ), dy = float( mouse.y() - y );
+		return dx * dx + dy * dy;
+	}
+}
+
+void CQP2EditorViewport::wheelEvent( QWheelEvent *event )
+{
+	UpdateModifiers( event );
+	if ( g_nOpState == VWPT_PRESS_ORBIT || g_nOpState == VWPT_PRESS_PAN ) return;
+
+	float step = event->delta() * ( 1.0f / 120 );
+	if ( step > 1 ) step = 1;
+	if ( step < -1 ) step = -1;
+	const float previous = cameraDistance;
+	const float requested = previous * float( pow( double( 0.85f ), double( step ) ) );
+	cameraDistance = requested;
+	ConstrainZoom();
+	reinterpret_cast<CEditorUIManager *>( uiStorage )->GetBorderControls()->SetZoomed();
+
+	// Automatic mode remembers the zoom target between nearby wheel events.
+	static int lastX = 0, lastY = 0;
+	static bool zoomToMouse = true;
+	const auto &mouse = event->pos();
+	if ( m_zoomToMouseMode == 1 )
+	{
+		if ( MouseDistanceSquared( mouse, lastX, lastY ) >= 20 * 20 ) zoomToMouse = step > 0;
+		lastX = mouse.x();
+		lastY = mouse.y();
+	}
+	else zoomToMouse = m_zoomToMouseMode != 0;
+
+	// Control temporarily inverts the target. Avoid dividing by zero on an empty tick.
+	if ( m_controlHeld != zoomToMouse && requested != previous )
+	{
+		const float change = requested - previous;
+		const float pan = change * fabsf( ( cameraDistance - previous ) / change );
+		Pan( ( mouse.x() - m_widgetWidth * 0.5f ) * pan * m_camera.pixelScale,
+			( mouse.y() - m_widgetHeight * 0.5f ) * pan * m_camera.pixelScale );
+	}
+	ConstrainPan();
 }
