@@ -1,4 +1,4 @@
-"""Test codecs, graphics, TrackIR, DLL imports, matchmaking and the Game Coordinator locally."""
+"""Test codecs, graphics, TrackIR, tool libraries, DLL imports, matchmaking and the Game Coordinator."""
 import argparse
 import csv
 import json
@@ -78,12 +78,16 @@ def check(out, steam_api, codecs_only=False):
     shutil.copyfile(steam_api, work / "steam_api.dll")
     includes = [ROOT / p for p in ("public", "public/tier0", "public/tier1", "common",
                                    "gcsdk/steamextra", "thirdparty/protobuf-2.3.0/src", ".")]
-    for name, modules in (("matchmaking", ["matchmaking.dll", "matchmaking_ds.dll"]),
+    for name, modules in (("tool_libraries", []),
+                          ("matchmaking", ["matchmaking.dll", "matchmaking_ds.dll"]),
                           ("coordinator", ["gc/gc.dll"])):
         flags = ["/nologo", "/c", "/MT", "/O2", "/Gy", "/DNDEBUG", "/DWIN32",
                  "/DCOMPILER_MSVC", "/DCOMPILER_MSVC32", "/D_CRT_SECURE_NO_DEPRECATE"]
         libs = []
-        if name == "coordinator":
+        if name == "tool_libraries":
+            libs += [out / "lib" / lib for lib in ("resourcefile.lib", "vbsp2lib.lib",
+                                                    "fgdlib.lib", "tier2.lib")]
+        elif name == "coordinator":
             flags += ["/DGC", "/DRELEASE_ASSERTS"]
             libs += [out / "lib/gcsdk_gc.lib", out / "lib/libprotobuf.lib"]
         flags += [f"/I{p}" for p in [out / "generated", *includes]]
@@ -95,6 +99,8 @@ def check(out, steam_api, codecs_only=False):
              f"/LIBPATH:{out / 'lib'}", "tier1.lib", "tier0.lib", "vstdlib.lib",
              "interfaces.lib", "mathlib.lib", "user32.lib", "advapi32.lib", "ws2_32.lib"],
             work / f"{name}-link.log", work, env)
+        if not modules:
+            sp.run([exe], cwd=work, check=True, timeout=30)
         for module in modules:
             path = out / "portal2/bin" / module
             print(f"Checking {module}")
