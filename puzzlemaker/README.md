@@ -17,10 +17,10 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Thirteen more objects implement widgets, vectors, viewport cursors,
+three. Fourteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
-keyboard commands, render passes, drawing and scene rendering. The library
-contains 89 objects from 86 C++ and three assembly sources.
+keyboard commands, render passes, drawing, scene rendering and overlays.
+The library contains 90 objects from 87 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -44,7 +44,8 @@ drains the queue immediately.
 and point arithmetic. It instantiates the Win32 event queue from
 `tier0/tslist.h`. The deferred list uses `CUtlVector` in `editorservice.cpp`.
 The service constructor, destructor and graphics scope still come from
-`puzzlemaker_internal.s`. The viewport input handlers remain in `viewport.s`.
+`puzzlemaker_internal.s`. Viewport input is handled in `viewportmouse.cpp`
+and `viewportkeyboard.cpp`.
 
 `editorwidgets.cpp` provides the Win32 widget, font and timer helpers.
 The cursor stack keeps a base arrow under nested overrides. Standard shapes
@@ -102,7 +103,7 @@ for a miss. Face picking prioritizes handles over ordinary geometry.
 Each query bounds the variable-length hit records to 1,024 words.
 The C++ code also intersects drag rays with planes and handles surface
 visibility, outline fading and shadow culling. The renderer in `viewport.s` still
-draws the selection pass. C++ decodes the resulting names into a model or
+coordinates the selection pass. C++ decodes the resulting names into a model or
 surface, cell coordinates, barrier offset and optional side override. A
 new selection sets both endpoints. Extending a valid selection keeps its
 original anchor. Hover queries leave the selection and handle index alone.
@@ -177,6 +178,21 @@ column determines its strength. A corner receives shadow if any of the four
 adjacent columns reaches that layer. Alternating the starting vertex changes
 the diagonal used to interpolate opacity.
 
+`viewportoverlay.cpp` draws profile lines, selection highlights and the
+pick boxes along the four edges of a face or twelve edges of a volume.
+Extrusion guides animate along the active normal. The dotted trail runs
+back to the starting face. If one anchor collides, the editor highlights
+all anchor cells of the item and draws each shared cell once.
+
+Resetting the view and selection leaves the grid intact. Creating a new
+chamber first assigns material and shading values in pairs for each axis
+of the inner 25 by 25 by 25 cells, then clears selection and resets the view.
+
+The six named viewport methods still in assembly are `VertexShading`,
+`DrawHandles`, `DrawOutline`, `DrawTexturedSquareXYShaded`,
+`DrawOpaqueVoxels` and `Draw3DScene`. The viewport and camera constructors
+also remain there.
+
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
 pressing Control converts a move into a copy. A second press after release
@@ -213,7 +229,7 @@ truncated by the 260-byte Win32 path buffer.
 
 | Assembly source | Editor component |
 | --- | --- |
-| `viewport.s` | Viewport interaction and drawing |
+| `viewport.s` | Constructors, handles, voxel shading and scene dispatch |
 | `puzzlemaker_internal.s` | Editor service and internal integration |
 | `datamodel.s` | Chamber data model |
 
@@ -247,8 +263,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 49,599 original instructions, 6,757 references
-and 20 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 46,286 original instructions, 6,311 references
+and 19 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -281,6 +297,10 @@ The checker verifies 11 scene methods in `viewportscene.obj`. The client
 link map checks the model, cursor preview, surface color, face highlight
 and soft shadow entry points. The simple and hard shadow routines are
 present in the archive and exercised separately in the scene probe.
+The checker verifies all 12 overlay methods in `viewportoverlay.obj` and the
+original three-cell guide length. The client map must resolve chamber reset,
+voxel decorators, the selection mesh, surface and volume highlights and
+both extrusion and collision hints to that object.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -818,6 +838,14 @@ choices, and selection, screenshot and lighting decisions. The color fixture
 records the input color and brightness factor at each step. The three
 shadow traces cover solid, open and uneven floors at four chamber heights.
 They include the sampled cell coordinates, layer colors and vertex order.
+
+The standalone `overlay_probe.cpp` compares 24 traces against the previous
+Win32 routines. A fixed seed checks material and shading bytes across the
+whole grid, including the untouched border and the next random number.
+The drawing cases cover profiles, selection boxes at three zoom levels,
+select-all suppression, hover and drag colors, solid boundary faces and
+both signs of extrusion. Collision cases use overlapping item anchors and
+check the queried bounds, marker order, opacity and timer.
 
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
