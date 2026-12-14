@@ -41,7 +41,7 @@
   ],
   "libraries": [
     "@bitmap.lib",
-    "lib/public/fgdlib.lib",
+    "@fgdlib.lib",
     "@interfaces.lib",
     "lib/common/vc8/libmad.lib",
     "lib/common/vc8/lzma.lib",
