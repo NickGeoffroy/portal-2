@@ -54,7 +54,7 @@
     "@gcsdk.lib",
     "@interfaces.lib",
     "@matchmakingbase.lib",
-    "lib/public/mathlib.lib",
+    "@mathlib.lib",
     "lib/public/steam_api.lib",
     "lib/public/tier0.lib",
     "lib/public/tier1.lib",

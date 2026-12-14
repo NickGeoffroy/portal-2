@@ -87,7 +87,7 @@
     "lib/common/jpeglib.lib",
     "lib/win32/release/libpng.lib",
     "lib/public/libprotobuf.lib",
-    "lib/public/mathlib.lib",
+    "@mathlib.lib",
     "lib/public/matsys_controls.lib",
     "lib/public/npsclient.lib",
     "lib/public/particles.lib",

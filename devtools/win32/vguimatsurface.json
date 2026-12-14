@@ -47,7 +47,7 @@
     "@interfaces.lib",
     "lib/win32/release/libcef.lib",
     "lib/win32/release/libcef_dll_wrapper.lib",
-    "lib/public/mathlib.lib",
+    "@mathlib.lib",
     "lib/public/tier0.lib",
     "lib/public/tier1.lib",
     "lib/public/tier2.lib",

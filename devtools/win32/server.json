@@ -74,7 +74,7 @@
     "@gcsdk.lib",
     "@interfaces.lib",
     "lib/public/libprotobuf.lib",
-    "lib/public/mathlib.lib",
+    "@mathlib.lib",
     "lib/public/particles.lib",
     "@responserules_runtime.lib",
     "lib/public/steam_api.lib",
