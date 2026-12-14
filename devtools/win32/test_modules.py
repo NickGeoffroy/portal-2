@@ -1,4 +1,4 @@
-"""Check both matchmaking DLLs and the Game Coordinator without a live session."""
+"""Test compression, PNG, matchmaking and the Game Coordinator locally."""
 import argparse
 import os
 from pathlib import Path
@@ -10,19 +10,28 @@ from uuid import uuid4
 from build import HERE, OUT, ROOT, VC, WIN, find_tools, run
 
 
-def check(out, steam_api):
+def check(out, steam_api, codecs_only=False):
     work = out / ("module-tests-" + uuid4().hex[:8])
     work.mkdir()
     print(f"Test directory {work}")
-    for dll in ("tier0.dll", "vstdlib.dll"):
-        shutil.copyfile(out / "bin" / dll, work / dll)
-    shutil.copyfile(steam_api, work / "steam_api.dll")
-
     tools = find_tools()
     env = os.environ.copy()
     env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
     env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
     env["PATH"] = f"{VC / 'bin'};{VC.parent / 'Common7/IDE'};{env['PATH']}"
+    run([VC / "bin/cl.exe", "/nologo", "/c", "/MT", "/O2", "/TC",
+         f"/I{ROOT / 'public/libpng'}", f"/I{ROOT / 'thirdparty/zlib-1.2.5'}",
+         HERE / "tests/codecs.c"], work / "codecs-compile.log", work, env)
+    run([tools / "link.exe", "/nologo", "/SAFESEH", "/MACHINE:X86", "/OPT:REF",
+         "/SUBSYSTEM:CONSOLE", "/OUT:codecs.exe", "codecs.obj", out / "lib/libpng.lib",
+         out / "lib/zlib.lib", "kernel32.lib"], work / "codecs-link.log", work, env)
+    sp.run([work / "codecs.exe"], cwd=work, check=True, timeout=30)
+    if codecs_only:
+        return
+
+    for dll in ("tier0.dll", "vstdlib.dll"):
+        shutil.copyfile(out / "bin" / dll, work / dll)
+    shutil.copyfile(steam_api, work / "steam_api.dll")
     includes = [ROOT / p for p in ("public", "public/tier0", "public/tier1", "common",
                                    "gcsdk/steamextra", "thirdparty/protobuf-2.3.0/src", ".")]
     for name, modules in (("matchmaking", ["matchmaking.dll", "matchmaking_ds.dll"]),
@@ -51,10 +60,11 @@ def check(out, steam_api):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, help="build directory, defaults to the last full build")
+    parser.add_argument("--codecs-only", action="store_true", help="test zlib and libpng without Steam")
     parser.add_argument("--steam-api", type=Path, default=Path(r"C:\Portal2\bin\steam_api.dll"))
     args = parser.parse_args()
     try:
         folder = args.run or OUT / (OUT / "latest.txt").read_text(encoding="ascii").strip()
-        check(folder.resolve(), args.steam_api)
+        check(folder.resolve(), args.steam_api, args.codecs_only)
     except (OSError, RuntimeError, sp.SubprocessError) as error:
         sys.exit(f"Module check failed: {error}")
