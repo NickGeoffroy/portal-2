@@ -3,6 +3,7 @@
 #include "window_services_probe.h"
 #include "../editorevents.h"
 #include "../editoractions.h"
+#include "../itemcatapulttarget.h"
 #include "../editorwidgets.h"
 #include "../editoruimanager.h"
 #include "vgui/Cursor.h"
@@ -743,6 +744,110 @@ struct EditorServiceProbe
 		view.DrawForeground();
 		overlay &= !view.m_updateUI && !view.m_autoSaving && !view.m_dragDelta.length();
 		Msg( "LINKED_FLOW render_obscured=%d overlay=%d\n", obscured, overlay );
+	}
+
+	static void CheckPlacement()
+	{
+		auto &service = g_PuzzleMaker;
+		auto &carat = g_TestChamber.m_carat;
+		const auto saved = carat;
+		const auto op = g_nOpState;
+		const auto cursor = service.m_frame->GetCursor();
+		auto *actions = CActionFactory::Get();
+		const bool mark = actions->m_bMarkUndoAtFrameEnd;
+		CGLStateScope scope;
+		Viewport view( *service.m_window->m_pViewport );
+		view.m_updateUI = view.m_uiPressed = false;
+		view.m_currentCamera = &view.m_camera;
+		const QPoint center( view.m_widgetWidth / 2, view.m_widgetHeight / 2 );
+		const int index = g_ItemManager.GetItemDataFromType( QString( "ITEM_BUTTON_PEDESTAL" ) ).m_nItemIndex;
+		const auto model = g_ItemManager.GetModelHandleFromIndex( index, 0 );
+		const IntVector3D floor( 2, 2, 0 ), up( 0, 0, 1 );
+		g_nOpState = OPRT_READY;
+		g_ItemManager.SetSelectedItem( nullptr );
+		actions->MarkUndoPointNow();
+		carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+		carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+		view.m_previewIndex = -1;
+		view.PlaceItemAtMouseCursor( index, 0 );
+		const bool preview = g_nOpState == VWPT_PALETTE_SUPPRESSED && view.m_placementIndex == index &&
+			view.m_previewIndex == -1 && model.nRenderModel && view.m_previewModel.nRenderModel == model.nRenderModel;
+		bool locked = view.PlaceItemLandOnSurface();
+		auto *item = g_ItemManager.GetSelectedItem();
+		locked &= item && g_nOpState == VWPT_PRESS_PIECE_LOCK && !view.m_previewModel.nRenderModel &&
+			g_ItemManager.GetFirstItemAt( floor, up ) == item;
+		const bool occupied = !view.PlaceItemLandOnSurface() && g_ItemManager.GetSelectedItem() == item;
+		view.CommitItemDragCreation();
+		bool replay = false;
+		if ( item )
+		{
+			const unsigned id = item->GetID();
+			actions->MarkUndoPointNow();
+			view.ExecuteKeyAction( KEYACTION_UNDO );
+			replay = !g_ItemManager.GetItemByID( id );
+			view.ExecuteKeyAction( KEYACTION_REDO );
+			replay &= g_ItemManager.GetItemByID( id ) == item;
+			view.ExecuteKeyAction( KEYACTION_UNDO );
+		}
+		Msg( "LINKED_FLOW placement_preview=%d locked=%d occupied=%d replay=%d\n", preview, locked, occupied, replay );
+
+		view.ClearCarat();
+		view.StartItemDragCreation( -10000, -10000, index, 0 );
+		const bool outside = g_nOpState == VWPT_CREATE_ITEM && view.m_previewIndex == index &&
+			view.m_previewModel.nRenderModel == model.nRenderModel;
+		view.UpdateItemDragCreation( center.x(), center.y() );
+		item = g_ItemManager.GetSelectedItem();
+		const bool created = item && g_nOpState == VWPT_PRESS_PIECE && !view.m_previewModel.nRenderModel &&
+			view.m_dragDelta.x() == center.x() + 10000 && view.m_dragDelta.y() == center.y() + 10000;
+		bool moved = false;
+		if ( created )
+		{
+			const auto from = item->GetVoxelPos();
+			view.UpdateItemDragCreation( center.x() + 100, center.y() );
+			moved = item == g_ItemManager.GetSelectedItem() && !( item->GetVoxelPos() == from );
+		}
+		view.CommitItemDragCreation();
+		const bool committed = g_nOpState == OPRT_READY && view.m_previewIndex == -1 && view.m_previewSubType == -1;
+		Msg( "LINKED_FLOW placement_drag=%d created=%d moved=%d committed=%d\n", outside, created, moved, committed );
+		actions->AbortPending();
+
+		// Drag via the target so the viewport must find the plate through its input link.
+		const auto plateIndex = g_ItemManager.GetItemDataIndexFromType( QString( "ITEM_CATAPULT" ) );
+		bool linked = false, dragged = false;
+		if ( plateIndex != ~0u )
+		{
+			carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+			carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+			view.PlaceItemAtMouseCursor( plateIndex, 0 );
+			if ( view.PlaceItemLandOnSurface() )
+			{
+				auto *plate = static_cast<CItemCatapult *>( g_ItemManager.GetSelectedItem() );
+				view.CommitItemDragCreation();
+				auto *target = plate ? plate->m_pTarget : nullptr;
+				if ( target )
+				{
+					target->SetValidPos( IntVector3D( 4, 2, 0 ), up );
+					target->OnMoveEnd();
+					g_ItemManager.SetSelectedItem( target );
+					linked = target->GetPartner() == plate && plate->GetPartner() == target;
+					g_nOpState = VWPT_DRAG_ITEM_HANDLE;
+					view.m_dragOrigin = plate->GetCatapultHandlePosition();
+					const float before = plate->m_flCatapultHeight;
+					const QPoint mouse( center.x(), center.y() - 80 );
+					const auto point = view.GetDraggingPosition( mouse, view.m_dragOrigin, up );
+					const float height = plate->ComputeCatapultApexHeightFromHandle( point );
+					view.DragCatapultHandle( mouse );
+					const float delta = plate->m_flCatapultHeight - ( height < 0.5f ? 0.5f : height );
+					dragged = plate->m_flCatapultHeight != before && delta > -0.0001f && delta < 0.0001f;
+				}
+			}
+			actions->AbortPending();
+		}
+		Msg( "LINKED_FLOW placement_linked=%d handle=%d\n", linked, dragged );
+		carat = saved;
+		g_nOpState = op;
+		actions->m_bMarkUndoAtFrameEnd = mark;
+		service.m_frame->SetCursor( cursor );
 	}
 
 	static void CheckKeyboard()

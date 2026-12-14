@@ -44,6 +44,9 @@ $expected = @(
     'FLOW key_copy=1 repeat=1 stamp=1 duplicate=1 replay=1'
     'FLOW render_geometry=1 cameras=1 reset=1 shadows=1'
     'FLOW render_obscured=1 overlay=1'
+    'FLOW placement_preview=1 locked=1 occupied=1 replay=1'
+    'FLOW placement_drag=1 created=1 moved=1 committed=1'
+    'FLOW placement_linked=1 handle=1'
 )
 foreach ($variant in 'reference','candidate') {
     $rows = @(Get-Content -LiteralPath (Join-Path $Results "$variant.log") | ForEach-Object {
@@ -54,4 +57,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched 40 editor service results including keyboard shortcuts and render passes.'
+Write-Host 'Matched 43 editor service results including keyboard shortcuts, render passes and palette placement.'
