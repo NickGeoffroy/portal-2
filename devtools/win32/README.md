@@ -49,19 +49,54 @@ VBSP and BSPPack no longer list libmad. Neither Win32 tool pulled any
 objects from that archive. Both produced identical executable code sections
 when rebuilt without it. The original archive and VPC projects remain in place.
 
-These 16 repository libraries still appear as explicit precompiled inputs.
-The count includes archives passed to the build even when the linker discards
-unused objects. It excludes Windows system libraries and compiler tools.
+The Win32 manifests also dropped eight unused archives. Controlled relinks
+without `ddraw`, `dinput8`, `dsound`, `nvapi`, `libcef`, `libcef_dll_wrapper`,
+`ALGO32` and `DK2WIN32` produced identical binaries with debug output disabled.
+The engine now instantiates its three DirectSound identifiers from the DirectX
+SDK header in `dsound_guids.cpp`, replacing `dxguid.lib`. The identifiers match
+the values in the original build. The engine still loads `dsound.dll` at runtime.
 
-| Source availability in this checkout | Count | Library names |
-| --- | ---: | --- |
-| DirectX SDK libraries | 6 | d3d9, d3dx9, ddraw, dinput8, dsound, dxguid |
-| Audio, video and graphics SDKs with no matching implementation here | 4 | binkw32, mss32, nvapi, ati_compress_mt_vc8 |
-| Steam and TrackIR SDK interfaces | 2 | steam_api, npsclient |
-| Chromium Embedded Framework binaries without the matching source package | 2 | libcef, libcef_dll_wrapper |
-| DESKey SDK libraries | 2 | ALGO32, DK2WIN32 |
+Seven precompiled repository libraries remain. Removing any one of them
+causes unresolved symbols in at least one product. This count excludes
+compiler tools, Windows system libraries and files loaded at runtime.
+
+| Library | Kind | Products that need it at link time |
+| --- | --- | --- |
+| `d3d9.lib` | Direct3D import library | shaderapidx9 |
+| `d3dx9.lib` | Direct3D utility code | shaderapidx9 |
+| `binkw32.lib` | Bink import library | valve_avi |
+| `mss32.lib` | Miles import library | vaudio_miles |
+| `ati_compress_mt_vc8.lib` | Texture compression code embedded in bitmap.lib | client, engine, materialsystem, shaderapidx9, vbsp, vguimatsurface, vrad_dll, vtex_dll |
+| `npsclient.lib` | TrackIR client code | client |
+| `steam_api.lib` | Steam API import library | engine, server, client, inputsystem, launcher, serverbrowser, dedicated, matchmaking |
 
 For exact paths, consumers and SHA-256 hashes, see [Checking the inventory](#checking-the-inventory).
+
+### Checking which libraries contribute to a build
+
+Run this command after a full build, keeping its object and response files.
+It uses the latest full run by default. Supply `--run <directory>` to check a
+specific trusted local build from this checkout.
+
+```powershell
+python -B devtools\win32\audit_libraries.py
+```
+
+The audit verifies the precompiled input hashes, then relinks each consumer
+with one input omitted at a time. For an embedded input it first rebuilds
+the containing archive. The reference and trial links both use reproducible
+mode with debug output disabled. The audit keeps its files and
+`Library usage.csv` in a new `library-audit-*` directory under the build.
+
+- **Required** means the linker reported unresolved symbols. The CSV records
+  the first error and the corresponding log contains the full diagnostics.
+- **Identical** means the two linked files have the same SHA-256. For example,
+  server and studiorender use bitmap.lib without pulling in ATI compression.
+- **Changed** means the link succeeded but produced different bytes. Inspect
+  that case before removing a dependency.
+
+The audit covers explicit repository inputs from the build inventory. A
+successful omission test does not establish that a runtime DLL can be deleted.
 
 ## Compression and PNG sources
 
