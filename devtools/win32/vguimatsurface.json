@@ -53,7 +53,7 @@
     "@tier2.lib",
     "@tier3.lib",
     "@vgui_controls.lib",
-    "lib/public/vgui_surfacelib.lib",
+    "@vgui_surfacelib.lib",
     "lib/public/vstdlib.lib"
   ],
   "sources": [
