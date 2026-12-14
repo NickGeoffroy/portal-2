@@ -90,7 +90,7 @@
     "@mathlib.lib",
     "@matsys_controls.lib",
     "lib/public/npsclient.lib",
-    "lib/public/particles.lib",
+    "@particles.lib",
     "lib/public/raytrace.lib",
     "lib/public/steam_api.lib",
     "lib/public/tier0.lib",
