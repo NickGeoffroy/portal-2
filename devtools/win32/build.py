@@ -33,6 +33,7 @@ TARGETS = (
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
     "mdllib", "bsppack", "vtex_dll", "texturecompile_dll",
     "bugreporter_public", "bugreporter_filequeue", "unitlib", "traceperf", "simdtest",
+    "portal2",
 )
 OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 HELPERS = {
@@ -124,7 +125,8 @@ def build_physics(out):
 
 def build(name, spec, out, tools, jobs):
     project = ROOT / spec["project"]
-    work = out / name
+    # Keep launcher intermediates separate from the game's portal2/bin directory.
+    work = out / ("launcher_main" if name == "portal2" else name)
     work.mkdir()
     env = os.environ.copy()
     env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
@@ -219,6 +221,8 @@ def build(name, spec, out, tools, jobs):
     link += [f'/OUT:"{product}"', f'/PDB:"{work / name}.pdb"', f'/MAP:"{work / name}.map"',
              f'/IMPLIB:"{out / "lib" / name}.lib"', f'/LIBPATH:"{ROOT / "lib/common"}"',
              f'/LIBPATH:"{ROOT / "lib/public"}"']
+    if name == "portal2":
+        link += ["/LARGEADDRESSAWARE", "/FIXED:NO"]
     if name == "engine":
         link += ["/NODEFAULTLIB:msvcrt.lib", f'/LIBPATH:"{ROOT / "lib/common/vc7"}"',
                  f'/LIBPATH:"{ROOT / "dx9sdk/lib"}"']
