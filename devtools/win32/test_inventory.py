@@ -42,6 +42,15 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(rows["lib/client.lib"]["Kind"], "Import library")
         self.assertEqual(rows["lib/bzip2.lib"]["Kind"], "Static library")
 
+    def test_build_tool_excluded_from_game_comparison(self):
+        put(self.out / "tools/protoc.exe", b"compiler")
+        specs = {"protoc": {"executable": True, "output_dir": "tools"}}
+        inventory.write_build(self.out, ["protoc"], specs, [])
+        rows = read_rows(self.out / inventory.REPORT)
+        self.assertEqual(rows["tools/protoc.exe"]["Kind"], "Build tool")
+        inventory.compare(self.out, self.game, self.steam)
+        self.assertNotIn("tools/protoc.exe", read_rows(self.out / "Installed binaries.csv"))
+
     def test_standalone_libraries_without_runtime_products(self):
         names = ("resourcefile", "vbsp2lib")
         for name in names:

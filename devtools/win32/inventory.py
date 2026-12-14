@@ -29,6 +29,8 @@ def write_build(out, targets, specs, static):
     for name in targets:
         executable = specs[name].get("executable", False)
         kind = "Built EXE" if executable else "Built DLL"
+        if specs[name].get("output_dir") == "tools":
+            kind = "Build tool"
         rows.append((kind, product_path(name, specs[name]).as_posix(), name))
         if not executable or (out / "lib" / f"{name}.lib").is_file():
             rows.append(("Import library", f"lib/{name}.lib", name))
@@ -73,7 +75,7 @@ def compare(out, game, steam):
     built = {}
     with (out / REPORT).open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
-            if row["Kind"] == "Precompiled input":
+            if row["Kind"] in ("Precompiled input", "Build tool"):
                 continue
             path = row["Path"].lower()
             if path.startswith("lib/"):
