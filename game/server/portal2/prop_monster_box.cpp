@@ -188,6 +188,10 @@ void CPropMonsterBox::HandleAnimEvent( animevent_t *pEvent )
 
 void CPropMonsterBox::Precache( void )
 {
+	// Point templates precache both forms before Spawn selects the initial one.
+	if ( GetModelName() == NULL_STRING )
+		SetModelName( MAKE_STRING( m_bForcedAsBox ? BOX_MONSTER_RETRACTED_MODEL_NAME : BOX_MONSTER_MODEL_NAME ) );
+
 	BaseClass::Precache();
 
 	PrecacheModel( BOX_MONSTER_MODEL_NAME );
