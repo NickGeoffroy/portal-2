@@ -33,7 +33,7 @@ TARGETS = (
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
     "mdllib", "bsppack", "vtex_dll", "texturecompile_dll",
     "bugreporter_public", "bugreporter_filequeue", "unitlib", "traceperf", "simdtest",
-    "portal2", "matchmaking",
+    "portal2", "matchmaking", "matchmaking_ds",
 )
 OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 HELPERS = {
@@ -84,7 +84,7 @@ def run(args, log, cwd=ROOT, env=None):
 
 
 def message_sources(targets):
-    if not {"client", "server", "matchmaking"}.intersection(targets):
+    if not {"client", "server", "matchmaking", "matchmaking_ds"}.intersection(targets):
         return []
     messages = ["gcsdk/steammessages.proto", "gcsdk/gcsdk_gcmessages.proto"]
     if {"client", "server"}.intersection(targets):
