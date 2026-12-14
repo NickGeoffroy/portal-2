@@ -519,6 +519,22 @@ void CQP2EditorViewport::UpdateItemDragCreation( int x, int y )
 		MoveSelectedPieceToCarat();
 }
 
+void CQP2EditorViewport::DragCatapultHandle( const QPoint &mouse )
+{
+	auto *selected = g_ItemManager.GetSelectedItem();
+	if ( !selected ) return;
+	CEditorItemBase *sender = nullptr, *target = nullptr;
+	GetConnectionTypeItems( selected, &sender, &target, CONNECTION_CATAPULT_TARGET );
+	if ( !sender || !target ) return;
+
+	auto *plate = static_cast<CItemCatapult *>( sender );
+	const auto point = GetDraggingPosition( mouse, m_dragOrigin, FaceNormal( ORIENTATION_Z_POS ) );
+	auto handle = m_dragOrigin;
+	handle.setZ( m_dragOrigin.z() + ( point.z() - m_dragOrigin.z() ) );
+	float height = plate->ComputeCatapultApexHeightFromHandle( handle );
+	plate->AdjustCatapultWithHeight( &height );
+}
+
 void CQP2EditorViewport::StartItemDragCreation( int x, int y, int index, int subType )
 {
 	m_previewIndex = index;

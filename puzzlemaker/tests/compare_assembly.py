@@ -350,6 +350,7 @@ def compare(name):
             "MousePressLMB", "MouseReleaseLMB",
             "PlaceItemForHotKey", "PlaceItemAtMouseCursor", "PlaceItemLandOnSurface",
             "UpdateItemDragCreation",
+            "DragCatapultHandle",
         }
         mouse = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in mouse_methods}
