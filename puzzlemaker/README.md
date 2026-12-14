@@ -17,10 +17,10 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Twelve more objects implement widgets, vectors, viewport cursors,
+three. Thirteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
-keyboard commands, render passes and drawing. The library contains 88 objects
-from 85 C++ and three assembly sources.
+keyboard commands, render passes, drawing and scene rendering. The library
+contains 89 objects from 86 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -165,6 +165,18 @@ Resize grips appear outside opposite corners of volume selections. The
 backface outline checks adjacent cells and item embedding before drawing
 dotted edges.
 
+`viewportscene.cpp` draws the visible and selection models. Picking uses the
+selection mesh and records the item ID and voxel coordinates. The cursor
+preview rotates with the camera and uses the viewport pulse for opacity.
+During placement, a valid surface can override the selection tint. A face
+selection checks its boundary and orientation, while a volume can touch
+either side of a face. Screenshot capture suppresses the selection tint.
+
+Soft shadows use eight translucent layers. The first open voxel in each
+column determines its strength. A corner receives shadow if any of the four
+adjacent columns reaches that layer. Alternating the starting vertex changes
+the diagonal used to interpolate opacity.
+
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
 pressing Control converts a move into a copy. A second press after release
@@ -235,8 +247,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 51,068 original instructions, 6,953 references
-and 21 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 49,599 original instructions, 6,757 references
+and 20 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -265,6 +277,10 @@ methods in `viewportrender.obj` and the five original geometry masks.
 It verifies the 15 drawing methods in `viewportdrawing.obj`. The client
 link map must resolve the public drawing calls and the private backdrop,
 handle, backface and resize routines to this object.
+The checker verifies 11 scene methods in `viewportscene.obj`. The client
+link map checks the model, cursor preview, surface color, face highlight
+and soft shadow entry points. The simple and hard shadow routines are
+present in the archive and exercised separately in the scene probe.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -794,6 +810,14 @@ against the previous Win32 assembly routines. The probe quantizes floats
 to 1/4096 and checks matrix, selection name and draw batch balance.
 It covers all 512 occupancy patterns in a 3x3 neighbourhood on each of
 six faces, with eight camera positions for the chamber outline.
+
+The standalone `scene_probe.cpp` uses the same command recorder and compares
+eight additional traces against the previous assembly. It checks display
+lists and cursor previews, face loops and bounding boxes, seeded material
+choices, and selection, screenshot and lighting decisions. The color fixture
+records the input color and brightness factor at each step. The three
+shadow traces cover solid, open and uneven floors at four chamber heights.
+They include the sampled cell coordinates, layer colors and vertex order.
 
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
