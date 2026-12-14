@@ -381,6 +381,13 @@ def compare(name):
                     and k[1:].split("@", 1)[0] in render_methods}
         assert len(render) == len(render_methods)
         owners["viewportrender.obj"] = render
+        drawing_methods = {
+            "Draw2DQuadFilled", "Draw2DTriangleFilled", "Draw2DTexturedQuad",
+        }
+        drawing = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                   and k[1:].split("@", 1)[0] in drawing_methods}
+        assert len(drawing) == len(drawing_methods)
+        owners["viewportdrawing.obj"] = drawing
     elif name == "datamodel":
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
