@@ -17,9 +17,9 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Ten more objects implement widgets, vectors, viewport cursors,
-startup, camera controls, transforms, projection, selection, mouse input
-and keyboard commands. The library contains 86 objects from 83 C++ and
+three. Eleven more objects implement widgets, vectors, viewport cursors,
+startup, camera controls, transforms, projection, selection, mouse input,
+keyboard commands and rendering. The library contains 87 objects from 84 C++ and
 three assembly sources.
 The C++ sources include the complete item factory and item base.
 
@@ -132,12 +132,26 @@ committing changed bounds. Background clicks clear the selection below
 seven pixels of travel. A right-click can open a menu through seven
 pixels of travel unless the release starts a flick.
 
+Click placement and palette dragging keep separate item indices. Both
+check the selected face for an existing item before creating a new one.
+A click sends the movement notification immediately and locks the item.
+A drag keeps the preview over the background until the first placement.
+Further surface hits move that item using the same pick result. Dragging
+the height handle on a linked Faith Plate adjusts only its vertical position.
+
 Wheel zoom is disabled during orbit and pan. Each event changes the
 distance by at most one wheel step. Automatic mode keeps its current
 zoom target until the cursor moves at least 20 pixels between events.
 Control temporarily inverts the target. An empty tick skips the pan
 calculation so that a zero distance change cannot produce a division
 by zero.
+
+`viewportrender.cpp` sets up the model, view and projection matrices for
+five passes. Each pass restricts which geometry can be enabled. The first
+four set a pass-specific bit and clear it on exit. Only pass 3 uses the
+shadow camera. The foreground draws the visible UI and clears the drag
+delta even when the UI is hidden. Fog uses separate settings for chamber
+surfaces and items.
 
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
@@ -209,8 +223,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 53,533 original instructions, 7,364 references
-and 23 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 52,745 original instructions, 7,206 references
+and 21 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -227,13 +241,15 @@ The checker verifies 39 viewport camera methods, 48 vector definitions
 and 14 matrix, transform and frustum definitions across the three original
 objects. The camera object provides the inline 2D
 constructors and assignment operator used by the motion code.
-It checks the ten projection, picking and visibility methods and seven
+It checks the eleven projection, picking and visibility methods and seven
 cursor movement methods, including removal of three private selection buffers.
 It also checks that `viewportselection.obj` provides the 30 selection, hover,
-input and drag methods and `viewportmouse.obj` provides 24 mouse, menu,
+input and drag methods and `viewportmouse.obj` provides 29 mouse, menu,
 connection and item placement methods. It verifies all 35 keyboard methods
 in `viewportkeyboard.obj`, including the voxel invalidation method previously
-emitted by both the viewport and the chamber.
+emitted by both the viewport and the chamber. It also checks both copies
+of the geometry query against `viewportprojection.obj` and verifies the 18
+methods in `viewportrender.obj` and the five original geometry masks.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -727,7 +743,7 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks 38 service and event
+named `reference.log` and `candidate.log`. It checks 43 service and event
 results against the expected values, including the 94 mapped keys.
 The cursor probe checks the 31 loaded slots, nested overrides, widget
 dimensions, font copying and elapsed times beyond 32 bits. It substitutes
@@ -779,7 +795,8 @@ clears the selection. These checks change the disposable chamber and its
 history after the save and VMF have been captured.
 
 Call `EditorServiceProbe::CheckMouse()`, `EditorServiceProbe::CheckWheel()`,
-`EditorServiceProbe::CheckClicks()` and `EditorServiceProbe::CheckKeyboard()`
+`EditorServiceProbe::CheckClicks()`, `EditorServiceProbe::CheckKeyboard()`,
+`EditorServiceProbe::CheckRenderPasses()` and `EditorServiceProbe::CheckPlacement()`
 in order before deactivating the session. The mouse probe checks all
 seven combinations of held mouse buttons, entering
 and leaving the viewport, orbit distance and flick velocity, both pan
@@ -799,6 +816,14 @@ settings and chamber position. It checks display toggles, Space release,
 camera keys, portalability and selection shortcuts. It creates a disposable
 pedestal to test copying, stamp mode, duplication, deletion, undo and redo.
 It does not invoke file operations, publishing or quit.
+
+The render probe checks camera selection and masks for all five passes,
+preservation of an unrelated geometry bit, shadow size, obscured surfaces,
+overlay state and drag reset. The placement probe checks the pedestal preview, a locked
+click, an occupied face, undo and redo. It then drags from outside the
+viewport into the chamber, moves the new item and commits the drag.
+Finally it selects a Faith Plate target and verifies that moving the height
+handle changes the linked plate by the expected amount.
 
 The file probe also calls `WindowCompileProbe::Check` in the same disposable
 directory. Its process recorder captures the tool command lines and working
