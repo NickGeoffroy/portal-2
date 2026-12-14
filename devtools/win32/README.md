@@ -290,10 +290,9 @@ builds all 50 executables and DLLs, including both optional targets.
 
 ## Optional VPhysics build
 
-The original Portal 2 wrapper is incomplete. The compatibility build uses
-wrapper, Tier1 and math sources from a separate `..\source-engine` checkout.
-Set `PORTAL2_SOURCE_ENGINE` to its root if it lives elsewhere. Install the
-Windows 10 SDK version `10.0.19041.0` alongside the VS 2022 C++ tools.
+The compatibility wrapper uses a [pinned source subset](../../thirdparty/source-engine-vphysics/README.md)
+included in this repository. It needs the Windows 10 SDK version
+`10.0.19041.0` and VS 2022 C++ tools. A sibling checkout is optional.
 
 ```powershell
 .\build_all.bat --check --with-physics
@@ -303,10 +302,28 @@ Windows 10 SDK version `10.0.19041.0` alongside the VS 2022 C++ tools.
 
 The second command includes the default targets. The third builds just
 VPhysics and its dependencies. Both rebuild the five IVP and Havok libraries
-from this checkout with MSVC 2022. The wrapper script patches copies of the
-external sources inside the run folder and enables Portal collision, dynamics
-and prediction. The wrapper uses Tier0 and VStdLib import libraries from the
-run directory and skips the standalone wrapper script's game-based probes.
+with MSVC 2022. The wrapper script patches copies of the included sources
+inside the run folder and enables Portal collision, dynamics and prediction.
+Tier0 and VStdLib import libraries come from the same run.
+
+For development against a different compatible tree, set
+`PORTAL2_SOURCE_ENGINE` to its root. The standalone PowerShell wrapper
+also accepts `-SourceEngineRoot`, which takes precedence. Clear the variable
+to return to the included sources. The original interface layouts matter
+to the patch scripts. A newer revision may require changes.
+
+To test a partial build without a game installation, pass its printed output
+directory to the module suite. For example, from the repository root run
+
+```powershell
+python -B devtools\win32\test_modules.py --physics-only --run "out\win32\<run>"
+```
+
+The suite compiles three probes and loads the run's VPhysics, Tier0 and
+VStdLib DLLs from an isolated directory. It checks collision, packed descriptor
+round trips, dynamics and prediction replay. For a separate comparison
+against the Steam DLL, use `vphysics\build_legacy_wrapper.ps1 -PortalPrediction`
+with a local development installation containing the runtime and import libraries.
 
 ## Local tests
 
@@ -315,10 +332,12 @@ Run the dependency and inventory tests at any time. Run the module tests after a
 ```powershell
 python -B devtools\win32\test_build.py
 python -B devtools\win32\test_inventory.py
+python -B devtools\win32\test_gc_schema.py
 python -B devtools\win32\test_modules.py
 ```
 
-The module tests compile seven small programs in the latest full build directory.
+The module tests compile seven small programs in the latest full build directory
+and run the three additional physics probes when VPhysics is present.
 They also use the rebuilt compiler to generate a fixed Protobuf message and
 compare both output hashes with the bundled compiler's results.
 Use `--codecs-only` to check streaming compression, CRC-32 and an RGBA PNG
