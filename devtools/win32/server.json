@@ -73,7 +73,7 @@
     "lib/public/dmxloader.lib",
     "@gcsdk.lib",
     "@interfaces.lib",
-    "lib/public/libprotobuf.lib",
+    "@libprotobuf.lib",
     "@mathlib.lib",
     "@particles.lib",
     "@responserules_runtime.lib",

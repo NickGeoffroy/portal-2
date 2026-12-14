@@ -173,7 +173,7 @@ def build(name, spec, out, tools, jobs):
     flags += ["/W3", "/Ob1"] if spec["project"].startswith("ivp/") else ["/W4", "/Ob2"]
     if modern:
         flags.append("/Zc:inline")
-    if spec.get("mfc"):
+    if spec.get("mfc") or name == "libprotobuf":
         flags.append("/EHsc")
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']

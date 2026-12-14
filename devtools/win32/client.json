@@ -86,7 +86,7 @@
     "@interfaces.lib",
     "lib/common/jpeglib.lib",
     "lib/win32/release/libpng.lib",
-    "lib/public/libprotobuf.lib",
+    "@libprotobuf.lib",
     "@mathlib.lib",
     "@matsys_controls.lib",
     "lib/public/npsclient.lib",
