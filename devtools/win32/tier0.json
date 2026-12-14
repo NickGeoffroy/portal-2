@@ -39,10 +39,7 @@
     "ole32.lib",
     "ws2_32.lib"
   ],
-  "libraries": [
-    "tier0/DESKey/ALGO32.LIB",
-    "tier0/DESKey/DK2WIN32.LIB"
-  ],
+  "libraries": [],
   "sources": [
     "tier0/assert_dialog.cpp",
     "tier0/commandline.cpp",
