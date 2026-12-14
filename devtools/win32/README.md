@@ -7,7 +7,7 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 41 DLLs, seven executables and 33 static libraries.
+The default build creates 41 DLLs, seven executables and 35 static libraries.
 These include both matchmaking base libraries and both Game Coordinator
 SDK variants. Some dependencies still come from precompiled libraries in
 the repository. The command leaves the installed game untouched. It builds
@@ -31,8 +31,8 @@ runtime dependencies from a Portal 2 installation.
 
 ## Library inventory
 
-The full build with both options produces 39 static libraries and 47 import
-libraries. The table accounts for 26 previously precompiled inputs that now
+The full build with both options produces 41 static libraries and 47 import
+libraries. The table accounts for 28 previously precompiled inputs that now
 come from the same build as their consumers.
 
 | How the build supplies the library | Count | Library names |
@@ -41,10 +41,15 @@ come from the same build as their consumers.
 | Compiles game and rendering sources | 8 | blobulator, bonesetup, choreoobjects, meshutils, particles, raytrace, shaderlib, videocfg |
 | Compiles UI sources | 3 | matsys_controls, vgui_controls, vgui_surfacelib |
 | Compiles tool and serialization sources | 3 | fgdlib, lzma, libprotobuf |
+| Compiles compression and image libraries | 2 | zlib, libpng |
 | Reuses existing source recipes across consumers | 3 | dmxloader, jpeglib, vtf |
 | Links DLLs first to generate import libraries | 2 | tier0, vstdlib |
 
-These 19 repository libraries still appear as explicit precompiled inputs.
+VBSP and BSPPack no longer list libmad. Neither Win32 tool pulled any
+objects from that archive. Both produced identical executable code sections
+when rebuilt without it. The original archive and VPC projects remain in place.
+
+These 16 repository libraries still appear as explicit precompiled inputs.
 The count includes archives passed to the build even when the linker discards
 unused objects. It excludes Windows system libraries and compiler tools.
 
@@ -54,10 +59,29 @@ unused objects. It excludes Windows system libraries and compiler tools.
 | Audio, video and graphics SDKs with no matching implementation here | 4 | binkw32, mss32, nvapi, ati_compress_mt_vc8 |
 | Steam and TrackIR SDK interfaces | 2 | steam_api, npsclient |
 | Chromium Embedded Framework binaries without the matching source package | 2 | libcef, libcef_dll_wrapper |
-| Codecs and compression libraries without complete sources here | 3 | libmad, libpng, zlib |
 | DESKey SDK libraries | 2 | ALGO32, DK2WIN32 |
 
 For exact paths, consumers and SHA-256 hashes, see [Checking the inventory](#checking-the-inventory).
+
+## Compression and PNG sources
+
+The client uses both libraries. VMPI includes the rebuilt zlib objects in
+its archive and compiles against the same zlib headers. No download is
+required during a build. The following SHA-256 values identify the original
+source archives, before selecting library files.
+
+| Upstream source | Archive SHA-256 | Included files |
+| --- | --- | --- |
+| [zlib 1.2.5](https://zlib.net/fossils/zlib-1.2.5.tar.gz) | `6064e52e513facb0fbb7998c6413406cf253cfb986063d68f4771c2bf7a3f958` | [C library and MiniZip sources, headers and license](../../thirdparty/zlib-1.2.5/README) |
+| [libpng 1.5.2](https://codeload.github.com/pnggroup/libpng/tar.gz/refs/tags/v1.5.2) | `6b27e93ff12993fc76c6c7bee4f4be49eac71984af55f0dee45ab2b70fa090e7` | [C library, internal headers and license](../../thirdparty/libpng-1.5.2/LICENSE) |
+
+These releases match the versions in the original Win32 archives. The
+three headers in `public/libpng` match the upstream public headers and
+`scripts/pnglibconf.h.prebuilt` after line ending normalization. The build
+uses the portable C implementation of zlib. These are legacy versions for
+compatibility testing with trusted content. Review [zlib's archive notice](https://zlib.net/fossils/OBSOLETE.txt)
+and [libpng's release information](https://www.libpng.org/pub/png/libpng.html)
+before using the build with untrusted files.
 
 ## Local prerequisites
 
@@ -188,7 +212,9 @@ python -B devtools\win32\test_inventory.py
 python -B devtools\win32\test_modules.py
 ```
 
-The module tests compile two small programs in the latest full build directory.
+The module tests compile three small programs in the latest full build directory.
+Use `--codecs-only` to check streaming compression, CRC-32 and an RGBA PNG
+round trip without the game or Steam. This also works with a partial client build.
 Use `--run <directory>` to select another full build. The tests copy
 `C:\Portal2\bin\steam_api.dll` into their working directory to load the
 client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
