@@ -7,7 +7,7 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 41 DLLs, seven executables and 11 static libraries.
+The default build creates 41 DLLs, seven executables and 33 static libraries.
 These include both matchmaking base libraries and both Game Coordinator
 SDK variants. Some dependencies still come from precompiled libraries in
 the repository. The command leaves the installed game untouched. It builds
@@ -28,6 +28,36 @@ runtime dependencies from a Portal 2 installation.
 | `bin` | simdtest.exe, traceperf.exe |
 | `bin` | vbsp.exe, vvis.exe, vrad.exe |
 | `bin` | vphysics and filesystemopendialog (optional) |
+
+## Library inventory
+
+The full build with both options produces 39 static libraries and 47 import
+libraries. The table accounts for 26 previously precompiled inputs that now
+come from the same build as their consumers.
+
+| How the build supplies the library | Count | Library names |
+| --- | ---: | --- |
+| Compiles framework and utility sources | 7 | appframework, interfaces, mathlib, tier1, tier2, tier3, vpklib |
+| Compiles game and rendering sources | 8 | blobulator, bonesetup, choreoobjects, meshutils, particles, raytrace, shaderlib, videocfg |
+| Compiles UI sources | 3 | matsys_controls, vgui_controls, vgui_surfacelib |
+| Compiles tool and serialization sources | 3 | fgdlib, lzma, libprotobuf |
+| Reuses existing source recipes across consumers | 3 | dmxloader, jpeglib, vtf |
+| Links DLLs first to generate import libraries | 2 | tier0, vstdlib |
+
+These 19 repository libraries still appear as explicit precompiled inputs.
+The count includes archives passed to the build even when the linker discards
+unused objects. It excludes Windows system libraries and compiler tools.
+
+| Source availability in this checkout | Count | Library names |
+| --- | ---: | --- |
+| DirectX SDK libraries | 6 | d3d9, d3dx9, ddraw, dinput8, dsound, dxguid |
+| Audio, video and graphics SDKs with no matching implementation here | 4 | binkw32, mss32, nvapi, ati_compress_mt_vc8 |
+| Steam and TrackIR SDK interfaces | 2 | steam_api, npsclient |
+| Chromium Embedded Framework binaries without the matching source package | 2 | libcef, libcef_dll_wrapper |
+| Codecs and compression libraries without complete sources here | 3 | libmad, libpng, zlib |
+| DESKey SDK libraries | 2 | ALGO32, DK2WIN32 |
+
+For exact paths, consumers and SHA-256 hashes, see [Checking the inventory](#checking-the-inventory).
 
 ## Local prerequisites
 
@@ -105,8 +135,9 @@ The map tool launchers load their corresponding worker DLLs. Select both
 `vvis` and `vvis_dll`, or both `vrad` and `vrad_dll`, for partial builds.
 Running the tools still requires runtime dependencies and game content.
 The dedicated launcher belongs alongside the game's `bin` and `portal2`
-directories. A partial build only compiles selected targets and their static
-dependencies. It does not stage a runnable server or copy game content.
+directories. A partial build includes the requested targets and their
+dependencies, including Tier0 and VStdLib DLLs when their import libraries
+are required. It does not stage a runnable server or copy game content.
 
 ## Optional MFC file dialog
 
@@ -121,7 +152,10 @@ the multibyte libraries. The build looks for `include\afx.h` and
 .\build_all.bat --with-mfc --with-physics
 ```
 
-The first command builds the dialog and its JPEG library. The second
+The first command builds the dialog and its JPEG library. The dialog uses
+`jpeglib_mfc.lib` compiled with MSVC 2022. The engine and client use
+`jpeglib.lib` compiled with Visual C++ 2010. Both use the same source list
+and each links against its consumer's C runtime. The second command
 builds all 50 executables and DLLs, including both optional targets.
 
 ## Optional VPhysics build
@@ -141,14 +175,15 @@ The second command includes the default targets. The third builds just
 VPhysics and its dependencies. Both rebuild the five IVP and Havok libraries
 from this checkout with MSVC 2022. The wrapper script patches copies of the
 external sources inside the run folder and enables Portal collision, dynamics
-and prediction. This build-only path uses the repository's Tier0 and VStdLib
-import libraries and skips the standalone wrapper script's game-based probes.
+and prediction. The wrapper uses Tier0 and VStdLib import libraries from the
+run directory and skips the standalone wrapper script's game-based probes.
 
 ## Local tests
 
-Run the inventory tests at any time. Run the module tests after a full build.
+Run the dependency and inventory tests at any time. Run the module tests after a full build.
 
 ```powershell
+python -B devtools\win32\test_build.py
 python -B devtools\win32\test_inventory.py
 python -B devtools\win32\test_modules.py
 ```
@@ -159,6 +194,8 @@ Use `--run <directory>` to select another full build. The tests copy
 client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
 They check player counts and event delivery in both matchmaking DLLs, load
 the Game Coordinator interface twice and exercise the SDK's JSON handling.
+They also check a generated Protobuf message's descriptor, binary serialization
+and handling of truncated data using the newly compiled runtime.
 These checks run locally without joining a match or contacting a live coordinator.
 
 ## Checking the inventory
