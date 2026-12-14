@@ -32,6 +32,7 @@ TARGETS = (
     "dedicated", "srcds", "adminserver", "shaderapiempty", "serverplugin_empty",
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
     "mdllib", "bsppack", "vtex_dll", "texturecompile_dll",
+    "bugreporter_public",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
