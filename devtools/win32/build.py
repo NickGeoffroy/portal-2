@@ -20,7 +20,7 @@ WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
 PROTOC = ROOT / "gcsdk/bin/protoc.exe"
 TARGETS = (
     "engine", "server", "client",
-    "datacache", "filesystem_stdio",
+    "datacache", "filesystem_stdio", "inputsystem",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
