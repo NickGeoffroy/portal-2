@@ -2,6 +2,7 @@
 #include "window_compile_probe.h"
 #include "window_services_probe.h"
 #include "../editorevents.h"
+#include "../editoractions.h"
 #include "../editorwidgets.h"
 #include "../editoruimanager.h"
 #include "vgui/Cursor.h"
@@ -531,6 +532,112 @@ struct EditorServiceProbe
 			valid, eye.x(), eye.y(), eye.z(), fov, nearClip, farClip );
 	}
 
+	static void CheckProjection( CPuzzleMaker &service )
+	{
+		Viewport view( *service.m_window->m_pViewport );
+		view.m_widgetWidth = 801;
+		view.m_widgetHeight = 501;
+		view.m_camera.Update( QVector3D( 2, 3, 5 ), 10, 0, 0, 90, 90, 1, 150, 800, 500 );
+		view.m_shadowCamera.Update( QVector3D( 1, 2, 3 ), 12, 30, 40, 35, 35, 1, 60, 512, 512 );
+		view.m_currentCamera = &view.m_shadowCamera;
+		const QPoint mouse( 450, 225 );
+		const auto screen = view.ProjectPointToScreen( QVector3D( 4, 3, 6 ), true );
+		const auto world = view.ProjectMousePointToWorld( mouse, 10, true );
+		const auto shadow = view.ProjectMousePointToWorld( mouse, 12, false );
+		const auto projected = view.ProjectPointToScreen( shadow, false );
+		const bool projection = Near( screen.x(), 450 ) && Near( screen.y(), 225 ) && Near( screen.z(), 10 ) &&
+			Near( world.x(), 3.98f ) && Near( world.y(), 3 ) && Near( world.z(), 6.02f ) &&
+			Near( view.ComputePixelWidthAtPoint( world, true ), 0.04f ) &&
+			Near( view.ComputePixelWidthAtPoint( shadow, false ), 12 * view.m_shadowCamera.pixelScale ) &&
+			Near( projected.x(), 449.5f ) && Near( projected.y(), 224.5f ) && Near( projected.z(), 12 );
+		const auto point = view.m_camera.pivot;
+		const QVector3D normal( 0, 1, 0 );
+		const IntVector3D axis( 1, 0, 0 );
+		const auto plane = view.GetMouseOnPlaneModelSpace( mouse, point, normal );
+		const auto drag = view.GetDraggingPosition( mouse, point, axis );
+		const float distance = view.GetMouseDistanceRelativeToPoint( mouse, point, normal, axis );
+		const bool parallel = view.GetMouseOnPlaneModelSpace( mouse, point, QVector3D() ).lengthSquared() == 0;
+		Msg( "LINKED_FLOW projection=%d parallel=%d plane=%.3f,%.3f,%.3f drag=%.3f,%.3f,%.3f distance=%.3f\n",
+			projection, parallel, plane.x(), plane.y(), plane.z(), drag.x(), drag.y(), drag.z(), distance );
+
+		const auto size = g_TestChamber.m_ivChamberSize;
+		unsigned visibility = 2166136261u;
+		int surfaces = 0;
+		for ( int z = 0; z < size.z(); ++z )
+		for ( int y = 0; y < size.y(); ++y )
+		for ( int x = 0; x < size.x(); ++x )
+		for ( int side = 0; side < ORIENTATION_COUNT; ++side )
+		{
+			const IntVector3D cell( x, y, z );
+			if ( g_TestChamber.HasSurface( cell, Orientation_t( side ) ) ) ++surfaces;
+			for ( int mode = 0; mode < 3; ++mode )
+			{
+				view.m_iEnabledGeometryTypes = mode == 2 ? 0x40 : 0;
+				view.m_outlineWipeSpeed = mode == 0 ? 0 : 1;
+				float opacity = -2;
+				const bool visible = view.IsSurfaceVisible( cell, Orientation_t( side ), &opacity );
+				visibility = ( visibility ^ unsigned( int( opacity * 1000 ) * 2 + visible ) ) * 16777619u;
+			}
+		}
+		Msg( "LINKED_FLOW surfaces=%d visibility=%08x\n", surfaces, visibility );
+
+		// Run the actual selection pass on a copy with the live viewport dimensions.
+		Viewport pick( *service.m_window->m_pViewport );
+		CGLStateScope scope;
+		const QPoint center( pick.m_widgetWidth / 2, pick.m_widgetHeight / 2 );
+		const auto face = pick.GetFaceIDAtPosition( center );
+		const auto hit = pick.ProjectMousePointToWorld( center, 0, false );
+		const auto miss = pick.ProjectMousePointToWorld( QPoint( -10000, -10000 ), 0, true );
+		Msg( "LINKED_FLOW face=%d hit=%.3f,%.3f,%.3f miss=%.3f,%.3f,%.3f\n",
+			int( face ), hit.x(), hit.y(), hit.z(), miss.x(), miss.y(), miss.z() );
+	}
+
+	static void CheckCursorSteps( CPuzzleMaker &service )
+	{
+		Viewport view( *service.m_window->m_pViewport );
+		auto &carat = g_TestChamber.m_carat;
+		const auto saved = carat;
+		auto *actions = CActionFactory::Get();
+		const bool ignore = actions->m_bIgnoreNewActions;
+		actions->m_bIgnoreNewActions = true;
+		unsigned hash = 2166136261u;
+		int cases = 0;
+		const int angles[] = { 0, 44, 45, 46, 135, 180, 225, 270, 315, 316 };
+		const int pitches[] = { -46, -45, 0, 45, 46 };
+		const IntVector3D cells[] = { IntVector3D(), IntVector3D( 1, 1, 1 ),
+			g_TestChamber.m_ivChamberSize - IntVector3D( 1, 1, 1 ) };
+		for ( const auto &cell : cells )
+		for ( int yaw : angles )
+		for ( int pitch : pitches )
+		for ( int i = 0; i < 12; ++i )
+		{
+			carat.SetStartCarat( { IntVector3D( 1, 0, 0 ), ORIENTATION_X_POS } );
+			carat.SetCurrentCarat( { cell, ORIENTATION_Y_NEG } );
+			view.m_cameraYaw = float( yaw );
+			view.m_cameraPitch = float( pitch );
+			const bool extend = i >= 6;
+			switch ( i % 6 )
+			{
+			case 0: view.NudgeCursorIn( extend ); break;
+			case 1: view.NudgeCursorOut( extend ); break;
+			case 2: view.NudgeCursorUpAlongFloor( extend ); break;
+			case 3: view.NudgeCursorDownAlongFloor( extend ); break;
+			case 4: view.NudgeCursorZPos( extend ); break;
+			case 5: view.NudgeCursorZNeg( extend ); break;
+			}
+			const CaratData_t ends[] = { carat.GetStartCarat(), carat.GetCurrentCarat() };
+			for ( const auto &end : ends )
+			{
+				const auto &p = end.m_ivVoxelPos;
+				hash = ( hash ^ unsigned( p.x() + 32 * p.y() + 1024 * p.z() + 32768 * end.m_planeSide ) ) * 16777619u;
+			}
+			++cases;
+		}
+		actions->m_bIgnoreNewActions = ignore;
+		carat = saved;
+		Msg( "LINKED_FLOW cursor=%d bounds=%08x\n", cases, hash );
+	}
+
 	static void CheckCamera( CPuzzleMaker &service )
 	{
 		extern double g_flDeltaTime;
@@ -653,6 +760,8 @@ struct EditorServiceProbe
 		CheckColors();
 		CheckVectors();
 		CheckTransforms( service );
+		CheckProjection( service );
+		CheckCursorSteps( service );
 		CheckCamera( service );
 		CheckDispatch( service );
 		service.m_inputEnabled = enabled;
