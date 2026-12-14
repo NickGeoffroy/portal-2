@@ -1,0 +1,23 @@
+{
+  "imports": [
+    "_BinkClose@4",
+    "_BinkDoFrame@4",
+    "_BinkGetFrameBuffersInfo@8",
+    "_BinkGetTrackID@8",
+    "_BinkGoto@12",
+    "_BinkNextFrame@4",
+    "_BinkOpen@8",
+    "_BinkOpenDirectSound@4",
+    "_BinkOpenMiles@4",
+    "_BinkOpenWaveOut@4",
+    "_BinkPause@8",
+    "_BinkRegisterFrameBuffers@8",
+    "_BinkSetMemory@8",
+    "_BinkSetMixBinVolumes@20",
+    "_BinkSetSoundSystem@8",
+    "_BinkSetSoundTrack@8",
+    "_BinkSetVolume@12",
+    "_BinkShouldSkip@4",
+    "_BinkWait@4"
+  ]
+}
