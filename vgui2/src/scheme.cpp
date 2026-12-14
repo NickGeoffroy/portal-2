@@ -1296,6 +1296,15 @@ void CScheme::ReloadFontGlyphs( int inScreenTall )
 			}
 
 			int tall = fontdata->GetInt( "tall" );
+			// Some SourceScheme versions only specify a POSIX height for this alias.
+			// Inherit the same glyph set's unscaled height before proportional scaling.
+			if ( IsPlatformWindowsPC() && !tall && !Q_stricmp( pTrueFontName, "DefaultFixedDropShadow" ) )
+			{
+				KeyValues *fixed = fonts->FindKey( "DefaultFixed" );
+				KeyValues *glyphs = fixed ? fixed->FindKey( fontdata->GetName() ) : NULL;
+				if ( glyphs )
+					tall = glyphs->GetInt( "tall" );
+			}
 			int blur = fontdata->GetInt( "blur" );
 			int scanlines = fontdata->GetInt( "scanlines" );
 			float scalex = fontdata->GetFloat( "scalex", 1.0f );
