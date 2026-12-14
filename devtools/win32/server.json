@@ -69,7 +69,7 @@
   "libraries": [
     "@bitmap.lib",
     "@bonesetup.lib",
-    "lib/public/choreoobjects.lib",
+    "@choreoobjects.lib",
     "lib/public/dmxloader.lib",
     "@gcsdk.lib",
     "@interfaces.lib",
