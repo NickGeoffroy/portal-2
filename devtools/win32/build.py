@@ -21,7 +21,7 @@ PROTOC = ROOT / "gcsdk/bin/protoc.exe"
 TARGETS = (
     "engine", "server", "client",
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
-    "soundemittersystem", "studiorender", "vstdlib",
+    "soundemittersystem", "studiorender", "vstdlib", "vgui2",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
