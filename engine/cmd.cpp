@@ -548,6 +548,9 @@ void _Cmd_Exec_f( const CCommand &args, bool bOnlyIfExists )
 	// check to make sure we're not going to overflow the cmd_text buffer
 	int hCommand = rCommandBuffer.GetNextCommandHandle();
 
+	// Older config.cfg files can contain archived values that are now developer-only.
+	const bool bUserConfig = IsPC() && !Q_stricmp( V_UnqualifiedFileName( fileName ), "config.cfg" );
+
 	// Execute each command immediately
 	const char *pszDataPtr = f;
 	while( true )
@@ -566,7 +569,14 @@ void _Cmd_Exec_f( const CCommand &args, bool bOnlyIfExists )
 		{
 			if( rCommandBuffer.DequeueNextCommand( ) )
 			{
-				Cbuf_ExecuteCommand( eTarget, rCommandBuffer.GetCommand(), src_command );
+				const CCommand &command = rCommandBuffer.GetCommand();
+				if ( bUserConfig && command.ArgC() == 2 )
+				{
+					const ConVar *var = g_pCVar->FindVar( command[0] );
+					if ( var && var->IsFlagSet( FCVAR_ARCHIVE ) && var->IsFlagSet( FCVAR_DEVELOPMENTONLY ) )
+						continue;
+				}
+				Cbuf_ExecuteCommand( eTarget, command, src_command );
 			}
 			else
 			{

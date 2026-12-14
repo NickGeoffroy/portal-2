@@ -667,6 +667,10 @@ void CCvarUtilities::WriteVariables( CUtlBuffer *buff, const int iSplitscreenSlo
 
 		ConVar *cv = (ConVar *)var;
 
+		// PC config files are executed as commands, so only save values they can restore.
+		if ( IsPC() && cv->IsFlagSet( FCVAR_DEVELOPMENTONLY ) )
+			continue;
+
 		bool archive = cv->IsFlagSet( IsGameConsole() ? FCVAR_ARCHIVE_GAMECONSOLE : FCVAR_ARCHIVE );
 		if ( archive )
 		{
