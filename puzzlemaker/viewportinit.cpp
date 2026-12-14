@@ -1,8 +1,30 @@
 #include "itemVMFExport.h"
+#include "antline_texture_manager.h"
+#include "editoruimanager.h"
 
+void qglClearColor( const QColor & );
+void glEnable( int );
+void glFogi( unsigned, unsigned );
+void glFogfv( unsigned, float * );
+void glFogf( unsigned, float );
+void glHint( unsigned, unsigned );
+
+static_assert( offsetof( CQP2EditorViewport, m_widgetWidth ) == 4 &&
+	offsetof( CQP2EditorViewport, gridStorage ) == 0x29c &&
+	sizeof( QVector<unsigned> ) == 20, "Win32 viewport grid textures" );
 static_assert( offsetof( CQP2EditorViewport, modelStorage ) == 0x2cc &&
 	offsetof( CQP2EditorViewport, textureStorage ) == 0x2e8 &&
 	sizeof( CQP2EditorViewport::ResourceMap ) == 28, "Win32 viewport resource maps" );
+static_assert( offsetof( CQP2EditorViewport, gripSphere ) == 0x304 &&
+	offsetof( CQP2EditorViewport, gripResize ) == 0x388 &&
+	offsetof( CQP2EditorViewport, uiStorage ) == 0x3ec &&
+	offsetof( CQP2EditorViewport, m_nCurWidth ) == 0x9ac, "Win32 viewport resources" );
+
+void CQP2EditorViewport::resizeGL( int width, int height )
+{
+	m_widgetWidth = width;
+	m_widgetHeight = height < 1 ? 1 : height;
+}
 
 unsigned CQP2EditorViewport::LoadOpenGLTexture( const QString &name )
 {
@@ -33,4 +55,74 @@ ModelHandle_t CQP2EditorViewport::LoadOpenGLModel( const QString &name, const QS
 	selection += name;
 	handle.nSelectModel = LoadOpenGLModel( selection );
 	return handle;
+}
+
+void CQP2EditorViewport::initializeGL()
+{
+	QColor clear;
+	clear = QColor( 128, 32, 32, 255 );
+	qglClearColor( clear );
+	// The editor's GL wrappers use four-character codes.
+	glEnable( 0x5453545a ); // ZTST
+	glEnable( 0x4c4c5543 ); // CULL
+
+	gratingTexture = LoadOpenGLTexture( QString( "grate_surface.png" ) );
+	static const char *const grids[2][4] = {
+		{ "grid0.png", "grid1.png", "grid2.png", "grid3.png" },
+		{ "grid0b.png", "grid1b.png", "grid2b.png", "grid3b.png" }
+	};
+	for ( int i = 0; i < 2; ++i )
+	{
+		auto &textures = *reinterpret_cast<QVector<unsigned> *>( gridStorage[i] );
+		for ( const char *name : grids[i] )
+			textures.AddToTail( LoadOpenGLTexture( QString( name ) ) );
+	}
+	logoTexture = LoadOpenGLTexture( QString( "aperturelogo.png" ) );
+
+	const unsigned count = g_ItemManager.GetItemDataCount();
+	for ( unsigned i = 0; i < count; ++i )
+	{
+		const auto &item = g_ItemManager.GetItemDataFromIndex( i );
+		for ( int j = 0; j < item.subtypes.Count(); ++j )
+		{
+			const auto &models = item.subtypes[j].models;
+			for ( int k = 0; k < models.Count(); ++k )
+			{
+				const auto &model = models[k];
+				g_ItemManager.SetRenderInfoForItemData( i, j, k,
+					LoadOpenGLModel( model.m_strModelName, model.m_strTextureName ) );
+			}
+		}
+	}
+	g_ItemManager.PrecacheSounds();
+	g_ItemManager.LoadRenderableModels();
+	GetAntLineTextureManager()->LoadAntLineTextures();
+
+	const QString texture( "buttonweight.png" );
+	auto load = [&]( const char *name ) { return LoadOpenGLModel( QString( name ), texture ); };
+	gripSphere = load( "handle_grip_sphere.3ds" );
+	gripDiamond = load( "handle_grip_diamond.3ds" );
+	gripSquare = load( "handle_grip_square.3ds" );
+	gripArrow = load( "handle_grip_arrow.3ds" );
+	position4Way = load( "handle_pos_4way.3ds" );
+	rotation = load( "rotation.3ds" );
+	rotation45 = load( "rotation45.3ds" );
+	rotationGrip = load( "rotationgrip.3ds" );
+	handle5Way = load( "handle5way.3ds" );
+	handle6Way = load( "handle6way.3ds" );
+	grip6Way = load( "handle6waygrip.3ds" );
+	gripResize = load( "handle_grip_resize.3ds" );
+
+	m_lastWidth = m_nCurWidth = m_widgetWidth;
+	m_lastHeight = m_nCurHeight = m_widgetHeight;
+	g_pUIManager = reinterpret_cast<CEditorUIManager *>( uiStorage );
+	g_pUIManager->Initialize( m_nCurWidth, m_nCurHeight );
+
+	float fogColor[] = { 0.1f, 0.1f, 0.1f, 1.0f };
+	glFogi( 0x444d4746, 0x524e494c ); // mode, linear
+	glFogfv( 0x4c434746, fogColor );
+	glFogf( 0x4e444746, 1.0f ); // density
+	glHint( 0x54484746, 0x4543494e ); // fog hint, nicest
+	glFogf( 0x54534746, 50.0f ); // start
+	glFogf( 0x44454746, 200.0f ); // end
 }

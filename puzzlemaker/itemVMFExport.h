@@ -95,6 +95,7 @@ class QColor
 public:
 	QColor() : rgba( 0xffffffffu ) {}
 	QColor( unsigned value ) : rgba( value ) {}
+	QColor( int r, int g, int b, int a );
 	unsigned rgba;
 };
 
@@ -206,7 +207,8 @@ public:
 #endif
 	void DrawDisplayListModel( ModelHandle_t, const QColor &, const QVector3D &, const IntVector3D &,
 		unsigned, unsigned, int, float );
-	unsigned char cameraSettings[16];
+	int m_widgetWidth, m_widgetHeight;
+	unsigned char cameraSettings[8];
 	float cameraDistance, minCameraDistance, maxCameraDistance;
 	unsigned char camera[4];
 	Camera_t m_camera;
@@ -222,11 +224,18 @@ public:
 	int m_nHoverState;
 	unsigned char hoverFlags[2];
 	bool m_bShowBackfaces, m_bExtrudeModifier;
-	unsigned char controlState[156];
+	unsigned char controlState[112];
+	// The Win32 constructor owns the two grid vectors, resource maps and UI.
+	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;
+	alignas(4) unsigned char gridStorage[2][20];
+	unsigned logoTexture;
 	int gratingTexture;
 	alignas(4) unsigned char modelStorage[28], textureStorage[28];
-	unsigned char textureAndInputState[164];
+	ModelHandle_t gripSphere, gripDiamond, gripSquare, gripArrow;
+	ModelHandle_t rotationGrip, rotation, rotation45, position4Way;
+	ModelHandle_t handle5Way, handle6Way, grip6Way, gripResize;
+	unsigned char textureAndInputState[20];
 	int m_zoomToMouseMode;
 	bool m_diagonalNudge, m_screenSpaceNudge;
 	unsigned char nudgeSettings[2];
@@ -234,7 +243,9 @@ public:
 	bool m_fullOutline;
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
-	unsigned char inputState[1513];
+	unsigned char inputState[41];
+	alignas(4) unsigned char uiStorage[0x5b8];
+	int m_lastWidth, m_lastHeight;
 	int GetTextureCount() const;
 	int m_nCurWidth, m_nCurHeight;
 	unsigned char pickingState[24];

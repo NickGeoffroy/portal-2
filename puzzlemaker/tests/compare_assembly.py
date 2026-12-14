@@ -279,7 +279,11 @@ def startup_symbol(name, key):
                 "??_GNode_t", "??$Destruct", "??_B", "?s_Sentinel", "?INVALID_INDEX", "?Count@",
                 "?SetLessFunc", "?Purge", "?InvalidIterator", "?IsIdxAfter", "?IsValidIndex",
                 "?RemoveAll", "?ValidateGrowSize"))
-        if re.match(r"\?(LoadOpenGLTexture|LoadOpenGLModel)@CQP2EditorViewport@@", key):
+        if re.search(r"(?:CUtlMemory|CUtlVector)@I[H@]", key):
+            return key.startswith(("?ShiftElementsRight@", "?InsertBefore@", "?Base@", "?GrowVector@",
+                                   "?Element@", "?NumAllocated@", "?Grow@", "??A?$CUtlMemory",
+                                   "?AddToTail@", "?ResetDbgInfo@", "?IsExternallyAllocated@"))
+        if re.match(r"\?(initializeGL|resizeGL|LoadOpenGLTexture|LoadOpenGLModel)@CQP2EditorViewport@@", key):
             return True
     return False
 
@@ -306,7 +310,7 @@ def compare(name):
         owners["viewportcursors.obj"] = cursors
     owners["editorwidgets.obj"] = widgets - statics - cursors
     startup = {k for k in old.public() if startup_symbol(name, k)}
-    assert len(startup) == {"puzzlemaker_internal": 0, "viewport": 53, "datamodel": 0}[name]
+    assert len(startup) == {"puzzlemaker_internal": 0, "viewport": 67, "datamodel": 0}[name]
     owners["viewportinit.obj"] = startup
     moved = statics.copy()
     for owner, keys in owners.items():

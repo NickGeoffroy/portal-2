@@ -438,7 +438,9 @@ try {
             }
         }
         $startupMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportinit\.obj$'
-        foreach ($symbol in '?LoadOpenGLTexture@CQP2EditorViewport@@','?LoadOpenGLModel@CQP2EditorViewport@@QAEI') {
+        foreach ($symbol in '?initializeGL@CQP2EditorViewport@@','?resizeGL@CQP2EditorViewport@@',
+            '?LoadOpenGLTexture@CQP2EditorViewport@@','?LoadOpenGLModel@CQP2EditorViewport@@QAEI',
+            '?LoadOpenGLModel@CQP2EditorViewport@@QAE?AUModelHandle_t@@') {
             if (!($startupMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ viewport startup symbol $symbol"
             }
