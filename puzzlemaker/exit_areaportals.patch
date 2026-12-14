@@ -1,0 +1,26 @@
+--- a/sdk_content/maps/instances/p2editor/door_exit_door.vmf
++++ b/sdk_content/maps/instances/p2editor/door_exit_door.vmf
+@@ -376,4 +376,5 @@
+ 	{
+ 		"OnClose" "brush_blockerEnable0-1"
++		"OnOpen" "exit_door_areaportalOpen0-1"
+ 		"OnFullyClosed" "exit_door_areaportalClose0-1"
+ 		"OnFullyClosed" "relay_leaving_levelTrigger0-1"
+@@ -501,5 +502,6 @@
+ 	"classname" "func_areaportal"
+ 	"PortalVersion" "1"
+-	"StartOpen" "1"
++	"StartOpen" "0"
++	"targetname" "exit_door_areaportal"
+ 	solid
+ 	{
+--- a/sdk_content/maps/instances/p2editor/door_coop_exit_door.vmf
++++ b/sdk_content/maps/instances/p2editor/door_coop_exit_door.vmf
+@@ -1549,5 +1549,6 @@
+ 	"classname" "func_areaportal"
+ 	"PortalVersion" "1"
+-	"StartOpen" "1"
++	"StartOpen" "0"
++	"targetname" "door_areaportal"
+ 	solid
+ 	{
