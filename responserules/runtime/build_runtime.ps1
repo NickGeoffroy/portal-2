@@ -2,11 +2,14 @@
 param(
     [string]$SdkRoot = "$env:TEMP\portal2-win7-sdk-71\tools",
     [string]$GameBin = "C:\Portal2\bin",
-    [string]$ServerObjectDirectory
+    [string]$ServerObjectDirectory,
+    [string]$BuildDirectory,
+    [switch]$BuildOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
-$work = Join-Path $env:TEMP ("portal2-rr-" + [guid]::NewGuid().ToString("N"))
+$work = if ($BuildDirectory) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDirectory) }
+        else { Join-Path $env:TEMP ("portal2-rr-" + [guid]::NewGuid().ToString("N")) }
 New-Item -ItemType Directory -Path $work | Out-Null
 Write-Host "Build directory $work"
 function Assert-BuildStep([string]$step) {
@@ -29,7 +32,9 @@ try {
     $env:LIB="$vc\lib;$sdk\Lib"
     $librarian=Join-Path (Split-Path $compiler) 'lib.exe'
     $flags=@('/nologo','/c','/MT','/O2','/Gy','/GF','/Zc:sizedDealloc-','/Zc:threadSafeInit-','/DWIN32','/D_WIN32','/DNDEBUG','/DCOMPILER_MSVC','/DCOMPILER_MSVC32','/DLIBNAME=responserules_runtime',"/I$root\public","/I$root\public\tier0","/I$root\public\tier1","/I$root\common")
-    Copy-Item "$GameBin\tier0.dll","$GameBin\vstdlib.dll","$GameBin\filesystem_stdio.dll" -Destination $work
+    if (!$BuildOnly) {
+        Copy-Item "$GameBin\tier0.dll","$GameBin\vstdlib.dll","$GameBin\filesystem_stdio.dll" -Destination $work
+    }
     $libpath="$root\lib\public"
     $linkFlags=@('/nologo','/SAFESEH','/MACHINE:X86','/SUBSYSTEM:CONSOLE','/OPT:REF',"/LIBPATH:$libpath",'tier1.lib','tier0.lib','vstdlib.lib','mathlib.lib','user32.lib','advapi32.lib','kernel32.lib')
 
@@ -39,6 +44,7 @@ try {
         ForEach-Object { "$PSScriptRoot\$_.cpp" }
     $sources += "$root\common\debug_lib_check.cpp"
     $probeSources = @("$PSScriptRoot\..\tests\runtime_probe.cpp", "$root\tier2\interval.cpp")
+    if ($BuildOnly) { $probeSources = @() }
     & $compiler @flags @sources @probeSources > compile.log
     Get-Content compile.log
     Assert-BuildStep 'Compile runtime and probe'
@@ -51,6 +57,7 @@ try {
     $builtMembers = @(& $librarian /nologo /list $candidate | ForEach-Object { Split-Path -Leaf $_ })
     Assert-BuildStep 'List candidate objects'
     if (Compare-Object $members $builtMembers) { throw 'Unexpected candidate archive layout' }
+    if ($BuildOnly) { return }
 
     foreach ($variant in 'reference','candidate') {
         $library = if ($variant -eq 'reference') { $reference } else { $candidate }
