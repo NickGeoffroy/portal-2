@@ -74,7 +74,7 @@ enum EditorSoundEvent_t
 	SOUND_REMOVE_CONNECTION = 2, SOUND_EXTRUDE_SOLID, SOUND_EXTRUDE_VOID, SOUND_ERROR = 5,
 	SOUND_MENU_FOCUS = 6, SOUND_MENU_SELECT, SOUND_TIMER_UP, SOUND_TIMER_DOWN,
 	SOUND_PANEL_LOWER, SOUND_PANEL_RAISE,
-	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
+	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_DOUBLE_CLICK = 19, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
 	EDITOR_SOUND_COUNT
 };
 enum ItemSoundEvent_t { ITEM_SOUND_EDITING_DEACTIVATE = 2 };
@@ -175,6 +175,7 @@ class CQP2EditorViewport
 		const int sign = side < ORIENTATION_X_NEG ? 1 : -1;
 		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
 	}
+	bool CancelForViewPress();
 	void ClearCarat();
 	void ClearSelectionIfFloatingItem();
 	void GetMouseState( UI_MouseState_t &, QMouseEvent * );
@@ -250,6 +251,7 @@ class CQP2EditorViewport
 		float &, float &, float &, QColor & );
 
 protected:
+	void KeyAction_OpenContextMenu();
 	void UpdateModifiers( QInputEvent * );
 	void UpdateModifiers_KeyEvent( QKeyEvent *, bool );
 	// Ordered as in the Win32 viewport vtable.
@@ -284,6 +286,7 @@ public:
 	void MoveMainCameraPivot( const QVector3D & );
 	void ResetTestChamber();
 	void Reset();
+	bool CancelPendingActions();
 	bool CancelCurrentAction();
 	bool ScreenCapture( const QString & );
 	void SetZoomToMouseMode( int );
@@ -348,14 +351,16 @@ public:
 	int m_nHoverState;
 	bool m_shiftHeld, m_controlHeld;
 	bool m_bShowBackfaces, m_bExtrudeModifier;
-	unsigned char controlState[8];
+	int m_pressX, m_pressY;
 	int m_lastDragX, m_lastDragY;
-	unsigned char dragState[8];
+	int m_freeMouseX, m_freeMouseY;
 	QVector2D m_dragDelta, m_orbitVelocity, m_panVelocity, m_zoomVelocity;
 	float m_targetYaw, m_targetPitch, m_targetDistance;
 	bool m_easingOrbit, m_backgroundOrbit;
 	int m_pickedConfig;
-	unsigned char motionState[36];
+	unsigned char motionState[4];
+	double *m_pickTimer;
+	unsigned char timerState[28];
 	// The Win32 constructor owns the two grid vectors, resource maps and UI.
 	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;
@@ -377,7 +382,9 @@ public:
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
 	unsigned char inputState[5];
 	bool m_stampCopy;
-	unsigned char copyState[23];
+	unsigned char copyState[7];
+	ModelHandle_t m_previewModel;
+	unsigned char previewState[4];
 	float m_animationAngle, m_pulse;
 	bool m_pulseFalling;
 	unsigned char animationState[3];
@@ -385,9 +392,8 @@ public:
 	int m_lastWidth, m_lastHeight;
 	int GetTextureCount() const;
 	int m_nCurWidth, m_nCurHeight;
-	unsigned char pickingMode;
-	bool m_updateUI;
-	unsigned char pickingState[2];
+	bool m_uiPressed, m_updateUI, m_menuOpen;
+	unsigned char pickingState;
 	QVector3D m_dragOrigin;
 	int m_extrusionSteps;
 	Orientation_t m_extrusionSide;
@@ -398,7 +404,7 @@ public:
 	CEditorItemBase *m_pHoveringItem;
 	unsigned char pickingDetails[40];
 	unsigned m_nForceBackfaceSurfaceRendering;
-	unsigned char cursorState;
+	bool m_doubleClick;
 	bool m_moveCopy;
 	float m_surfaceOffset;
 	unsigned char cursorPadding[4];
@@ -408,7 +414,8 @@ public:
 CQP2EditorViewport *GetViewport();
 enum ViewportOperationState_t
 {
-	OPRT_READY = 0, VWPT_DRAG_EXTRUDE = 4, VWPT_DRAG_RESIZE = 5, VWPT_PRESS_PIECE = 9, VWPT_PRESS_PIECE_LOCK = 10,
+	OPRT_READY = 0, VWPT_DRAG_EXTRUDE = 4, VWPT_DRAG_RESIZE = 5, VWPT_SELECT = 8,
+	VWPT_PRESS_PIECE = 9, VWPT_PRESS_PIECE_LOCK = 10,
 	VWPT_PRESS_ORBIT = 13, VWPT_PRESS_PAN, VWPT_PRESS_ZOOM, VWPT_PALETTE_SUPPRESSED = 18
 };
 extern ViewportOperationState_t g_nOpState, g_nOpState_BeforeView;

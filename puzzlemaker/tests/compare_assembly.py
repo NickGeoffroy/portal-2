@@ -369,6 +369,15 @@ def compare(name):
                      and k[1:].split("@", 1)[0] in selection_methods}
         assert len(selection) == len(selection_methods)
         owners["viewportselection.obj"] = selection
+        mouse_methods = {
+            "event", "enterEvent", "leaveEvent", "contextMenuEvent",
+            "mousePressEvent", "mouseReleaseEvent", "mouseDoubleClickEvent",
+            "MousePressMMB", "MousePressRMB", "MouseReleaseMMB",
+        }
+        mouse = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                 and k[1:].split("@", 1)[0] in mouse_methods}
+        assert len(mouse) == len(mouse_methods)
+        owners["viewportmouse.obj"] = mouse
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)
