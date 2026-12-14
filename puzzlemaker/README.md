@@ -17,7 +17,8 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. The library contains 76 objects from 73 C++ and three assembly sources.
+three. Two more objects implement the widget helpers and viewport cursors.
+The library contains 78 objects from 75 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -42,6 +43,18 @@ and point arithmetic. It instantiates the Win32 event queue from
 `tier0/tslist.h`. The deferred list uses `CUtlVector` in `editorservice.cpp`.
 The service constructor, destructor and graphics scope still come from
 `puzzlemaker_internal.s`. The viewport handlers remain in `viewport.s`.
+
+`editorwidgets.cpp` provides the Win32 widget, font and timer helpers.
+The cursor stack keeps a base arrow under nested overrides. Standard shapes
+map to VGUI cursors, and custom handles pass through to the editor frame.
+Windows reads hotspots from the `.cur` files. This object uses `/arch:IA32`
+so the elapsed timer can convert milliseconds to a 64-bit integer with the
+VC10 runtime. The other editor objects retain their SSE2 settings.
+
+`viewportcursors.cpp` loads 11 tool cursors and 20 directional cursors.
+Extrusion projects the selection normal or movement direction onto the
+camera plane and picks the nearest double-headed arrow in nine-degree steps.
+The viewport constructor and destructor still own the cursor vector.
 
 The C++ service implements the public `IPuzzleMaker` interface. Standalone
 probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
@@ -100,14 +113,16 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 70,066 original instructions, 9,673 references
-and 30 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 68,587 original instructions, 9,515 references
+and 29 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
 It also checks the event and container symbols and compares all seven event
 virtual tables and their runtime type information, including the resolved
-destructor targets.
+destructor targets. For the 93 widget and cursor definitions it checks
+the C++ symbols and verifies that the private cursor stack, guard and
+cleanup function have no remaining direct users in assembly.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -601,8 +616,13 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks all ten service and
-event results against the expected values, including the 94 mapped keys.
+named `reference.log` and `candidate.log`. It checks eleven service and event
+results against the expected values, including the 94 mapped keys.
+The cursor probe checks the 31 loaded slots, nested overrides, widget
+dimensions, font copying and elapsed times beyond 32 bits. It substitutes
+a private cursor list to test 40 directions over a full turn, all six
+surface normals and the extrusion fallback. It restores the selection
+and frame cursor after the test.
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
 deduplication, wheel direction and scale, right-click menu ordering, ignored
