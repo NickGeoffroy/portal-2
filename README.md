@@ -6,11 +6,12 @@
 ## Building this fork
 
 See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
-and `build_all.bat`. The default build produces 38 DLLs, six executables
-and seven static libraries. With the sibling Source Engine checkout and
+and `build_all.bat`. The default build produces 41 DLLs, seven executables
+and 11 static libraries. With the sibling Source Engine checkout and
 MFC installed, `build_all.bat --with-physics --with-mfc` also builds
 VPhysics, the file dialog and six more static libraries.
-Each run lists its outputs and precompiled inputs in a CSV file.
+Each run lists its outputs and precompiled inputs in a CSV file. Running the
+game also requires a Portal 2 installation with the game data and runtime dependencies.
 
 ## Original archive notes
 

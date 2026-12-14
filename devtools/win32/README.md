@@ -7,19 +7,21 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 38 DLLs, six executables and the bitmap,
-bzip2, response runtime, VMPI, DMX loader, VTF and Puzzle Maker libraries.
-Other dependencies include precompiled libraries from
+The default build creates 41 DLLs, seven executables and 11 static libraries.
+These include both matchmaking base libraries and both Game Coordinator
+SDK variants. Some dependencies still come from precompiled libraries in
 the repository. The command leaves the installed game untouched. It builds
-`launcher.dll` but still requires an existing game executable and assets to play.
+`portal2.exe` and `launcher.dll`. Playing also requires the game data and
+runtime dependencies from a Portal 2 installation.
 
 | Output directory | Targets |
 | --- | --- |
-| `portal2\bin` | client, server |
+| `portal2\bin` | client, server, matchmaking, matchmaking_ds |
+| `portal2\bin\gc` | gc |
 | `bin` | engine, launcher, filesystem_stdio, datacache, inputsystem, scenefilecache, soundemittersystem, vstdlib |
 | `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, stdshader_dbg, stdshader_dx9 |
 | `bin` | tier0, vscript, serverbrowser, vrad_dll, vvis_dll |
-| Run root | srcds.exe |
+| Run root | portal2.exe, srcds.exe |
 | `bin` | dedicated, adminserver, shaderapiempty, serverplugin_empty |
 | `bin` | soundsystem, vaudio_miles, vaudio_speex, valve_avi, localize |
 | `bin` | mdllib, bsppack, vtex_dll, texturecompile_dll, bugreporter_public, bugreporter_filequeue, unitlib |
@@ -64,12 +66,15 @@ You can set `PORTAL2_SDK` to the directory containing `vc_stdx86` and
 `WinSDKBuild`, and `PORTAL2_ZIG` to the full path of `zig.exe`. The tool
 distributions are local and excluded from Git. The build uses the repository's
 `gcsdk\bin\protoc.exe` to generate the message sources. It embeds each
-selected VScript file as bytes with a terminating zero.
+selected VScript file as bytes with a terminating zero. For `gc` it also uses
+`gcsdk\bin\SchemaCompiler.exe` to generate the Portal 2 schema in the run folder.
 
 ## Options and outputs
 
 ```powershell
 .\build_all.bat --target engine
+.\build_all.bat --target portal2 --target launcher
+.\build_all.bat --target matchmaking --target matchmaking_ds --target gc
 .\build_all.bat --target server --target client --jobs 8
 .\build_all.bat --target srcds --target dedicated --target adminserver --target shaderapiempty
 .\build_all.bat --target soundsystem --target vaudio_miles --target vaudio_speex
@@ -81,14 +86,14 @@ selected VScript file as bytes with a terminating zero.
   included indirectly by C++ sources.
 - `--jobs` sets the parallel compile limit for manifest sources. It defaults
   to the smaller of 12 and the logical processor count.
-- Every run starts in a new `out\win32\<run>` directory. Allow about 2 GiB
+- Every run starts in a new `out\win32\<run>` directory. Allow about 2.5 GiB
   per full build. The console prints the path. Only a successful build of all
-  44 default targets updates `out\win32\latest.txt`. To find the last full build,
+  48 default targets updates `out\win32\latest.txt`. To find the last full build,
   run
 
 ```powershell
 $build = Join-Path .\out\win32 (Get-Content .\out\win32\latest.txt -Raw).Trim()
-Get-ChildItem "$build\srcds.exe", "$build\bin", "$build\portal2\bin" -File
+Get-ChildItem "$build\*.exe", "$build\bin", "$build\portal2\bin", "$build\portal2\bin\gc" -File
 ```
 
 Each run keeps `lib\`, `generated\` and per-project directories with build
@@ -117,7 +122,7 @@ the multibyte libraries. The build looks for `include\afx.h` and
 ```
 
 The first command builds the dialog and its JPEG library. The second
-includes all 46 executable and DLL targets, including both optional builds.
+builds all 50 executables and DLLs, including both optional targets.
 
 ## Optional VPhysics build
 
@@ -138,6 +143,23 @@ from this checkout with MSVC 2022. The wrapper script patches copies of the
 external sources inside the run folder and enables Portal collision, dynamics
 and prediction. This build-only path uses the repository's Tier0 and VStdLib
 import libraries and skips the standalone wrapper script's game-based probes.
+
+## Local tests
+
+Run the inventory tests at any time. Run the module tests after a full build.
+
+```powershell
+python -B devtools\win32\test_inventory.py
+python -B devtools\win32\test_modules.py
+```
+
+The module tests compile two small programs in the latest full build directory.
+Use `--run <directory>` to select another full build. The tests copy
+`C:\Portal2\bin\steam_api.dll` into their working directory to load the
+client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
+They check player counts and event delivery in both matchmaking DLLs, load
+the Game Coordinator interface twice and exercise the SDK's JSON handling.
+These checks run locally without joining a match or contacting a live coordinator.
 
 ## Checking the inventory
 
