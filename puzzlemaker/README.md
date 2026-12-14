@@ -31,8 +31,17 @@ The chamber owns the per-cell collision lists. Headless unit tests use
 `editorservice.cpp` polls compiler and publishing processes, translates keys
 and mouse buttons, and drains the event queue. A newly started tool can
 finish in the same frame. Events that are still waiting go back into the
-queue in order after the pass. The Win32 service constructor, input callbacks,
-event constructors and viewport dispatch remain in `puzzlemaker_internal.s`.
+queue in order after the pass. The seven input callbacks handle keyboard,
+mouse, wheel and cursor input. `QEvent::Process` routes close requests to the
+window and ten other event types to the viewport. The service constructor,
+event constructors and graphics scope still come from `puzzlemaker_internal.s`.
+The viewport handlers themselves remain in `viewport.s`.
+
+The C++ service implements the public `IPuzzleMaker` interface. Standalone
+probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
+unexpected virtual calls into game services. The comparison build checks the
+55 service and 20 viewport slots emitted for the cube probe against the
+original Win32 objects, including their order.
 
 `mainwindow_state.cpp` implements all 58 named, non-inline main-window
 methods. These cover timers, preferences, chamber creation and loading, manual
@@ -85,11 +94,11 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 71,530 original instructions, 9,911 references
-and 31 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 71,224 original instructions, 9,854 references
+and 30 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
-It also requires all six transferred service methods in `editorservice.obj`.
+It also requires 13 service methods and `QEvent::Process` in `editorservice.obj`.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -583,8 +592,12 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks all eight service and
+named `reference.log` and `candidate.log`. It checks all nine service and
 event results against the expected values, including the 94 mapped keys.
+The dispatch probe uses a local copy of the active viewport to record the
+callbacks without editing the live chamber. It checks disabled input, cursor
+deduplication, wheel direction and scale, right-click menu ordering, ignored
+events and the window close route.
 
 Include `tests/window_file_probe.h` and call `WindowFileProbe::Check(scratch)`
 after the other probes, just before deactivating the disposable test session.
