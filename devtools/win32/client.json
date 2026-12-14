@@ -89,7 +89,7 @@
     "@libprotobuf.lib",
     "@mathlib.lib",
     "@matsys_controls.lib",
-    "lib/public/npsclient.lib",
+    "@npsclient.lib",
     "@particles.lib",
     "@raytrace.lib",
     "@steam_api.lib",
