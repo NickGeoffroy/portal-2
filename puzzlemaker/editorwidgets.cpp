@@ -1,9 +1,12 @@
 #include "itemVMFExport.h"
 #include "editorwidgets.h"
+#include "editoruimanager.h"
 #include "interfaces/interfaces.h"
 #include "vgui/ISurface.h"
 #include "vgui/Cursor.h"
 #include "tier1/strtools.h"
+
+void qglColor( const QColor & );
 
 unsigned CPuzzleMaker::LoadCustomCursor( const char *path )
 {
@@ -57,3 +60,35 @@ QCursor::QCursor( const QPixmap &pixmap, int, int )
 	V_StrSubst( pixmap.m_path.Get(), ".png", ".cur", path, sizeof( path ), false );
 	m_shape = g_PuzzleMaker.LoadCustomCursor( path );
 }
+
+QWidget::QWidget() : m_width( 640 ), m_height( 480 ) {}
+int QWidget::width() const { return m_width; }
+int QWidget::height() const { return m_height; }
+void QWidget::resize( int width, int height ) { m_width = width; m_height = height; }
+void QWidget::setCursor( const QCursor &cursor ) { g_PuzzleMaker.SetMouseCursor( cursor.shape() ); }
+
+// The game frame owns focus, drag handling and the graphics context.
+void QWidget::setFocus() {}
+void QWidget::enterEvent( QEvent * ) {}
+void QWidget::leaveEvent( QEvent * ) {}
+void QWidget::setMouseTracking( bool ) {}
+void QWidget::setAcceptDrops( bool ) {}
+QGLFormat::QGLFormat( int ) {}
+void QGLFormat::setSamples( int ) {}
+void QGLFormat::setSwapInterval( int ) {}
+QGLWidget::QGLWidget( QWidget * ) {}
+void QGLWidget::updateGL() {}
+void QGLWidget::makeCurrent() {}
+void QGLWidget::resizeGL( int width, int height ) { resize( width, height ); }
+void QGLWidget::qglColor( const QColor &color ) { ::qglColor( color ); }
+void QGLWidget::setFormat( const QGLFormat & ) {}
+
+QTimer::QTimer( void * ) {}
+void QTimer::setInterval( float interval ) { m_interval = interval; }
+QElapsedTimer::QElapsedTimer() : m_start( -1.0 ) {}
+void QElapsedTimer::start() { m_start = Plat_FloatTime(); }
+int64 QElapsedTimer::elapsed() { return int64( ( Plat_FloatTime() - m_start ) * 1000.0 ); }
+
+QFont::QFont( unsigned long handle ) : m_FontHandle( handle ) {}
+QFont::QFont( const QFont &other ) : m_FontHandle( other.m_FontHandle ) {}
+unsigned long QFont::GetHandle() const { return m_FontHandle; }

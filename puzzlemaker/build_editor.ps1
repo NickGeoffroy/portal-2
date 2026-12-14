@@ -130,7 +130,13 @@ try {
         'antline_probe','routing_probe','turret_probe','renderable_probe','connection_view_probe')
     $tests += @($itemTests | ForEach-Object { "$PSScriptRoot\tests\$_.cpp" })
     if ($BuildOnly) { $tests = @() }
-    & $compiler @flags /arch:SSE2 @sources @tests > compile.log
+    # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
+    # would require the newer __dtol3 helper when linking the client.
+    $widgets = "$PSScriptRoot\editorwidgets.cpp"
+    & $compiler @flags /arch:IA32 $widgets > compile.log
+    Assert-BuildStep 'Compile editor widgets and timers'
+    $sseSources = $sources | Where-Object { $_ -ne $widgets }
+    & $compiler @flags /arch:SSE2 @sseSources @tests >> compile.log
     Get-Content compile.log
     Assert-BuildStep 'Compile editor sources and probe'
 

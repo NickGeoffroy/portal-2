@@ -11,7 +11,15 @@ enum UI_MouseButtons { UI_MOUSE_LEFT, UI_MOUSE_RIGHT, UI_MOUSE_MID, UI_MOUSE_BUT
 struct UI_MouseState_t { int m_nX, m_nY; bool m_Buttons[UI_MOUSE_BUTTON_COUNT]; };
 enum ViewportBorderControls_t : int;
 enum UITopMenus_t : int;
-class QFont { public: unsigned long m_FontHandle; };
+class QFont
+{
+public:
+	QFont() = default;
+	explicit QFont( unsigned long );
+	QFont( const QFont & );
+	unsigned long GetHandle() const;
+	unsigned long m_FontHandle = 0;
+};
 struct TextRenderData_t
 {
 	wchar_t *text;

@@ -1016,41 +1016,6 @@ L127_1e:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"??0QFont@@QAE@K@Z"
-.p2align 4
-.def "??0QFont@@QAE@K@Z"; .scl 2; .type 32; .endef
-.globl "??0QFont@@QAE@K@Z"
-"??0QFont@@QAE@K@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    movl %ecx, (%eax)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"??0QFont@@QAE@ABV0@@Z"
-.p2align 4
-.def "??0QFont@@QAE@ABV0@@Z"; .scl 2; .type 32; .endef
-.globl "??0QFont@@QAE@ABV0@@Z"
-"??0QFont@@QAE@ABV0@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    movl (%ecx), %edx
-    movl %edx, (%eax)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?GetHandle@QFont@@QBEKXZ"
-.p2align 4
-.def "?GetHandle@QFont@@QBEKXZ"; .scl 2; .type 32; .endef
-.globl "?GetHandle@QFont@@QBEKXZ"
-"?GetHandle@QFont@@QBEKXZ":
-    movl (%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?UtlMemory_CalcNewAllocationCount@@YAHHHHH@Z"
 .p2align 4
 .def "?UtlMemory_CalcNewAllocationCount@@YAHHHHH@Z"; .scl 2; .type 32; .endef

@@ -236,11 +236,11 @@ def event_data(obj, key):
 
 def widget_symbol(name, key):
     if name == "puzzlemaker_internal":
-        return re.match(r"\?(LoadCustomCursor|SetMouseCursor)@CPuzzleMaker@@", key)
+        return re.match(r"\?\?0QFont@@|\?GetHandle@QFont@@|\?(LoadCustomCursor|SetMouseCursor)@CPuzzleMaker@@", key)
     if name == "datamodel":
         return ("CursorShape@Qt@@" in key or "@QApplication@@" in key) and not key.startswith("?INVALID_INDEX")
     if name == "viewport":
-        return re.match(r"(?:\?\?[01]|\?\w+@)Q(Cursor|Pixmap)@@", key)
+        return re.match(r"(?:\?\?[01]|\?\w+@)Q(Cursor|Pixmap|Widget|GLWidget|GLFormat|Timer|ElapsedTimer)@@", key)
 
 
 def cursor_statics(old, obj):
@@ -280,7 +280,7 @@ def compare(name):
     if methods:
         owners["editorevents.obj"] = methods | metadata
     widgets = {k for k in old.public() if widget_symbol(name, k)}
-    assert len(widgets) == {"puzzlemaker_internal": 2, "viewport": 5, "datamodel": 36}[name]
+    assert len(widgets) == {"puzzlemaker_internal": 5, "viewport": 29, "datamodel": 36}[name]
     statics = cursor_statics(old, Object("editorwidgets.obj")) if name == "datamodel" else set()
     owners["editorwidgets.obj"] = widgets - statics
     moved = statics.copy()

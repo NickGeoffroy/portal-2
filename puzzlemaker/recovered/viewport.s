@@ -2204,66 +2204,11 @@ L175_1e:
     movl %ecx, %eax
     retl
 
-.section .text,"xr",discard,"??0QTimer@@QAE@PAX@Z"
-.p2align 4
-.def "??0QTimer@@QAE@PAX@Z"; .scl 2; .type 32; .endef
-.globl "??0QTimer@@QAE@PAX@Z"
-"??0QTimer@@QAE@PAX@Z":
-    movl %ecx, %eax
-    retl $4
-
-.section .text,"xr",discard,"?setInterval@QTimer@@QAEXM@Z"
-.p2align 4
-.def "?setInterval@QTimer@@QAEXM@Z"; .scl 2; .type 32; .endef
-.globl "?setInterval@QTimer@@QAEXM@Z"
-"?setInterval@QTimer@@QAEXM@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movss 8(%ebp), %xmm0
-    movss %xmm0, (%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"??0QElapsedTimer@@QAE@XZ"
-.p2align 4
-.def "??0QElapsedTimer@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QElapsedTimer@@QAE@XZ"
-"??0QElapsedTimer@@QAE@XZ":
-    movsd "__real@bff0000000000000", %xmm0
-    movl %ecx, %eax
-    movsd %xmm0, (%eax)
-    retl
-
 .section .rdata,"dr",discard,"__real@bff0000000000000"
 .p2align 3
 .globl "__real@bff0000000000000"
 "__real@bff0000000000000":
     .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0xbf
-
-.section .text,"xr",discard,"?start@QElapsedTimer@@QAEXXZ"
-.p2align 4
-.def "?start@QElapsedTimer@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?start@QElapsedTimer@@QAEXXZ"
-"?start@QElapsedTimer@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll *"__imp__Plat_FloatTime"
-    fstpl (%esi)
-    popl %esi
-    retl
-
-.section .text,"xr",discard,"?elapsed@QElapsedTimer@@QAE_JXZ"
-.p2align 4
-.def "?elapsed@QElapsedTimer@@QAE_JXZ"; .scl 2; .type 32; .endef
-.globl "?elapsed@QElapsedTimer@@QAE_JXZ"
-"?elapsed@QElapsedTimer@@QAE_JXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll *"__imp__Plat_FloatTime"
-    fsubl (%esi)
-    popl %esi
-    fmull "__real@408f400000000000"
-    jmp "__ftol2"
 
 .section .rdata,"dr",discard,"__real@408f400000000000"
 .p2align 3
@@ -2320,96 +2265,6 @@ L175_1e:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"??0QWidget@@QAE@XZ"
-.p2align 4
-.def "??0QWidget@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QWidget@@QAE@XZ"
-"??0QWidget@@QAE@XZ":
-    movl %ecx, %eax
-    movl $0x280, (%eax)
-    movl $0x1e0, 4(%eax)
-    retl
-
-.section .text,"xr",discard,"?setFocus@QWidget@@QAEXXZ"
-.p2align 4
-.def "?setFocus@QWidget@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?setFocus@QWidget@@QAEXXZ"
-"?setFocus@QWidget@@QAEXXZ":
-    retl
-
-.section .text,"xr",discard,"?enterEvent@QWidget@@QAEXPAVQEvent@@@Z"
-.p2align 4
-.def "?enterEvent@QWidget@@QAEXPAVQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "?enterEvent@QWidget@@QAEXPAVQEvent@@@Z"
-"?enterEvent@QWidget@@QAEXPAVQEvent@@@Z":
-    retl $4
-
-.section .text,"xr",discard,"?leaveEvent@QWidget@@QAEXPAVQEvent@@@Z"
-.p2align 4
-.def "?leaveEvent@QWidget@@QAEXPAVQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "?leaveEvent@QWidget@@QAEXPAVQEvent@@@Z"
-"?leaveEvent@QWidget@@QAEXPAVQEvent@@@Z":
-    retl $4
-
-.section .text,"xr",discard,"?setMouseTracking@QWidget@@QAEX_N@Z"
-.p2align 4
-.def "?setMouseTracking@QWidget@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?setMouseTracking@QWidget@@QAEX_N@Z"
-"?setMouseTracking@QWidget@@QAEX_N@Z":
-    retl $4
-
-.section .text,"xr",discard,"?setAcceptDrops@QWidget@@QAEX_N@Z"
-.p2align 4
-.def "?setAcceptDrops@QWidget@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?setAcceptDrops@QWidget@@QAEX_N@Z"
-"?setAcceptDrops@QWidget@@QAEX_N@Z":
-    retl $4
-
-.section .text,"xr",discard,"?setCursor@QWidget@@QAEXABVQCursor@@@Z"
-.p2align 4
-.def "?setCursor@QWidget@@QAEXABVQCursor@@@Z"; .scl 2; .type 32; .endef
-.globl "?setCursor@QWidget@@QAEXABVQCursor@@@Z"
-"?setCursor@QWidget@@QAEXABVQCursor@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl (%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?resize@QWidget@@QAEXHH@Z"
-.p2align 4
-.def "?resize@QWidget@@QAEXHH@Z"; .scl 2; .type 32; .endef
-.globl "?resize@QWidget@@QAEXHH@Z"
-"?resize@QWidget@@QAEXHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl 0xc(%ebp), %edx
-    movl %eax, (%ecx)
-    movl %edx, 4(%ecx)
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"?width@QWidget@@QBEHXZ"
-.p2align 4
-.def "?width@QWidget@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?width@QWidget@@QBEHXZ"
-"?width@QWidget@@QBEHXZ":
-    movl (%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?height@QWidget@@QBEHXZ"
-.p2align 4
-.def "?height@QWidget@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?height@QWidget@@QBEHXZ"
-"?height@QWidget@@QBEHXZ":
-    movl 4(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?UtlMemory_CalcNewAllocationCount@@YAHHHHH@Z"
 .p2align 4
 .def "?UtlMemory_CalcNewAllocationCount@@YAHHHHH@Z"; .scl 2; .type 32; .endef
@@ -2455,87 +2310,6 @@ L334_36:
 .globl "?nop@@YAXXZ"
 "?nop@@YAXXZ":
     retl
-
-.section .text,"xr",discard,"??0QGLFormat@@QAE@H@Z"
-.p2align 4
-.def "??0QGLFormat@@QAE@H@Z"; .scl 2; .type 32; .endef
-.globl "??0QGLFormat@@QAE@H@Z"
-"??0QGLFormat@@QAE@H@Z":
-    movl %ecx, %eax
-    retl $4
-
-.section .text,"xr",discard,"?setSamples@QGLFormat@@QAEXH@Z"
-.p2align 4
-.def "?setSamples@QGLFormat@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?setSamples@QGLFormat@@QAEXH@Z"
-"?setSamples@QGLFormat@@QAEXH@Z":
-    retl $4
-
-.section .text,"xr",discard,"?setSwapInterval@QGLFormat@@QAEXH@Z"
-.p2align 4
-.def "?setSwapInterval@QGLFormat@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?setSwapInterval@QGLFormat@@QAEXH@Z"
-"?setSwapInterval@QGLFormat@@QAEXH@Z":
-    retl $4
-
-.section .text,"xr",discard,"??0QGLWidget@@QAE@PAVQWidget@@@Z"
-.p2align 4
-.def "??0QGLWidget@@QAE@PAVQWidget@@@Z"; .scl 2; .type 32; .endef
-.globl "??0QGLWidget@@QAE@PAVQWidget@@@Z"
-"??0QGLWidget@@QAE@PAVQWidget@@@Z":
-    movl %ecx, %eax
-    movl $0x280, (%eax)
-    movl $0x1e0, 4(%eax)
-    retl $4
-
-.section .text,"xr",discard,"?updateGL@QGLWidget@@QAEXXZ"
-.p2align 4
-.def "?updateGL@QGLWidget@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?updateGL@QGLWidget@@QAEXXZ"
-"?updateGL@QGLWidget@@QAEXXZ":
-    retl
-
-.section .text,"xr",discard,"?makeCurrent@QGLWidget@@QAEXXZ"
-.p2align 4
-.def "?makeCurrent@QGLWidget@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?makeCurrent@QGLWidget@@QAEXXZ"
-"?makeCurrent@QGLWidget@@QAEXXZ":
-    retl
-
-.section .text,"xr",discard,"?resizeGL@QGLWidget@@QAEXHH@Z"
-.p2align 4
-.def "?resizeGL@QGLWidget@@QAEXHH@Z"; .scl 2; .type 32; .endef
-.globl "?resizeGL@QGLWidget@@QAEXHH@Z"
-"?resizeGL@QGLWidget@@QAEXHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl 0xc(%ebp), %edx
-    movl %eax, (%ecx)
-    movl %edx, 4(%ecx)
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"?qglColor@QGLWidget@@QAEXABVQColor@@@Z"
-.p2align 4
-.def "?qglColor@QGLWidget@@QAEXABVQColor@@@Z"; .scl 2; .type 32; .endef
-.globl "?qglColor@QGLWidget@@QAEXABVQColor@@@Z"
-"?qglColor@QGLWidget@@QAEXABVQColor@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    pushl %eax
-    calll "?qglColor@@YAXABVQColor@@@Z"
-    addl $4, %esp
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?setFormat@QGLWidget@@QAEXABUQGLFormat@@@Z"
-.p2align 4
-.def "?setFormat@QGLWidget@@QAEXABUQGLFormat@@@Z"; .scl 2; .type 32; .endef
-.globl "?setFormat@QGLWidget@@QAEXABUQGLFormat@@@Z"
-"?setFormat@QGLWidget@@QAEXABUQGLFormat@@@Z":
-    retl $4
 
 .section .text,"xr",discard,"?glBeginLines@@YAXHH@Z"
 .p2align 4
