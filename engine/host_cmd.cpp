@@ -29,6 +29,7 @@
 #include "networkstringtableserver.h"
 #include "networkstringtableclient.h"
 #include "host_state.h"
+#include "iengine.h"
 #include "string_t.h"
 #include "tier0/dbg.h"
 #include "testscriptmgr.h"
@@ -1505,7 +1506,10 @@ void Host_Disconnect( bool bShowMainMenu )
 #ifndef DEDICATED
 	if ( !sv.IsDedicated() )
 	{
-		if ( bShowMainMenu && !engineClient->IsDrawingLoadingImage() && ( GetBaseLocalClient().demonum == -1 ) )
+		// Host_Shutdown also disconnects clients. Do not reopen the front
+		// screen and lay out its controls while the engine is exiting.
+		if ( bShowMainMenu && eng->GetQuitting() == IEngine::QUIT_NOTQUITTING &&
+			!engineClient->IsDrawingLoadingImage() && ( GetBaseLocalClient().demonum == -1 ) )
 		{
 			if ( IsGameConsole() )
 			{
