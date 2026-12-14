@@ -4,7 +4,8 @@
 #include "mathlib/vector.h"
 #include <math.h>
 
-extern double g_flCurTime;
+#pragma function( cos )
+extern double g_flCurTime, g_flDeltaTime;
 
 Orientation_t NormalSurface( const IntVector3D & );
 void glPushMatrix();
@@ -356,5 +357,76 @@ void CQP2EditorViewport::DrawExtrusionHint()
 		DrawExtrusionHintSide( side, low, high, color );
 		DrawExtrusionHintTrail( GetOppositeSide( side ), low, high, color, abs( m_extrusionSteps ) );
 	}
+	glDepthMask( true );
+}
+
+void CQP2EditorViewport::DrawExtrusionCollisionHint()
+{
+	auto &carat = g_TestChamber.m_carat;
+	if ( !IsGeometryEnabled( mainPass ) || m_collisionHintTime <= 0 || !carat.IsValid() ) return;
+	glDepthMask( false );
+	glDepthFunc( depthAlways );
+	const auto normal = FaceNormal( carat.GetCurrentCarat().m_planeSide );
+	const auto low = carat.GetMins(), high = carat.GetMaxs();
+	const float angle = float( g_flCurTime * 2160 ) * 0.0174532925f;
+	const float pulse = ( float( cos( double( angle ) ) ) + 1 ) * 0.5f;
+	QColor color( 255, 0, 0, 0 );
+	color.setAlphaF( pulse * ( m_collisionHintTime * 0.5f ) * ( 96.f / 255 ) );
+	m_collisionHintTime = float( m_collisionHintTime - g_flDeltaTime );
+
+	// One blocked anchor highlights the entire item. Shared cells are drawn once.
+	CUtlVector<IntVector3D> cells;
+	const bool surface = carat.IsSurfaceSelection();
+	const auto direction = surface ? normal : m_extrusionDirection;
+	auto collect = [&]( CEditorItemBase *item, bool blocked ) {
+		const auto &voxels = *item->GetTransformedCollisionVoxels();
+		for ( int i = 0; !blocked && i < voxels.Count(); ++i )
+		{
+			const auto &v = voxels[i];
+			if ( v.m_bIsAnchor && ( surface || IsPointWithinBounds( v.m_ivPos, low, high ) ) )
+				blocked = g_TestChamber.IsSolid( v.m_ivPos + direction );
+		}
+		if ( !blocked ) return;
+		for ( int i = 0; i < voxels.Count(); ++i )
+		{
+			const auto &v = voxels[i];
+			if ( v.m_bIsAnchor && !cells.HasElement( v.m_ivPos ) ) cells.AddToTail( v.m_ivPos );
+		}
+	};
+	if ( surface )
+	{
+		QVector<CEditorItemBase *> items;
+		g_ItemManager.GetAnchoredItemsInBound( low, high, &items );
+		for ( int i = 0; i < items.Count(); ++i ) collect( items[i], false );
+	}
+	else if ( !direction.isNull() )
+	{
+		for ( int i = 0; i < ORIENTATION_COUNT; ++i )
+		{
+			const auto n = FaceNormal( i );
+			if ( n == -direction ) continue;
+			// Examine the layer just outside each leading or lateral face.
+			auto delta = n;
+			delta *= abs( IntVector3D::dotProduct( high - low, n ) ) + 1;
+			const auto first = low + ( i < 3 ? delta : n );
+			const auto last = high + ( i < 3 ? n : delta );
+			QVector<CEditorItemBase *> items;
+			g_ItemManager.GetAnchoredItemsInBound( first, last, &items );
+			const bool leading = n == direction;
+			for ( int j = 0; j < items.Count(); ++j )
+			{
+				auto *item = items[j];
+				if ( leading != ( item->GetUp() == n ) ) collect( item, leading );
+			}
+		}
+	}
+
+	const QVector3D margin( 0.05f, 0.05f, 0.05f );
+	for ( int i = 0; i < cells.Count(); ++i )
+	{
+		const auto p = cells[i].ToQVector3D();
+		DrawAABB( p + margin, p + QVector3D( 1, 1, 1 ) - margin, color, 63 );
+	}
+	glDepthFunc( depthLess );
 	glDepthMask( true );
 }

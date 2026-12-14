@@ -483,7 +483,8 @@ try {
             }
         }
         $overlayMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportoverlay\.obj$'
-        foreach ($method in 'ResetTestChamber') {
+        foreach ($method in 'ResetTestChamber','DrawVoxelDecorators','DrawCaratSelectionMesh','DrawCaratVolume',
+                 'DrawCaratSurface','DrawExtrusionHint','DrawExtrusionCollisionHint') {
             if (!($overlayMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport overlay method $method"
             }

@@ -217,6 +217,7 @@ class CQP2EditorViewport
 	void DrawDropShadowsHard();
 	void DrawDropShadowsSoft();
 	int HighlightDashPixels( bool );
+	void DrawExtrusionCollisionHint();
 	void DrawExtrusionHint();
 	void DrawExtrusionHintSide( Orientation_t, IntVector3D, IntVector3D, const QColor & );
 	void DrawExtrusionHintTrail( Orientation_t, IntVector3D, IntVector3D, const QColor &, int );

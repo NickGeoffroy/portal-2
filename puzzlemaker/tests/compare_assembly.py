@@ -411,6 +411,7 @@ def compare(name):
             "DrawCaratSelectionMesh",
             "DrawCarat", "DrawCaratSurface", "DrawCaratVolume",
             "DrawExtrusionHintTrail", "DrawExtrusionHintSide", "DrawExtrusionHint",
+            "DrawExtrusionCollisionHint",
         }
         overlay = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in overlay_methods}
