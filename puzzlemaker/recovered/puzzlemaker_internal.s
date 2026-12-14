@@ -15360,34 +15360,6 @@ L1312_c0:
 "??_C@_0BD@NNLFHGEI@puzzlemaker_show?50?$AA@":
     .asciz "puzzlemaker_show 0"
 
-.section .text,"xr",one_only,"?OnKeyCodeTyped@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"
-.p2align 4
-.def "?OnKeyCodeTyped@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?OnKeyCodeTyped@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"
-"?OnKeyCodeTyped@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    pushl %eax
-    pushl $6
-    calll "?QueueKeyEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z"
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?OnKeyCodeReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"
-.p2align 4
-.def "?OnKeyCodeReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?OnKeyCodeReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"
-"?OnKeyCodeReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    pushl %eax
-    pushl $7
-    calll "?QueueKeyEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z"
-    popl %ebp
-    retl $4
-
 .section .text,"xr",one_only,"?OnMousePressed@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"
 .p2align 4
 .def "?OnMousePressed@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z"; .scl 2; .type 32; .endef

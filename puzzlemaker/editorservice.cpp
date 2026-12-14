@@ -167,3 +167,13 @@ void CPuzzleMaker::QueueMouseEvent( int type, ButtonCode_t code )
 	m_events.PushItem( new QMouseEvent( QEvent::Type( type ), position, button,
 		Qt::MouseButtons( down ), modifiers ) );
 }
+
+void CPuzzleMaker::OnKeyCodeTyped( ButtonCode_t code )
+{
+	QueueKeyEvent( QEvent::KeyPress, code );
+}
+
+void CPuzzleMaker::OnKeyCodeReleased( ButtonCode_t code )
+{
+	QueueKeyEvent( QEvent::KeyRelease, code );
+}
