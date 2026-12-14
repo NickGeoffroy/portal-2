@@ -340,6 +340,13 @@ bool CDedicatedAppSystemGroup::PreInit( )
 	if ( FileSystem_MountContent( fsInfo ) != FS_OK )
 		return false;
 
+	CFSSearchPathsInit searchPaths;
+	searchPaths.m_pDirectoryName = steamInfo.m_GameInfoPath;
+	searchPaths.m_pFileSystem = fsInfo.m_pFileSystem;
+	if ( FileSystem_LoadSearchPaths( searchPaths ) != FS_OK )
+		return false;
+	FileSystem_AddSearchPath_Platform( fsInfo.m_pFileSystem, steamInfo.m_GameInfoPath );
+
 	if ( !NET_Init() )
 		return false;
 
