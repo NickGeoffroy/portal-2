@@ -178,3 +178,58 @@ void CQP2EditorViewport::DrawFaceHighlight( const QVector3D &low, const QVector3
 	}
 	DrawLineLoop( points[0], points[1], points[2], points[3], color, width, HighlightDashPixels( dotted ) );
 }
+
+void glVertex3f( float, float, float );
+void glColor4ub( unsigned char, unsigned char, unsigned char, unsigned char );
+void glDepthMask( bool );
+void glEnd();
+
+namespace
+{
+	const int blend = 0x444e4c42, quads = 0x44415551;
+
+	// Return zero for a solid column. Lower openings give stronger shadows.
+	int ColumnShadow( int x, int y, int levels )
+	{
+		for ( int z = 0; z < levels; ++z )
+			if ( !g_TestChamber.IsSolid( IntVector3D( x, y, z ) ) ) return 8 - z;
+		return 0;
+	}
+
+	void DrawFlatShadows( bool hard )
+	{
+		const auto size = g_TestChamber.m_ivChamberSize;
+		const int levels = hard ? ( size.z() < 8 ? size.z() : 8 ) : 4;
+		glEnable( blend );
+		glDepthMask( false );
+		for ( int x = 0; x < size.x(); ++x )
+			for ( int y = 0; y < size.y(); ++y )
+			{
+				const int shadow = ColumnShadow( x, y, levels );
+				if ( !shadow ) continue;
+				glColor4ub( 0, 0, 0, hard ? shadow - 1 : 10 );
+				glBegin( quads, 1 );
+				// The Win32 fallback draws the same translucent quad four times.
+				for ( int i = 0; i < 4; ++i )
+				{
+					glVertex3f( float( x ), float( y ), -1 );
+					glVertex3f( float( x + 1 ), float( y ), -1 );
+					glVertex3f( float( x + 1 ), float( y + 1 ), -1 );
+					glVertex3f( float( x ), float( y + 1 ), -1 );
+				}
+				glEnd();
+			}
+		glDepthMask( true );
+		glDisable( blend );
+	}
+}
+
+void CQP2EditorViewport::DrawDropShadowsSimple()
+{
+	if ( IsGeometryEnabled( mainPass ) ) DrawFlatShadows( false );
+}
+
+void CQP2EditorViewport::DrawDropShadowsHard()
+{
+	if ( IsGeometryEnabled( mainPass ) ) DrawFlatShadows( true );
+}
