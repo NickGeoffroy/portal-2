@@ -131,6 +131,7 @@ try {
     $tests += @($itemTests | ForEach-Object { "$PSScriptRoot\tests\$_.cpp" })
     $tests += "$PSScriptRoot\tests\frustum_probe.cpp"
     $tests += "$PSScriptRoot\tests\picking_probe.cpp"
+    $tests += "$PSScriptRoot\tests\drawing_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
     # would require the newer __dtol3 helper when linking the client.
@@ -372,6 +373,10 @@ try {
         Assert-BuildStep 'Link the selection buffer probe'
         & "$work\picking.exe"
         Assert-BuildStep 'Verify pick priority, depth, bounds, matrix state and shadow culling'
+        & $linker @linkFlags /out:drawing.exe drawing_probe.obj viewportdrawing.obj editorvectors.obj intvector.obj
+        Assert-BuildStep 'Link the viewport drawing probe'
+        & "$work\drawing.exe"
+        Assert-BuildStep 'Compare drawing commands, handle picking and selection outlines'
         & "$work\ui-candidate.exe" -palette > palette-tab.txt
         Assert-BuildStep 'Check localized palette tab dimensions, resize and click bounds'
         & "$work\utils-candidate.exe" -guards > utils-guards.txt
