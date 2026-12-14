@@ -1,0 +1,63 @@
+--- a/sdk_content/maps/instances/p2editor/door_entrance_1.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_1.vmf
+@@ -3628,5 +3628,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
+--- a/sdk_content/maps/instances/p2editor/door_entrance_2.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_2.vmf
+@@ -4350,5 +4350,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
+--- a/sdk_content/maps/instances/p2editor/door_entrance_3.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_3.vmf
+@@ -4103,5 +4103,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
+--- a/sdk_content/maps/instances/p2editor/door_entrance_4.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_4.vmf
+@@ -5290,5 +5290,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
+--- a/sdk_content/maps/instances/p2editor/door_entrance_5.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_5.vmf
+@@ -5446,5 +5446,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
+--- a/sdk_content/maps/instances/p2editor/door_entrance_6.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_6.vmf
+@@ -4795,5 +4795,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
+--- a/sdk_content/maps/instances/p2editor/door_entrance_7.vmf
++++ b/sdk_content/maps/instances/p2editor/door_entrance_7.vmf
+@@ -5720,5 +5720,5 @@
+ 	"spawnflags" "2"
+ 	"targetname" "@player_start_template"
+-	"Template01" "player_start_teleport"
++	"Template01" "@player_start_teleport"
+ 	"Template02" "player_start_portalgun"
+ 	connections
