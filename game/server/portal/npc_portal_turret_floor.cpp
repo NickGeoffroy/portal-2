@@ -249,6 +249,13 @@ void CNPC_Portal_FloorTurret::Precache( void )
 	int modelIndex = PrecacheModel( FLOOR_TURRET_PORTAL_MODEL );
 	PrecacheGibsForModel( modelIndex );
 	
+	// The base precache falls back to the HL2 model when the map omits a model name.
+	const char *pModelName = STRING( GetModelName() );
+	if ( !pModelName || !pModelName[0] )
+	{
+		SetModelName( MAKE_STRING( FLOOR_TURRET_PORTAL_MODEL ) );
+	}
+
 	BaseClass::Precache();
 
 	ADD_CUSTOM_ACTIVITY( CNPC_FloorTurret, ACT_FLOOR_TURRET_FIRE2 );
