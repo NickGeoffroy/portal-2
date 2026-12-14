@@ -1,4 +1,4 @@
-"""Test compression, PNG, DLL imports, matchmaking and the Game Coordinator locally."""
+"""Test codecs, graphics, TrackIR, DLL imports, matchmaking and the Game Coordinator locally."""
 import argparse
 import csv
 import json
@@ -61,6 +61,16 @@ def check(out, steam_api, codecs_only=False):
     sp.run([work / "codecs.exe"], cwd=work, check=True, timeout=30)
     if codecs_only:
         return
+
+    for name, libraries in (("texture_blocks", ["bitmap.lib"]), ("trackir", []),
+                            ("d3dx", ["d3dx9_43.lib"])):
+        run([VC / "bin/cl.exe", "/nologo", "/c", "/MT", "/O2", "/DWIN32", "/DNDEBUG",
+             f"/I{ROOT / 'public'}", f"/I{ROOT / 'game/client'}", f"/I{ROOT / 'dx9sdk/include'}",
+             HERE / "tests" / f"{name}.cpp"], work / f"{name}-compile.log", work, env)
+        run([tools / "link.exe", "/nologo", "/SAFESEH", "/MACHINE:X86", "/OPT:REF",
+             "/SUBSYSTEM:CONSOLE", f"/OUT:{name}.exe", f"{name}.obj", "kernel32.lib",
+             *[out / "lib" / lib for lib in libraries]], work / f"{name}-link.log", work, env)
+        sp.run([work / f"{name}.exe"], cwd=work, check=True, timeout=30)
 
     check_imports(out, tools)
     for dll in ("tier0.dll", "vstdlib.dll"):
