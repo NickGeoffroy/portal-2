@@ -75,7 +75,7 @@
   ],
   "libraries": [
     "@blobulator.lib",
-    "lib/public/meshutils.lib",
+    "@meshutils.lib",
     "@puzzlemaker_lib.lib",
     "lib/public/vpklib.lib",
     "@bitmap.lib",

@@ -85,7 +85,7 @@
     "@vgui_controls.lib",
     "lib/public/vstdlib.lib",
     "@blobulator.lib",
-    "lib/public/meshutils.lib"
+    "@meshutils.lib"
   ],
   "sources": [
     "@base_gcmessages.pb.cc",
