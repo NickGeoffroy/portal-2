@@ -13,6 +13,8 @@
 #	include "bink_ps3/bink.h"
 #elif defined( LINUX )
 #	include "bink_linux/bink.h"
+#elif defined( WIN32 )
+#	include "bink_win32_abi.h"
 #else
 #	include "bink/bink.h"
 #endif

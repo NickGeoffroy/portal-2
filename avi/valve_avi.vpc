@@ -49,7 +49,8 @@ $Project "valve_avi"
 	{
 		$File	"avi.h"
 		$file   "quicktime.h"
-		$File	"$SRCDIR\BinkSDK\bink.h"
+		$File	"bink_win32_abi.h" [$WIN32]
+		$File	"$SRCDIR\BinkSDK\bink.h" [!$WIN32]
 		$File	"$SRCDIR\public\pixelwriter.h"
 	}
 
