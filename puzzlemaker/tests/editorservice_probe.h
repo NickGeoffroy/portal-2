@@ -2,7 +2,12 @@
 #include "window_compile_probe.h"
 #include "window_services_probe.h"
 #include "../editorevents.h"
+#include "../editorwidgets.h"
+#include "../editoruimanager.h"
+#include "vgui/Cursor.h"
 #include "vgui/IInput.h"
+#include <new>
+#include <string.h>
 
 // Run synchronously on the editor thread in a disposable session. All test
 // events are consumed here and tool launches are intercepted by Recorder.
@@ -246,6 +251,114 @@ struct EditorServiceProbe
 			window.closes, !service.m_events.Count() );
 	}
 
+	static void CheckCursors( CPuzzleMaker &service )
+	{
+		auto *frame = service.m_frame;
+		const auto saved = frame->GetCursor();
+		const vgui::HCursor expected[] = { vgui::dc_arrow, vgui::dc_crosshair, vgui::dc_waitarrow, vgui::dc_arrow };
+		bool mapped = true;
+		for ( unsigned i = 0; i < ARRAYSIZE( expected ); ++i )
+		{
+			service.SetMouseCursor( i );
+			mapped &= frame->GetCursor() == expected[i];
+		}
+		service.SetMouseCursor( vgui::dc_hand );
+		mapped &= frame->GetCursor() == vgui::dc_hand;
+		QApplication::setOverrideCursor( Qt::CrossCursor );
+		QApplication::setOverrideCursor( Qt::WaitCursor );
+		bool nested = frame->GetCursor() == vgui::dc_waitarrow;
+		QApplication::restoreOverrideCursor();
+		nested &= frame->GetCursor() == vgui::dc_crosshair;
+		QApplication::restoreOverrideCursor();
+		QApplication::restoreOverrideCursor();
+		nested &= frame->GetCursor() == vgui::dc_arrow;
+
+		QGLWidget widget( nullptr );
+		bool helpers = widget.width() == 640 && widget.height() == 480;
+		widget.resizeGL( 321, 123 );
+		widget.setCursor( QCursor( Qt::CrossCursor ) );
+		helpers &= widget.width() == 321 && widget.height() == 123 && frame->GetCursor() == vgui::dc_crosshair;
+		QElapsedTimer clock;
+		clock.start();
+		QTimer timer( nullptr );
+		timer.setInterval( 12.5f );
+		QFont font( 1234 );
+		QFont copy( font );
+		helpers &= timer.m_interval == 12.5f && clock.elapsed() >= 0 && copy.GetHandle() == 1234;
+		// Backdate the Win32 timer to exercise a millisecond count beyond 32 bits.
+		const double earlier = Plat_FloatTime() - 5000000.0;
+		memcpy( &clock, &earlier, sizeof( earlier ) );
+		const int64 duration = clock.elapsed();
+		helpers &= duration >= 4999999999LL && duration < 5000010000LL;
+
+		auto *live = service.m_window->m_pViewport;
+		const int loaded = reinterpret_cast<QVector<QCursor> *>( live->cursorStorage )->size();
+		Viewport viewport( *live );
+		// Mark only the expected slot on a private list, even if cursor files
+		// are unavailable and the surface returned identical handles.
+		using List = QVector<QCursor>;
+		auto *list = new ( viewport.cursorStorage ) List;
+		for ( int i = 0; i < 31; ++i ) list->append( QCursor( Qt::ArrowCursor ) );
+		auto &camera = viewport.m_camera;
+		camera.cameraX = camera.cameraY = 0;
+		camera.cameraVertical = 1;
+		camera.cameraRight = QVector3D{ 1, 0, 0 };
+		camera.cameraUp = QVector3D{ 0, 1, 0 };
+		// Rounded sine samples at nine-degree intervals. Cosine is ten slots ahead.
+		static const int sine[] = {
+			0, 156, 309, 454, 588, 707, 809, 891, 951, 988,
+			1000, 988, 951, 891, 809, 707, 588, 454, 309, 156,
+			0, -156, -309, -454, -588, -707, -809, -891, -951, -988,
+			-1000, -988, -951, -891, -809, -707, -588, -454, -309, -156
+		};
+		int directions = 0;
+		for ( int i = 0; i < 40; ++i )
+		{
+			auto &slot = list->at( 11 + i % 20 );
+			slot = QCursor( Qt::CrossCursor );
+			frame->SetCursor( vgui::dc_arrow );
+			viewport.SetDirectionalCursor( IntVector3D( sine[i], sine[( i + 10 ) % 40], 19 ) );
+			directions += frame->GetCursor() == vgui::dc_crosshair;
+			slot = QCursor( Qt::ArrowCursor );
+		}
+		// SetExtrudeCursor reads the global selection even on a copied viewport.
+		auto &selection = g_TestChamber.m_carat;
+		const CCarat savedSelection = selection;
+		selection.SetStartCarat( { IntVector3D( 1, 1, 1 ), ORIENTATION_X_POS } );
+		selection.SetCurrentCarat( { IntVector3D( 2, 2, 2 ), ORIENTATION_Y_POS } );
+		list->at( 1 ) = QCursor( Qt::CrossCursor );
+		list->at( 21 ) = QCursor( Qt::WaitCursor );
+		viewport.m_extrusionDirection.Init( 0, 0, 0 );
+		viewport.m_nViewState = VIEW_PAN;
+		viewport.m_nHoverState = 0;
+		viewport.SetExtrudeCursor();
+		bool extrude = frame->GetCursor() == vgui::dc_crosshair && viewport.m_nHoverState == 3 &&
+			viewport.m_nViewState == VIEW_READY;
+		viewport.m_extrusionDirection.Init( 1, 0, 0 );
+		viewport.SetExtrudeCursor();
+		extrude &= frame->GetCursor() == vgui::dc_waitarrow;
+		list->at( 11 ) = QCursor( Qt::CrossCursor );
+		for ( int side = 0; side < ORIENTATION_COUNT; ++side )
+		{
+			const CaratData_t face = { IntVector3D( 1, 1, 1 ), side };
+			selection.SetStartCarat( face );
+			selection.SetCurrentCarat( face );
+			// Look along Y for the Z faces so every normal projects onto the screen.
+			const bool z = side % 3 == 2;
+			camera.cameraY = z ? 1 : 0;
+			camera.cameraVertical = z ? 0 : 1;
+			camera.cameraUp = z ? QVector3D{ 0, 0, 1 } : QVector3D{ 0, 1, 0 };
+			frame->SetCursor( vgui::dc_arrow );
+			viewport.SetExtrudeCursor();
+			extrude &= frame->GetCursor() == ( side % 3 == 0 ? vgui::dc_waitarrow : vgui::dc_crosshair );
+		}
+		selection = savedSelection;
+		list->~List();
+		frame->SetCursor( saved );
+		Msg( "LINKED_FLOW mapped=%d nested=%d helpers=%d loaded=%d directions=%d extrude=%d\n",
+			mapped, nested, helpers, loaded, directions, extrude );
+	}
+
 	static void Check()
 	{
 		auto &service = g_PuzzleMaker;
@@ -260,6 +373,7 @@ struct EditorServiceProbe
 		CheckKeys( service );
 		CheckMouse( service );
 		CheckPayloads();
+		CheckCursors( service );
 		CheckDispatch( service );
 		service.m_inputEnabled = enabled;
 	}
