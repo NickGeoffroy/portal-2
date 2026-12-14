@@ -124,8 +124,19 @@ middle priority over right and right over left. Releases use the button
 that changed. A press handled by the UI prevents a viewport drag. Middle
 starts an orbit, Shift+middle and right start a pan, and releasing middle
 can carry the motion into a flick. Drag selection samples the rendered
-scene at intervals of at least 15 ms. The dedicated left-button handlers
-and right-button release remain in `viewport.s`.
+scene at intervals of at least 15 ms. Left-click selects a face or starts a drag.
+Shift extends the selection, and Control copies a movable item when the
+item allows it. Releasing a resize handle restores the snapshot before
+committing changed bounds. Background clicks clear the selection below
+seven pixels of travel. A right-click can open a menu through seven
+pixels of travel unless the release starts a flick.
+
+Wheel zoom is disabled during orbit and pan. Each event changes the
+distance by at most one wheel step. Automatic mode keeps its current
+zoom target until the cursor moves at least 20 pixels between events.
+Control temporarily inverts the target. An empty tick skips the pan
+calculation so that a zero distance change cannot produce a division
+by zero.
 
 The C++ service implements the public `IPuzzleMaker` interface. Standalone
 probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
@@ -184,7 +195,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 56,496 original instructions, 8,013 references
+The remaining assembly has 55,312 original instructions, 7,760 references
 and 24 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
@@ -205,7 +216,8 @@ constructors and assignment operator used by the motion code.
 It checks the ten projection, picking and visibility methods and seven
 cursor movement methods, including removal of three private selection buffers.
 It also checks that `viewportselection.obj` provides the 30 selection, hover,
-input and drag methods and `viewportmouse.obj` provides 11 event handlers.
+input and drag methods and `viewportmouse.obj` provides 24 mouse, menu,
+connection and item placement methods.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -602,9 +614,10 @@ by priority and preserves their order within each group.
 
 Copies use their own IDs and run the item's virtual copy routine to rebuild
 child items. Incomplete copies return null after removing the new objects
-and their pending actions. Four viewport call sites now check for that
-result before moving or selecting a copy. The assembly check verifies these
-ten added instructions and their destinations separately, then compares
+and their pending actions. Four viewport call sites check for that
+result before moving or selecting a copy. The left-button check is in
+`viewportmouse.cpp`. The assembly check verifies the eight additional
+instructions at the three remaining sites and their destinations, then compares
 the original instructions and references. Validation discards incomplete
 groups before checking the remaining items for placement errors. An item
 being placed prevents validation from completing.
@@ -699,7 +712,7 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks 30 service and event
+named `reference.log` and `candidate.log`. It checks 34 service and event
 results against the expected values, including the 94 mapped keys.
 The cursor probe checks the 31 loaded slots, nested overrides, widget
 dimensions, font copying and elapsed times beyond 32 bits. It substitutes
@@ -750,12 +763,19 @@ extrudes a floor cell and reverses the drag, toggles portalability and
 clears the selection. These checks change the disposable chamber and its
 history after the save and VMF have been captured.
 
-Finally, call `EditorServiceProbe::CheckMouse()` before deactivating the
-session. It checks all seven combinations of held mouse buttons, entering
+Call `EditorServiceProbe::CheckMouse()`, `EditorServiceProbe::CheckWheel()`
+and `EditorServiceProbe::CheckClicks()` in order before deactivating the
+session. The mouse probe checks all seven combinations of held mouse buttons, entering
 and leaving the viewport, orbit distance and flick velocity, both pan
 shortcuts, selection timing and double-click suppression. The standalone
 picking probe covers the surface side override, offset, anchor and handle
 index with synthetic selection records.
+
+The wheel probe compares fractional steps, limits, Control inversion
+and automatic targeting around the 20-pixel boundary. The click probe
+uses a private face history and tests selection, Shift extension, both
+buttons at six through eight pixels, context menu eligibility, flick
+suppression, resize commits, extrusion release and preview cleanup.
 
 The file probe also calls `WindowCompileProbe::Check` in the same disposable
 directory. Its process recorder captures the tool command lines and working
