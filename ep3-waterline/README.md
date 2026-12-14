@@ -9,3 +9,9 @@ The chamber reuses a brick brush from `scratch/control_room.vmf` and material re
 Copy `maps/ep3_waterline.bsp` into `Half-Life 2/hl2/custom/waterline/maps/` in your Steam library. Create the folders if needed. Start or restart Half-Life 2, open the developer console, and run `map ep3_waterline`. The editable Hammer source is `mapsrc/ep3_waterline.vmf`.
 
 The stock version uses standard Source entities for the timed electrical hazard. Both Waterline BSPs completed VBSP, VVIS, and VRAD with LDR and HDR lighting, and their materials were verified against the installed game archives. The compiled `source-engine/build-hl2-2024` build loaded the stock map and showed the opening hint. The full puzzle still needs a playthrough.
+
+## Physics Bay
+
+Run `map ep3_physics_bay` in the compiled Half-Life 2 build. Pick up the gravity gun on the plinth. Place the steel drum on the yellow pad to open the gate, launch a crate at the wooden panel, then drop the spare drum and crate into the tank to compare how they float. Use `restart` to reset the test.
+
+`maps/ep3_physics_bay.bsp` is the compiled level and `mapsrc/ep3_physics_bay.vmf` is the Hammer source. It uses standard Half-Life 2 entities. The map compiled through VBSP, VVIS, and VRAD and was installed in `build-hl2-2024`. Its three interactions still need an in-game test.
