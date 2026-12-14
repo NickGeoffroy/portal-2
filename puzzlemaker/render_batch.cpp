@@ -12,7 +12,10 @@ void qglColor( const QColor &color );
 // The editor's drawing wrappers use four-character primitive identifiers.
 static const int Quads = 0x44415551, Triangles = 0x5F495254, Texture2D = 0x44325854;
 
-int CQP2EditorViewport::GetTextureCount() const { return m_textureCount; }
+int CQP2EditorViewport::GetTextureCount() const
+{
+	return reinterpret_cast<const ResourceMap *>( textureStorage )->Count();
+}
 
 CBatchGeometry::CBatchGeometry() : vertsPerItem( 0 ) { SetTextureCount( 1 ); }
 

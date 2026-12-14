@@ -270,6 +270,20 @@ def cursor_statics(old, obj):
     return keys
 
 
+def startup_symbol(name, key):
+    if name == "viewport":
+        if "CUtlMap@VQString@@IG@@" in key:
+            # Constructors, cleanup and sentinel storage still belong to the viewport.
+            return not key.startswith((
+                "??0?$", "??1?$", "??0CKeyLess", "??7CKeyLess", "??8Iterator_t", "??9Iterator_t",
+                "??_GNode_t", "??$Destruct", "??_B", "?s_Sentinel", "?INVALID_INDEX", "?Count@",
+                "?SetLessFunc", "?Purge", "?InvalidIterator", "?IsIdxAfter", "?IsValidIndex",
+                "?RemoveAll", "?ValidateGrowSize"))
+        if re.match(r"\?(LoadOpenGLTexture|LoadOpenGLModel)@CQP2EditorViewport@@", key):
+            return True
+    return False
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -291,6 +305,9 @@ def compare(name):
     if name == "viewport":
         owners["viewportcursors.obj"] = cursors
     owners["editorwidgets.obj"] = widgets - statics - cursors
+    startup = {k for k in old.public() if startup_symbol(name, k)}
+    assert len(startup) == {"puzzlemaker_internal": 0, "viewport": 53, "datamodel": 0}[name]
+    owners["viewportinit.obj"] = startup
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)

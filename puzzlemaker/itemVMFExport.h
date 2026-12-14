@@ -184,6 +184,7 @@ public:
 	void ExecuteKeyAction( KeyAction_t );
 	void FilePublish();
 	unsigned LoadOpenGLModel( const QString &name );
+	ModelHandle_t LoadOpenGLModel( const QString &name, const QString &texture );
 	unsigned LoadOpenGLTexture( const QString &name );
 	void Draw2DBoxOutline( int, int, int, int, const QColor & );
 	void Draw2DLine( int, int, int, int, const QColor & );
@@ -222,10 +223,10 @@ public:
 	unsigned char hoverFlags[2];
 	bool m_bShowBackfaces, m_bExtrudeModifier;
 	unsigned char controlState[156];
+	using ResourceMap = CUtlMap<QString, unsigned>;
 	int gratingTexture;
-	unsigned char textureState[46];
-	unsigned short m_textureCount;
-	unsigned char textureAndInputState[172];
+	alignas(4) unsigned char modelStorage[28], textureStorage[28];
+	unsigned char textureAndInputState[164];
 	int m_zoomToMouseMode;
 	bool m_diagonalNudge, m_screenSpaceNudge;
 	unsigned char nudgeSettings[2];
@@ -604,6 +605,8 @@ public:
 	void ClientCmd( const char * );
 	void PrecacheSounds();
 	void PlaySound( const char * );
+	unsigned LoadOpenGLTexture( const QString & );
+	unsigned LoadOpenGLModel( const QString & );
 	unsigned LoadCustomCursor( const char * );
 	void SetMouseCursor( unsigned );
 	void GetAnimationInfo( unsigned model, int sequence, float *rate, bool *looping );

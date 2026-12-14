@@ -2,6 +2,8 @@
 #include "../batchgeometry.h"
 #include "export_helpers.h"
 #include "item_base_probe.h"
+#include <new>
+#include <string.h>
 
 static QVector<CEditorItemFactory::OccupiedVoxel> voxels;
 unsigned CEditorItemBase::GetID() const { return m_ID; }
@@ -169,9 +171,18 @@ public:
 		const unsigned short counts[] = { 0, 1, 7, 257 };
 		for ( auto count : counts )
 		{
-			viewport.m_textureCount = count;
+			using Map = CQP2EditorViewport::ResourceMap;
+			auto *textures = new ( viewport.textureStorage ) Map(
+				[]( const QString &a, const QString &b ) { return strcmp( a.Get(), b.Get() ) < 0; } );
+			for ( int i = 0; i < count; ++i )
+			{
+				char key[16];
+				sprintf( key, "%d", i );
+				textures->Insert( QString( key ), i );
+			}
 			CBatchGeometrySurfaceTexturePrivate textured;
 			Exercise( textured );
+			textures->~Map();
 		}
 	}
 };
