@@ -32,7 +32,7 @@ TARGETS = (
     "dedicated", "srcds", "adminserver", "shaderapiempty", "serverplugin_empty",
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
     "mdllib", "bsppack", "vtex_dll", "texturecompile_dll",
-    "bugreporter_public", "bugreporter_filequeue", "unitlib",
+    "bugreporter_public", "bugreporter_filequeue", "unitlib", "traceperf",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
@@ -130,6 +130,9 @@ def build(name, spec, out, tools, jobs):
         includes10 = KITS / "Include" / SDK10
         env["INCLUDE"] = os.pathsep.join(map(str, [
             tools.parents[2] / "include", includes10 / "ucrt", includes10 / "um", includes10 / "shared"]))
+        libs10 = KITS / "Lib" / SDK10
+        env["LIB"] = os.pathsep.join(map(str, [
+            tools.parents[2] / "lib/x86", libs10 / "ucrt/x86", libs10 / "um/x86"]))
         env["PATH"] = os.environ["PATH"]
 
     def invoke(step, exe, options):
@@ -139,7 +142,9 @@ def build(name, spec, out, tools, jobs):
 
     flags = ("/c /Z7 /nologo /WX- /O2 /Oi /Ot /Oy- /GF /Gm- /MT /GS- /Gy "
              "/fp:fast /Zc:wchar_t /Zc:forScope /GR /Gd /analyze- /FC").split()
-    flags += ["/W3", "/Ob1", "/Zc:inline"] if modern else ["/W4", "/Ob2"]
+    flags += ["/W3", "/Ob1"] if spec["project"].startswith("ivp/") else ["/W4", "/Ob2"]
+    if modern:
+        flags.append("/Zc:inline")
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
     if name == "client":
@@ -233,8 +238,7 @@ def main():
         needed.append(ZIG)
     if "vphysics" in targets:
         needed += [DONOR / "vphysics/main.cpp", DONOR / "tier1/interface.cpp",
-                   DONOR / "mathlib/mathlib_base.cpp", KITS / "Include" / SDK10 / "ucrt/stdio.h",
-                   KITS / "Lib" / SDK10 / "um/x86/kernel32.lib"]
+                   DONOR / "mathlib/mathlib_base.cpp"]
     if "tier0" in targets:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     if {"client", "server"}.intersection(targets):
@@ -251,6 +255,9 @@ def main():
             continue
         spec = json.loads((HERE / f"{name}.json").read_text())
         specs[name] = spec
+        if spec.get("compiler") == "msvc2022":
+            needed += [KITS / "Include" / SDK10 / "ucrt/stdio.h",
+                       KITS / "Lib" / SDK10 / "um/x86/kernel32.lib"]
         if "resource" in spec:
             needed += [resource_compiler(), ROOT / spec["resource"]]
         queue.extend(Path(lib[1:]).stem for lib in spec.get("libraries", []) if lib.startswith("@"))
