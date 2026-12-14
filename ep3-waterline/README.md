@@ -25,3 +25,7 @@ This variant requires compatible Episode Three client and server DLLs and the co
 ## Blob and Advisor exhibits
 
 **Blob Lab** runs the experimental `npc_blob` that ships in the local Half-Life 2 build. In Half-Life 2 mode, enter `npc_blob_use_model 1; blob_radius 125; map ep3_blob_lab`. The model setting gives each blob element a watermelon model from the installed game. The left, center, and right switches call the NPC's own hemisphere, two-sphere, and chase inputs. The game log confirmed the map loaded and the NPC initialized.
+
+**Advisor Lab** uses the Episode Two `npc_advisor` entity and its installed model. Open the compiled launcher in Episode Two mode with `-game ep2 +map ep3_advisor_lab`. The switch moves props with map logic to illustrate levitation. The Advisor's autonomous special behavior is disabled in this build. The smoke test confirmed the map loaded in Episode Two mode. Some Advisor sound scripts were unavailable.
+
+The recovered Episode Three blob is a different implementation with custom client rendering, material and particle definitions, and gameplay such as tentacle attacks and regeneration. Its game interface and content dependencies still need a port before it can run in these exhibits.
