@@ -129,6 +129,7 @@ try {
         'splat_probe','bridge_probe','panel_probe','piston_probe','rail_probe','barrier_probe','hazard_probe','beam_probe','door_probe',
         'antline_probe','routing_probe','turret_probe','renderable_probe','connection_view_probe')
     $tests += @($itemTests | ForEach-Object { "$PSScriptRoot\tests\$_.cpp" })
+    $tests += "$PSScriptRoot\tests\frustum_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
     # would require the newer __dtol3 helper when linking the client.
@@ -361,6 +362,10 @@ try {
             }
             Write-Host "Matched all $lines lines of $probe probe output."
         }
+        & $linker @linkFlags /out:frustum.exe frustum_probe.obj $candidate
+        Assert-BuildStep 'Link the frustum drawing probe'
+        & "$work\frustum.exe"
+        Assert-BuildStep 'Verify the 12 frustum edges and depth state'
         & "$work\ui-candidate.exe" -palette > palette-tab.txt
         Assert-BuildStep 'Check localized palette tab dimensions, resize and click bounds'
         & "$work\utils-candidate.exe" -guards > utils-guards.txt

@@ -303,7 +303,8 @@ def camera_symbol(key):
 
 
 def transform_symbol(key):
-    return re.match(r"(?:\?\?[04]|\?\w+@)QMatrix4x4@@|\?Update@Camera_t@@QAEXXZ", key)
+    return re.match(r"(?:\?\?[04]|\?\w+@)QMatrix4x4@@|\?Update@Camera_t@@QAEXXZ"
+                    r"|\?DrawCameraFrustum@CQP2EditorViewport@@", key)
 
 
 def compare(name):
@@ -341,7 +342,7 @@ def compare(name):
         vectors -= inline
     owners["editorvectors.obj"] = vectors
     transforms = {k for k in old.public() if transform_symbol(k)}
-    assert len(transforms) == {"puzzlemaker_internal": 1, "viewport": 12, "datamodel": 0}[name]
+    assert len(transforms) == {"puzzlemaker_internal": 1, "viewport": 13, "datamodel": 0}[name]
     owners["cameratransform.obj"] = transforms
     moved = statics.copy()
     for owner, keys in owners.items():

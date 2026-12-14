@@ -188,6 +188,7 @@ class CQP2EditorViewport
 	void UpdateAnimatedMotion();
 	void ApplyMainCameraMatrix();
 	void ApplyShadowCameraMatrix();
+	void DrawCameraFrustum( Camera_t *, float, float, const QColor & );
 	bool GetShadowMapParams( QMatrix4x4 &, QVector3D &, QVector3D &, QVector3D &, QVector3D &,
 		float &, float &, float &, QColor & );
 

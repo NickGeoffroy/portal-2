@@ -1,4 +1,5 @@
 #include "itemVMFExport.h"
+#include "beamrender.h"
 #include <math.h>
 
 // The Win32 editor links against the VC10 math entry points.
@@ -104,4 +105,33 @@ void Camera_t::Update()
 		plane.normal = QVector3D::crossProduct( corners[( i + 1 ) % 4] - position, corners[i] - position );
 		plane.distance = QVector3D::dotProduct( position, plane.normal );
 	}
+}
+
+void glDepthFunc( int );
+
+void CQP2EditorViewport::DrawCameraFrustum( Camera_t *camera, float start, float end, const QColor &color )
+{
+	camera->Update();
+	const QVector3D forward( camera->cameraX, camera->cameraY, camera->cameraVertical );
+	QVector3D rays[4];
+	FrustumCorners( forward, camera->cameraRight * HalfAngleTangent( camera->fovX ),
+		camera->cameraUp * HalfAngleTangent( camera->fovY ), rays );
+	QVector3D front[4], back[4];
+	for ( int i = 0; i < 4; ++i )
+	{
+		front[i] = camera->position + rays[i] * start;
+		back[i] = camera->position + rays[i] * end;
+	}
+
+	BeginBeamLines( 2, 12 );
+	glDepthFunc( 0x59574c41 ); // ALWY
+	for ( int i = 0; i < 4; ++i )
+	{
+		const int next = ( i + 1 ) % 4;
+		DrawLine( front[i], front[next], color, color, true );
+		DrawLine( back[i], back[next], color, color, true );
+		DrawLine( front[i], back[i], color, color, true );
+	}
+	glDepthFunc( 0x5353454c ); // LESS
+	glEnd();
 }
