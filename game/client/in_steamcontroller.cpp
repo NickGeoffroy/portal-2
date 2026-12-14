@@ -62,6 +62,11 @@ extern ConVar cl_sidespeed;
 
 static ConVar sc_enable( "sc_enable","1.0", FCVAR_ARCHIVE | FCVAR_SS , "Enable SteamController" );
 
+// Set by the controller profiles. Keep the unconfigured camera response linear.
+static ConVar sc_look_pad( "sc_look_pad", "2", FCVAR_SS, "Steam Controller look mode (0 = analog, 2 = trackpad)." );
+static ConVar sc_accel_scale( "sc_accel_scale", "0", FCVAR_SS, "Trackpad acceleration scale (0 = linear).", true, 0.0f, false, 0.0f );
+static ConVar sc_accel_exponent( "sc_accel_exponent", "1", FCVAR_SS, "Trackpad movement exponent.", true, 1.0f, false, 0.0f );
+
 static ConVar sc_yaw_sensitivity( "sc_yaw_sensitivity","1.0", FCVAR_ARCHIVE | FCVAR_SS , "SteamController yaw factor." );
 static ConVar sc_yaw_sensitivity_default( "sc_yaw_sensitivity_default","1.0", FCVAR_NONE );
 
@@ -225,6 +230,28 @@ static bool InitControllerTables()
 	return true;
 }
 
+static Vector2D SteamControllerCameraDelta( int nSlot, const ControllerAnalogActionData_t &action )
+{
+	if ( !action.bActive )
+		return Vector2D( 0, 0 );
+
+	Vector2D delta( action.x, -action.y );
+	float sensitivity = 0.25f;
+	if ( action.eMode == k_EControllerSourceMode_AbsoluteMouse || action.eMode == k_EControllerSourceMode_RelativeMouse )
+	{
+		static SplitScreenConVarRef lookPad( "sc_look_pad" );
+		static SplitScreenConVarRef scale( "sc_accel_scale" );
+		static SplitScreenConVarRef exponent( "sc_accel_exponent" );
+		if ( lookPad.GetBool( nSlot ) && scale.GetFloat( nSlot ) > 0.0f && delta.LengthSqr() > 0.0f )
+		{
+			// Use the mouse power curve on raw pad movement, limiting gain to 4x.
+			float extra = powf( delta.Length(), exponent.GetFloat( nSlot ) ) * scale.GetFloat( nSlot );
+			sensitivity *= 1.0f + MIN( extra, 3.0f );
+		}
+	}
+	return delta * sensitivity;
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: SteamControllerMove -- main entry point for applying Steam Controller Movements
 // Input  : *cmd - 
@@ -317,12 +344,8 @@ void CInput::SteamControllerMove( int nSlot, float flFrametime, CUserCmd *cmd )
 
 		ControllerAnalogActionData_t action = steamapicontext->SteamController()->GetAnalogActionData( nControllerHandles[ nControllerNum ], g_ControllerCameraHandle );
 
-		const float fSensitivityFactor = 0.25f;
-
-		Vector2D vecMouseDelta = Vector2D( action.x, -action.y ) * fSensitivityFactor;
-
-		//::input->SetLastUsedInput( LASTINPUT_STEAMCONTROLLER );
-		if ( vecMouseDelta.Length() > 0 )
+		const Vector2D vecMouseDelta = SteamControllerCameraDelta( nSlot, action );
+		if ( vecMouseDelta.LengthSqr() > 0 )
 		{
 			m_bControllerMode = true;
 			if ( !GetPerUser().m_fCameraInterceptingMouse && g_pInputStackSystem->IsTopmostEnabledContext( m_hInputContext ) )
