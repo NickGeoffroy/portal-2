@@ -34,7 +34,6 @@
 // Convars defined by other systems
 //-----------------------------------------------------------------------------
 ConVar r_lod( "r_lod", "-1" );
-ConVar r_shadowlod( "r_shadowlod", "-1" );
 ConVar r_drawmodellightorigin( "r_DrawModelLightOrigin", "0", FCVAR_CHEAT );
 extern ConVar g_CV_FlexSmooth;
 extern ConVar r_fastzreject;
@@ -509,21 +508,15 @@ void CModelRenderSystem::ComputeModelLODs( int nModelTypeCount, ModelListByType_
 {
 	if ( renderMode == MODEL_RENDER_MODE_RTT_SHADOWS )
 	{
-		// Slam to shadow lod
-		//int nShadowLodConVar = r_shadowlod.GetInt();
-
 		for ( int i = 0; i < nModelTypeCount; ++i )
 		{
 			ModelListByType_t &list = pModelList[i];
 			int nLODCount = list.m_pHardwareData->m_NumLODs;
-			//int nRootLOD = list.m_pHardwareData->m_RootLOD;
 			int nMaxLOD = nLODCount - 1; 
 
 			for ( ModelListNode_t *pNode = list.m_pFirstNode; pNode; pNode = pNode->m_pNext )
 			{
 				// Just always use the lowest LOD right now
-				//int nLOD = nShadowLodConVar;
-				//pNode->m_nLOD = clamp( nLOD, nRootLOD, nMaxLOD );
 				pNode->m_nLOD = nMaxLOD;
 			}
 		}

@@ -83,6 +83,9 @@ ConVar r_drawmodelstatsoverlayfilter( "r_drawmodelstatsoverlayfilter", "-1", FCV
 ConVar r_drawmodellightorigin( "r_DrawModelLightOrigin", "0", FCVAR_CHEAT );
 extern ConVar r_worldlights;
 ConVar r_lod( "r_lod", "-1", 0, "", r_lod_f );
+#ifndef DEDICATED
+static ConVar r_shadowlod( "r_shadowlod", "-1" );
+#endif
 static ConVar r_entity( "r_entity", "-1", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
 static ConVar r_lightaverage( "r_lightaverage", "1", 0, "Activates/deactivate light averaging" );
 static ConVar r_lightinterp( "r_lightinterp", "5", FCVAR_CHEAT, "Controls the speed of light interpolation, 0 turns off interpolation" );
@@ -3577,7 +3580,6 @@ matrix3x4a_t* CModelRender::DrawModelShadowSetup( IClientRenderable *pRenderable
 {
 #ifndef DEDICATED
 	DrawModelInfo_t &info = *pInfo;
-	static ConVar r_shadowlod("r_shadowlod", "-1");
 	static ConVar r_shadowlodbias("r_shadowlodbias", "2");
 
 	model_t const* pModel = pRenderable->GetModel();
