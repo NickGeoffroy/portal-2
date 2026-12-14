@@ -1,8 +1,8 @@
 #pragma once
+#include "mathlib/vmatrix.h"
 
 // The statically linked Win32 editor uses its own Qt-compatible math types.
 // Its transform is row-major, with translation in the last column.
-class Vector;
 class QVector3D
 {
 public:
@@ -43,10 +43,25 @@ public:
 	float v[4];
 };
 
-class QMatrix4x4
+class QMatrix4x4 : public VMatrix
 {
 public:
-	float m[4][4];
+	QMatrix4x4() { MatrixSetIdentity( *this ); }
+	QMatrix4x4( const float ( &values )[4][4] )
+	{
+		for ( int i = 0; i < 4; ++i )
+			for ( int j = 0; j < 4; ++j ) m[i][j] = values[i][j];
+	}
+	QMatrix4x4 &operator=( const QMatrix4x4 & );
+	const float *constData() const;
+	QVector4D row( int ) const;
+	QVector4D column( int ) const;
+	void setToIdentity();
+	QMatrix4x4 inverted( bool *invertible = nullptr ) const;
+	void translate( const QVector3D & );
+	void translate( float, float, float );
+	void rotate( float, const QVector3D & );
+	void rotate( float, float, float, float );
 };
 
 class IntVector3D

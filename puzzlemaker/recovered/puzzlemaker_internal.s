@@ -4741,20 +4741,6 @@ L681_52:
 "?buf@?1??replace@QString@@QAEAAV2@ABV2@0W4CaseSensitivity@Qt@@@Z@4PADA":
     .zero 4096
 
-.section .text,"xr",discard,"??0QMatrix4x4@@QAE@XZ"
-.p2align 4
-.def "??0QMatrix4x4@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QMatrix4x4@@QAE@XZ"
-"??0QMatrix4x4@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    pushl %esi
-    calll "?MatrixSetIdentity@@YAXAAVVMatrix@@@Z"
-    addl $4, %esp
-    movl %esi, %eax
-    popl %esi
-    retl
-
 .section .text,"xr",discard,"??0VMatrix@@QAE@MMMMMMMMMMMMMMMM@Z"
 .p2align 4
 .def "??0VMatrix@@QAE@MMMMMMMMMMMMMMMM@Z"; .scl 2; .type 32; .endef

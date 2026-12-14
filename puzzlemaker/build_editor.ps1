@@ -109,7 +109,7 @@ try {
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
     $assemblyNames = 'viewport','puzzlemaker_internal','datamodel'
-    $names = @('editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $names = @('cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -154,7 +154,7 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 81 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    if ($built.Count -ne 82 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
     Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
 
     if (!$BuildOnly) {
@@ -163,7 +163,7 @@ try {
         Assert-BuildStep 'Read supplied archive'
         $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
-            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj') { continue } # split reference objects
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
             if ($object -in 'editoritemfactory.obj','mainwindow.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
@@ -457,6 +457,16 @@ try {
         foreach ($symbol in '?dotProduct@QVector3D@@','?length@QVector3D@@','?length@QVector2D@@') {
             if (!($vectorMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ vector symbol $symbol"
+            }
+        }
+        $transformMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:cameratransform\.obj$'
+        # The material controls library defines a different Camera_t with the same decorated name.
+        if (!(Select-String -Path "$work\client.map" -Pattern ' \?\?0Camera_t@@QAE@XZ .*puzzlemaker_lib:viewport\.obj$')) {
+            throw 'Unexpected Puzzle Maker camera constructor in the linked client'
+        }
+        foreach ($symbol in '?Update@Camera_t@@QAEXXZ','??4QMatrix4x4@@') {
+            if (!($transformMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked C++ camera transform symbol $symbol"
             }
         }
         $windowMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:mainwindow\.obj$'

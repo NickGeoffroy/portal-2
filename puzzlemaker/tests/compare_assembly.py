@@ -302,6 +302,10 @@ def camera_symbol(key):
         r"NudgeView(?:Orbit)?(?:Up|Down|Left|Right|In|Out))@CQP2EditorViewport@@)", key)
 
 
+def transform_symbol(key):
+    return re.match(r"(?:\?\?[04]|\?\w+@)QMatrix4x4@@|\?Update@Camera_t@@QAEXXZ", key)
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -336,6 +340,9 @@ def compare(name):
         owners["viewportcamera.obj"] = cameras | inline
         vectors -= inline
     owners["editorvectors.obj"] = vectors
+    transforms = {k for k in old.public() if transform_symbol(k)}
+    assert len(transforms) == {"puzzlemaker_internal": 1, "viewport": 12, "datamodel": 0}[name]
+    owners["cameratransform.obj"] = transforms
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)
