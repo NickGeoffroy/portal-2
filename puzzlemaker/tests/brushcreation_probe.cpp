@@ -127,6 +127,7 @@ static void Volumes()
 	for ( int i = 0; i < 3; ++i ) g_TestChamber.m_extraVoxelData[base+i][base][base+1] = nullptr;
 }
 
+#include "viewport_fixture.h"
 static CQP2EditorViewport viewport;
 CQP2EditorViewport *GetViewport() { puts( "viewport" ); return &viewport; }
 void glEnable( int mode ) { printf( "enable %x\n", mode ); }

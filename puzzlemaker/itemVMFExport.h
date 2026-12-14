@@ -4,7 +4,7 @@
 #include "tier1/utlvector.h"
 #include "tier1/utlmap.h"
 #include "tier0/tslist.h"
-#include "puzzlemaker/puzzlemaker.h"
+#include "editorclient.h"
 
 template <typename T> class QVector : public CUtlVector<T> {};
 
@@ -115,8 +115,37 @@ struct Camera_t
 
 // Fields accessed by placement, movement and the editor UI in the Win32 viewport.
 class QWidget;
+class QEvent;
+class QMouseEvent;
+class QWheelEvent;
+class QContextMenuEvent;
 class CQP2EditorViewport
 {
+	friend class QEvent;
+
+protected:
+	// Ordered as in the Win32 viewport vtable.
+	virtual void initializeGL();
+	virtual void resizeGL( int, int );
+	virtual void paintGL();
+	virtual bool event( QEvent * );
+	virtual void enterEvent( QEvent * );
+	virtual void leaveEvent( QEvent * );
+	virtual void mousePressEvent( QMouseEvent * );
+	virtual void mouseDoubleClickEvent( QMouseEvent * );
+	virtual void mouseMoveEvent( QMouseEvent * );
+	virtual void mouseReleaseEvent( QMouseEvent * );
+	virtual void wheelEvent( QWheelEvent * );
+	virtual void keyPressEvent( QKeyEvent * );
+	virtual void keyReleaseEvent( QKeyEvent * );
+	virtual void MousePressLMB( QMouseEvent * );
+	virtual void MouseReleaseLMB( QMouseEvent * );
+	virtual void MousePressMMB( QMouseEvent * );
+	virtual void MouseReleaseMMB( QMouseEvent * );
+	virtual void MousePressRMB( QMouseEvent * );
+	virtual void MouseReleaseRMB( QMouseEvent * );
+	virtual void contextMenuEvent( QContextMenuEvent * );
+
 public:
 	CQP2EditorViewport() = default;
 	explicit CQP2EditorViewport( QWidget * );
@@ -160,7 +189,7 @@ public:
 #endif
 	void DrawDisplayListModel( ModelHandle_t, const QColor &, const QVector3D &, const IntVector3D &,
 		unsigned, unsigned, int, float );
-	unsigned char cameraSettings[20];
+	unsigned char cameraSettings[16];
 	float cameraDistance, minCameraDistance, maxCameraDistance;
 	unsigned char camera[4];
 	Camera_t m_camera;
@@ -487,10 +516,67 @@ enum AnimationAction_t : int { ANIM_HIDE_AFTER_COMPLETE, ANIM_NO_ACTION };
 
 class CQP2EditorMainWindow;
 class IQEvent;
-enum ButtonCode_t;
-class CPuzzleMaker
+class CPuzzleMaker : public IPuzzleMaker
 {
 public:
+	void Connect( IFileSystem *, IVEngineClient *, IMaterialSystem *, CGlobalVarsBase *,
+		IMDLCache *, IVModelInfoClient *, IVModelRender *, IStudioRender *, vgui::ISurface *,
+		vgui::IInput *, vgui::IVGUILocalize *, IProcessUtils *, ICvar *, IGameEventManager2 * ) override;
+	void ApplySchemeSettings( vgui::IScheme * ) override;
+	void Show( bool ) override;
+	bool IsVisible() override;
+	bool FrameUpdate( bool ) override;
+	void RenderPuzzleMaker( FlashlightState_t *, CTextureReference *, CTextureReference *, VMatrix * ) override;
+	void RenderPuzzleMakerGlow() override;
+	void RenderPuzzleMakerUI( int, int ) override;
+	bool ShouldRenderWorld() override;
+	void UpdateSnapshot( ITexture * ) override;
+	bool GetDepthShadowState( FlashlightState_t & ) override;
+	void OnKeyCodeTyped( ButtonCode_t ) override;
+	void OnKeyCodeReleased( ButtonCode_t ) override;
+	void OnMousePressed( ButtonCode_t ) override;
+	void OnMouseReleased( ButtonCode_t ) override;
+	void OnMouseDoublePressed( ButtonCode_t ) override;
+	void OnMouseWheeled( int ) override;
+	void OnCursorMoved( int, int ) override;
+	void NewPuzzle( bool ) override;
+	void LoadPuzzle( const char * ) override;
+	void SavePuzzle( bool ) override;
+	void CompilePuzzle() override;
+	void CancelCompile() override;
+	bool IsCompiling() override;
+	void SetActive( bool ) override;
+	bool GetActive() const override;
+	bool HasUnsavedChanges() override;
+	bool HasUncompiledChanges() override;
+	bool HasErrors() override;
+	bool IsOverLimits() override;
+	bool IsSaving() override;
+	void TakeScreenshotAsync( ScreenshotCallback_t, bool, bool ) override;
+	const PuzzleFilesInfo_t & GetPuzzleInfo() const override;
+	void SetPuzzleInfo( const PuzzleFilesInfo_t & ) override;
+	bool CanShowInGameMenu() override;
+	void RestartSounds() override;
+	void StopSounds() override;
+	float GetCurrentCompileProgress( int *, CUtlString *, PuzzleCompileSteps * ) override;
+	void GetTagsForCurrentPuzzle( CUtlVector<const char *> & ) override;
+	bool RequestQuitGame( PuzzleMakerQuitReason_t ) override;
+	bool CanQuitGame() override;
+	void QuitGame() override;
+	void PostInit( CPuzzleMakerFrame * ) override;
+	void LevelInitPreEntity() override;
+	void LevelInitPostEntity() override;
+	void LevelShutdownPostEntity() override;
+	void Shutdown() override;
+	void LoadPuzzle_Dev( const char * ) override;
+	void SavePuzzle_Dev( const char * ) override;
+	void ExportPuzzle_Dev( const char * ) override;
+	void PublishPuzzle_Dev() override;
+	void AutoSave_Dev() override;
+	void UpdateSaveFileVersion( KeyValues *, const char * ) override;
+	bool IsInCoopSession() override;
+	virtual ~CPuzzleMaker();
+
 	CQP2EditorMainWindow *GetMainWindow();
 	wchar_t *FindLocalizedString( const char * );
 	void ClientCmd( const char * );
@@ -507,8 +593,6 @@ private:
 	void QueueKeyEvent( int type, ButtonCode_t code );
 	void QueueMouseEvent( int type, ButtonCode_t code );
 
-	// The Win32 service constructor and IPuzzleMaker vtable remain in assembly.
-	void *m_dispatch;
 	bool m_visible;
 	unsigned char visibilityState[11];
 	bool m_inputEnabled;
@@ -796,11 +880,11 @@ public:
 	ConnectionVisibility_t m_connectionVisibility;
 };
 
-class QEvent;
 class QProcess;
 class QStringList;
 class CQP2EditorMainWindow
 {
+	friend class QEvent;
 public:
 	CQP2EditorMainWindow() = default;
 	explicit CQP2EditorMainWindow( QWidget * );

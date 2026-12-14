@@ -16,6 +16,7 @@ CEditorItemFactory g_ItemManager;
 // This headless probe supplies its own window without linking the editor UI.
 void CQP2EditorMainWindow::closeEvent( QEvent * ) {}
 static CQP2EditorMainWindow window;
+#include "viewport_fixture.h"
 static CQP2EditorViewport viewport;
 static CEditorItemBase item;
 static QString property( "6" );

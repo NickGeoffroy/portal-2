@@ -1,6 +1,6 @@
 #pragma once
 // Enable the engine-facing IPuzzleMaker interface before the shared editor
-// headers include the metadata-only version of puzzlemaker.h.
+// declares CPuzzleMaker and its Win32 virtual overrides.
 class IVEngineClient;
 class CGlobalVarsBase;
 class IMDLCache;

@@ -1,6 +1,7 @@
 #include "../editoruisubmenuitem.h"
 #include <stdio.h>
 
+#include "service_fixture.h"
 CPuzzleMaker g_PuzzleMaker;
 CEditorItemFactory g_ItemManager;
 // Keep these test doubles independent of the full manager and its services.
@@ -9,6 +10,7 @@ CEditorUIManager::~CEditorUIManager() = default;
 static CEditorUIManager manager;
 CEditorUIManager *g_pUIManager = &manager;
 static CEditorUIPanel *focus;
+#include "viewport_fixture.h"
 static CQP2EditorViewport viewport;
 CQP2EditorViewport *GetViewport() { return &viewport; }
 void CEditorUIManager::SetFocusPanel( CEditorUIPanel *panel )

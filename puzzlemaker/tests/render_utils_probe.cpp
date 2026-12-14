@@ -1,6 +1,7 @@
 #include "../render_utils.h"
 #include "item_base_probe.h"
 
+#include "viewport_fixture.h"
 static CQP2EditorViewport viewport;
 CQP2EditorViewport *GetViewport() { return &viewport; }
 void glColor4ub( unsigned char r, unsigned char g, unsigned char b, unsigned char a )

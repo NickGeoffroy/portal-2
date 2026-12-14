@@ -50,6 +50,8 @@ function Get-ItemVirtualMethods([string]$object, [string[]]$classes) {
             { $_ -in $batchClasses } { 1 }
             'CEditorItemConnectionAntLine' { 5 }
             'CBaseRenderable' { 1 }
+            'CPuzzleMaker' { 55 }
+            'CQP2EditorViewport' { 20 }
             { $_ -in 'CEditorUIPanel','CEditorUIBorderControls','CEditorUIMenu','CEditorUIBudgetBar','CEditorUISubMenu',
                 'CEditorUIConnectionView','CEditorUIMainMenu','CEditorUIToolbar','CEditorUIPalette' } { 17 }
             { $_ -in 'CEditorUISubMenuItem','CEditorUITimerItem' } { 20 }
@@ -291,6 +293,15 @@ try {
                 }
             }
         }
+        # The headless cube probe instantiates both types, so MSVC emits
+        # their full virtual tables without pulling in the game runtime.
+        $originalSlots = @(Get-ItemVirtualMethods 'original-puzzlemaker_internal.obj' @('CPuzzleMaker'))
+        $originalSlots += @(Get-ItemVirtualMethods 'original-viewport.obj' @('CQP2EditorViewport'))
+        $cppSlots = @(Get-ItemVirtualMethods 'cube_probe.obj' @('CPuzzleMaker','CQP2EditorViewport'))
+        if (Compare-Object $originalSlots $cppSlots -SyncWindow 0 -CaseSensitive) {
+            throw 'Editor service or viewport virtual table changed'
+        }
+        Write-Host "Matched all $($cppSlots.Count) service and viewport virtual slots."
         $oldWindow = @(Get-WindowMethods 'original-mainwindow.obj')
         $cppWindow = @(Get-WindowMethods 'mainwindow_state.obj')
         if ($oldWindow.Count -ne 58 -or $cppWindow.Count -ne 58 -or

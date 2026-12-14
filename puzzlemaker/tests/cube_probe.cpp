@@ -3,7 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "service_fixture.h"
 CPuzzleMaker g_PuzzleMaker;
+#include "viewport_fixture.h"
 static CQP2EditorViewport viewport;
 CQP2EditorViewport *GetViewport() { return &viewport; }
 void CEditorItemFactory::EmitSound( EditorSoundEvent_t event ) { printf( "sound %d\n", event ); }
