@@ -334,6 +334,20 @@ const char *CUBE_ANTIQUE_MODEL = "models/props_underground/underground_weighted_
 const char *CUBE_SCHRODINGER_MODEL = "models/props/reflection_cube.mdl";
 
 
+static const char *GetWeightedCubeModel( WeightedCubeType_e type )
+{
+	switch ( type )
+	{
+	case CUBE_REFLECTIVE:   return CUBE_REFLECT_MODEL;
+	case CUBE_SPHERE:       return CUBE_SPHERE_MODEL;
+	case CUBE_ANTIQUE:      return CUBE_ANTIQUE_MODEL;
+	case CUBE_SCHRODINGER:  return CUBE_SCHRODINGER_MODEL;
+	case CUBE_STANDARD:
+	case CUBE_COMPANION:
+	default:                return CUBE_MODEL;
+	}
+}
+
 CHandle< CPropWeightedCube > CPropWeightedCube::m_hSchrodingerDangling;
 
 
@@ -448,31 +462,23 @@ void CPropWeightedCube::Precache( void )
 {
 	ConvertOldSkins();
 
-	switch ( m_nCubeType )
-	{
-	default:
-	case CUBE_STANDARD:
-	case CUBE_COMPANION:
-		PrecacheModel( CUBE_MODEL );
-		break;
+	// Point templates can precache without spawning. Supply the physics prop's
+	// model without creating a rotation controller or changing the cube skin.
+	const char *pModel = GetWeightedCubeModel( m_nCubeType );
+	if ( GetModelName() == NULL_STRING )
+		SetModelName( MAKE_STRING( pModel ) );
+	else
+		PrecacheModel( pModel );
 
-	case CUBE_REFLECTIVE:
-		PrecacheModel( CUBE_REFLECT_MODEL );
-		break;
-
-	case CUBE_SPHERE:
-		PrecacheModel( CUBE_SPHERE_MODEL );
-		break;
-
-	case CUBE_ANTIQUE:
-		PrecacheModel( CUBE_ANTIQUE_MODEL );
-
-	case CUBE_SCHRODINGER:
+	// Preserve the extra resources previously loaded by the antique case.
+	if ( m_nCubeType == CUBE_ANTIQUE )
 		PrecacheModel( CUBE_SCHRODINGER_MODEL );
+
+	if ( m_nCubeType == CUBE_ANTIQUE || m_nCubeType == CUBE_SCHRODINGER )
+	{
 		PrecacheScriptSound( "music.laser_node_02.play" );
 		PrecacheScriptSound( "prop_laser_catcher.poweron" );
 		PrecacheScriptSound( "prop_laser_catcher.poweroff" );
-		break;
 	}
 
 	PrecacheModel( CUBE_FX_FIZZLER_MODEL );
@@ -532,57 +538,24 @@ void CPropWeightedCube::SetCubeType( void )
 	 	m_nCubeType = CUBE_REFLECTIVE;
 	}
 	
-	switch( m_nCubeType )
+	SetModelName( MAKE_STRING( GetWeightedCubeModel( m_nCubeType ) ) );
+	if ( m_nCubeType == CUBE_REFLECTIVE || m_nCubeType == CUBE_SCHRODINGER )
 	{
-		//Standard cube
-		case CUBE_STANDARD:
-		case CUBE_COMPANION:
-		{
-			SetModelName( MAKE_STRING( CUBE_MODEL ) );
-			break;
-		}
-		
-		//Reflective cube
-		case CUBE_REFLECTIVE:
-		{
-			SetModelName( MAKE_STRING( CUBE_REFLECT_MODEL ) );
-			m_pController = CCubeRotationController::CreateRotationController( this );
-			AddSpawnFlags( SF_PHYSPROP_ENABLE_ON_PHYSCANNON );
-			break;
-		}
-		
-		//Sphere
-		case CUBE_SPHERE:
-		{
-			SetModelName( MAKE_STRING( CUBE_SPHERE_MODEL ) );
-			break;
-		}
-		
-		//Antique cube
-		case CUBE_ANTIQUE:
-		{
-			SetModelName( MAKE_STRING( CUBE_ANTIQUE_MODEL ) );
-			break;
-		}
+		m_pController = CCubeRotationController::CreateRotationController( this );
+		AddSpawnFlags( SF_PHYSPROP_ENABLE_ON_PHYSCANNON );
+	}
 
-		//Schrodinger cube
-		case CUBE_SCHRODINGER:
+	if ( m_nCubeType == CUBE_SCHRODINGER )
+	{
+		if ( m_hSchrodingerDangling.Get() == NULL )
 		{
-			SetModelName( MAKE_STRING( CUBE_SCHRODINGER_MODEL ) );
-			m_pController = CCubeRotationController::CreateRotationController( this );
-			AddSpawnFlags( SF_PHYSPROP_ENABLE_ON_PHYSCANNON );
-
-			if ( m_hSchrodingerDangling.Get() == NULL )
-			{
-				m_hSchrodingerDangling = this;
-			}
-			else
-			{
-				m_hSchrodingerDangling->m_hSchrodingerTwin = this;
-				m_hSchrodingerTwin = m_hSchrodingerDangling;
-				m_hSchrodingerDangling = NULL;
-			}
-			break;
+			m_hSchrodingerDangling = this;
+		}
+		else
+		{
+			m_hSchrodingerDangling->m_hSchrodingerTwin = this;
+			m_hSchrodingerTwin = m_hSchrodingerDangling;
+			m_hSchrodingerDangling = NULL;
 		}
 	}
 
