@@ -1,0 +1,11 @@
+# Waterline
+
+Waterline is an original Source test chamber. Use the amber isolator at the near end of the catwalk, cross during the nine-second shutdown, then press the release on the far side to open the service exit. The water makes the hazard visible, and the sparks show when power is live.
+
+The chamber reuses a brick brush from `scratch/control_room.vmf` and material references from the supplied Portal 2 map archive. The layout, lighting, and puzzle are new. The stock Half-Life 2 installation supplies the textures.
+
+## Play in Half-Life 2
+
+Copy `maps/ep3_waterline.bsp` into `Half-Life 2/hl2/custom/waterline/maps/` in your Steam library. Create the folders if needed. Start or restart Half-Life 2, open the developer console, and run `map ep3_waterline`. The editable Hammer source is `mapsrc/ep3_waterline.vmf`.
+
+The stock version uses standard Source entities for the timed electrical hazard. Both Waterline BSPs completed VBSP, VVIS, and VRAD with LDR and HDR lighting, and their materials were verified against the installed game archives. The compiled `source-engine/build-hl2-2024` build loaded the stock map and showed the opening hint. The full puzzle still needs a playthrough.
