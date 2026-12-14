@@ -21,3 +21,7 @@ Run `map ep3_physics_bay` in the compiled Half-Life 2 build. Pick up the gravity
 `mapsrc/ep3_waterline_native.vmf` and `maps/ep3_waterline_native.bsp` add `func_weaponizer_water`, `func_electricity`, and `env_dustcloud` using the entity names, keyvalues, and inputs in the Episode Three source. The map calls `StartWaterShock` at startup and when the channel powers back up. The standard damage trigger remains responsible for the gameplay hazard because damage application in the archived `WaterShock` implementation is disabled.
 
 This variant requires compatible Episode Three client and server DLLs and the content those entities reference, including the `water_volume_electrified` particle effect. The archived projects target different engine interfaces from the installed Half-Life 2 binaries. The Episode Three server project also references a missing `game/server/hl2/weapon_stunstick.h`. The native variant is a compiled map for a future runtime, and its Episode Three behavior remains untested.
+
+## Blob and Advisor exhibits
+
+**Blob Lab** runs the experimental `npc_blob` that ships in the local Half-Life 2 build. In Half-Life 2 mode, enter `npc_blob_use_model 1; blob_radius 125; map ep3_blob_lab`. The model setting gives each blob element a watermelon model from the installed game. The left, center, and right switches call the NPC's own hemisphere, two-sphere, and chase inputs. The game log confirmed the map loaded and the NPC initialized.
