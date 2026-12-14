@@ -1,0 +1,17 @@
+{
+  "project": "vphysics",
+  "sources": [
+    "vphysics/build_legacy_wrapper.ps1",
+    "vphysics/patch_portal_dynamics.ps1",
+    "vphysics/patch_portal_prediction.ps1"
+  ],
+  "libraries": [
+    "@ivp_physics.lib",
+    "@ivp_compactbuilder.lib",
+    "@havana_constraints.lib",
+    "@hk_math.lib",
+    "@hk_base.lib",
+    "lib/public/tier0.lib",
+    "lib/public/vstdlib.lib"
+  ]
+}

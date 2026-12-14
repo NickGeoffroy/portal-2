@@ -20,6 +20,9 @@ ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).res
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
 PROTOC = ROOT / "gcsdk/bin/protoc.exe"
+DONOR = Path(os.environ.get("PORTAL2_SOURCE_ENGINE", ROOT.parent / "source-engine")).resolve()
+SDK10 = "10.0.19041.0"
+KITS = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10"
 TARGETS = (
     "engine", "server", "client",
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
@@ -51,7 +54,7 @@ def find_tools():
 
 
 def resource_compiler():
-    kits = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/bin"
+    kits = KITS / "bin"
     compilers = sorted(kits.glob("10.*/x86/rc.exe"), reverse=True)
     if not compilers:
         raise RuntimeError("The Windows 10 SDK x86 resource compiler (rc.exe) is required")
@@ -97,6 +100,17 @@ def helper(name, out):
     shutil.copyfile(work / f"{name}.lib", out / "lib" / f"{name}.lib")
 
 
+def build_physics(out):
+    work = out / "vphysics"
+    run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+         ROOT / "vphysics/build_legacy_wrapper.ps1", "-SourceEngineRoot", DONOR,
+         "-WindowsSdkVersion", SDK10, "-PortalPrediction", "-BuildOnly",
+         "-BuildDirectory", work, "-LibraryDirectory", out / "lib"], out / "vphysics.log")
+    (out / "bin").mkdir(exist_ok=True)
+    for folder, product in (("bin", "vphysics.dll"), ("lib", "vphysics.lib")):
+        shutil.copyfile(work / "bin" / product, out / folder / product)
+
+
 def build(name, spec, out, tools, jobs):
     project = ROOT / spec["project"]
     work = out / name
@@ -105,14 +119,23 @@ def build(name, spec, out, tools, jobs):
     env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
     env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
     env["PATH"] = f"{VC / 'bin'};{VC.parent / 'Common7/IDE'};{env['PATH']}"
+    compiler = VC / "bin/cl.exe"
+    modern = spec.get("compiler") == "msvc2022"
+    if modern:
+        compiler = tools / "cl.exe"
+        includes10 = KITS / "Include" / SDK10
+        env["INCLUDE"] = os.pathsep.join(map(str, [
+            tools.parents[2] / "include", includes10 / "ucrt", includes10 / "um", includes10 / "shared"]))
+        env["PATH"] = os.environ["PATH"]
 
     def invoke(step, exe, options):
         rsp = work / f"{step}.rsp"
         rsp.write_text("\n".join(options) + "\n", encoding="mbcs")
         run([exe, "@" + str(rsp)], work / f"{step}.log", project, env)
 
-    flags = ("/c /Z7 /nologo /W4 /WX- /O2 /Ob2 /Oi /Ot /Oy- /GF /Gm- /MT /GS- /Gy "
+    flags = ("/c /Z7 /nologo /WX- /O2 /Oi /Ot /Oy- /GF /Gm- /MT /GS- /Gy "
              "/fp:fast /Zc:wchar_t /Zc:forScope /GR /Gd /analyze- /FC").split()
+    flags += ["/W3", "/Ob1", "/Zc:inline"] if modern else ["/W4", "/Ob2"]
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
     if name == "client":
@@ -136,7 +159,7 @@ def build(name, spec, out, tools, jobs):
         options.append("/TC" if name == "bzip2" or mode == "/TC" else "/TP")
         if mode.startswith(("create:", "use:")):
             action, header = mode.split(":")
-            options += [f'/Y{action[0]}"{header}"', f'/Fp"{work / header}.pch"']
+            options += [f'/Y{action[0]}"{header}"', f'/Fp"{work / Path(header).name}.pch"']
         elif mode == "windows-sdk":
             # DeviceTopology.h needs the matching Windows 7 ksmedia.h ahead of DirectX 9.
             options += [f'/I"{VC / "include"}"', f'/I"{WIN / "Include"}"']
@@ -148,7 +171,7 @@ def build(name, spec, out, tools, jobs):
         elif mode and mode != "/TC":
             raise RuntimeError(f"Unknown compilation mode {mode}")
         print(f"  Compiling {len(batch)} source(s) {mode}".rstrip())
-        invoke(f"compile-{i}", VC / "bin/cl.exe", flags + options + includes + batch)
+        invoke(f"compile-{i}", compiler, flags + options + includes + batch)
 
     libraries = [out / "lib" / s[1:] if s.startswith("@") else ROOT / s for s in spec.get("libraries", [])]
     inputs = objects + [f'"{p}"' for p in libraries]
@@ -182,7 +205,9 @@ def build(name, spec, out, tools, jobs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=TARGETS, action="append", help="repeat to select multiple targets")
+    parser.add_argument("--target", choices=TARGETS + ("vphysics",), action="append",
+                        help="repeat to select multiple targets")
+    parser.add_argument("--with-physics", action="store_true", help="also build the optional VPhysics wrapper")
     parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true", help="check inputs without compiling")
     parser.add_argument("--game-dir", type=Path, help="custom installation to compare against Steam")
@@ -193,12 +218,18 @@ def main():
     if not 1 <= args.jobs <= 64:
         parser.error("--jobs must be between 1 and 64")
     targets = list(dict.fromkeys(args.target or TARGETS))
+    if args.with_physics and "vphysics" not in targets:
+        targets.append("vphysics")
     tools = find_tools()
     needed = [tools / "link.exe", tools / "lib.exe", tools / "cl.exe", VC / "bin/cl.exe",
               VC / "include/stdio.h", VC / "lib/libcmt.lib", WIN / "Include/windows.h",
               WIN / "Lib/kernel32.lib"]
     if "client" in targets:
         needed.append(ZIG)
+    if "vphysics" in targets:
+        needed += [DONOR / "vphysics/main.cpp", DONOR / "tier1/interface.cpp",
+                   DONOR / "mathlib/mathlib_base.cpp", KITS / "Include" / SDK10 / "ucrt/stdio.h",
+                   KITS / "Lib" / SDK10 / "um/x86/kernel32.lib"]
     if "tier0" in targets:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     if {"client", "server"}.intersection(targets):
@@ -247,11 +278,14 @@ def main():
                 build(name, specs[name], out, tools, args.jobs)
             built.add(lib)
         print(f"Building {target}")
-        build(target, specs[target], out, tools, args.jobs)
+        if target == "vphysics":
+            build_physics(out)
+        else:
+            build(target, specs[target], out, tools, args.jobs)
     inventory.write_build(out, targets, specs, [lib[1:] for lib in built])
     if args.game_dir:
         inventory.compare(out, args.game_dir, args.steam_dir)
-    if set(targets) == set(TARGETS):
+    if set(targets).issuperset(TARGETS):
         pointer = out / "latest.txt"
         pointer.write_text(out.name + "\n", encoding="ascii")
         pointer.replace(OUT / "latest.txt")
