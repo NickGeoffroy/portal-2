@@ -45,7 +45,6 @@
     "winmm.lib"
   ],
   "libraries": [
-    "dx9sdk/lib/d3dx9.lib",
     "@interfaces.lib",
     "@mathlib.lib",
     "@shaderlib.lib",
