@@ -77,7 +77,7 @@
     "@blobulator.lib",
     "@meshutils.lib",
     "@puzzlemaker_lib.lib",
-    "lib/public/vpklib.lib",
+    "@vpklib.lib",
     "@bitmap.lib",
     "@bonesetup.lib",
     "@choreoobjects.lib",
