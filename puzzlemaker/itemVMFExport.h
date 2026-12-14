@@ -260,6 +260,9 @@ class CQP2EditorViewport
 	void ZeroKineticMotion();
 	void ApplyKineticFlickDecay( float, float, QVector2D & );
 	void UpdateAnimatedMotion();
+	bool ShadowsEnabled();
+	void EnableShadowMap( bool, int );
+	void EnableFog( bool );
 	void ApplyMainCameraMatrix();
 	void ApplyShadowCameraMatrix();
 	void DrawCameraFrustum( Camera_t *, float, float, const QColor & );

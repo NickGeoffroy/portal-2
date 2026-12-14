@@ -74,3 +74,60 @@ void CQP2EditorViewport::EndRenderPass()
 	m_renderPass = RenderPass_t( -1 );
 	m_allowedGeometry = 0;
 }
+
+void glEnable( int );
+void glDisable( int );
+void glFogi( unsigned, unsigned );
+void glFogfv( unsigned, float * );
+void glFogf( unsigned, float );
+
+bool CQP2EditorViewport::ShadowsEnabled()
+{
+	return m_shadowCamera.width != 0;
+}
+
+void CQP2EditorViewport::EnableShadowMap( bool enabled, int size )
+{
+	m_shadowCamera.width = m_shadowCamera.height = enabled ? size : 0;
+}
+
+void CQP2EditorViewport::EnableFog( bool items )
+{
+	// These are the editor renderer's packed command IDs.
+	const unsigned fog = 0x5f474f46, mode = 0x444d4746, color = 0x4c434746;
+	const unsigned density = 0x4e444746, start = 0x54534746, end = 0x44454746;
+	if ( !m_fogMode || ( items && !m_itemFog ) )
+	{
+		glDisable( fog );
+		return;
+	}
+
+	const float distance = cameraDistance * m_zoomScale;
+	switch ( m_fogMode )
+	{
+	case 1:
+	{
+		const auto tint = QColor( 229, 233, 230, 255 ).lighter( items ? 80 : 23 );
+		float rgba[] = { tint.redF(), tint.greenF(), tint.blueF(), 1 };
+		glFogi( mode, 0x524e494c ); // Linear
+		glFogfv( color, rgba );
+		glFogf( start, distance - 3 );
+		glFogf( end, distance + 30 );
+		break;
+	}
+	case 2:
+		glFogi( mode, 0x5f505845 ); // Exponential
+		glFogf( density, 0.15f );
+		glFogf( start, distance - 5 );
+		glFogf( end, distance + 320 );
+		break;
+	case 3:
+		glFogi( mode, 0x32505845 ); // Exponential squared
+		glFogf( start, distance - 500 );
+		glFogf( end, distance + 320 );
+		break;
+	default:
+		return;
+	}
+	glEnable( fog );
+}

@@ -2103,16 +2103,6 @@ L386_10:
     popl %ecx
     retl
 
-.section .text,"xr",discard,"?ShadowsEnabled@CQP2EditorViewport@@AAE_NXZ"
-.p2align 4
-.def "?ShadowsEnabled@CQP2EditorViewport@@AAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?ShadowsEnabled@CQP2EditorViewport@@AAE_NXZ"
-"?ShadowsEnabled@CQP2EditorViewport@@AAE_NXZ":
-    xorl %eax, %eax
-    cmpl %eax, 0x140(%ecx)
-    setneb %al
-    retl
-
 .section .text,"xr",discard,"?IsMarkedAsDeleted@CEditorItemConnection@@QAE_NXZ"
 .p2align 4
 .def "?IsMarkedAsDeleted@CEditorItemConnection@@QAE_NXZ"; .scl 2; .type 32; .endef
@@ -3323,22 +3313,6 @@ L467_a4c:
 .globl "__real@bf800000"
 "__real@bf800000":
     .byte 0x00, 0x00, 0x80, 0xbf
-
-.section .text,"xr",one_only,"?EnableShadowMap@CQP2EditorViewport@@AAEX_NH@Z"
-.p2align 4
-.def "?EnableShadowMap@CQP2EditorViewport@@AAEX_NH@Z"; .scl 2; .type 32; .endef
-.globl "?EnableShadowMap@CQP2EditorViewport@@AAEX_NH@Z"
-"?EnableShadowMap@CQP2EditorViewport@@AAEX_NH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movzbl 8(%ebp), %eax
-    negl %eax
-    sbbl %eax, %eax
-    andl 0xc(%ebp), %eax
-    movl %eax, 0x144(%ecx)
-    movl %eax, 0x140(%ecx)
-    popl %ebp
-    retl $8
 
 .section .text,"xr",one_only,"?DrawHandleSelection36Way@CQP2EditorViewport@@AAEXABVQVector3D@@ABVIntVector3D@@@Z"
 .p2align 4
@@ -5554,133 +5528,6 @@ L898_63:
 .globl "__real@43160000"
 "__real@43160000":
     .byte 0x00, 0x00, 0x16, 0x43
-
-.section .text,"xr",one_only,"?EnableFog@CQP2EditorViewport@@AAEX_N@Z"
-.p2align 4
-.def "?EnableFog@CQP2EditorViewport@@AAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?EnableFog@CQP2EditorViewport@@AAEX_N@Z"
-"?EnableFog@CQP2EditorViewport@@AAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x14, %esp
-    pushl %esi
-    movl %ecx, %esi
-    pushl %edi
-    movl 0x39c(%esi), %edi
-    testl %edi, %edi
-    je L911_1b0
-    movb 8(%ebp), %al
-    testb %al, %al
-    je L911_2c
-    cmpb $0, 0x3a0(%esi)
-    je L911_1b0
-L911_2c:
-    movzbl %al, %eax
-    negl %eax
-    sbbl %eax, %eax
-    andl $0x39, %eax
-    addl $0x17, %eax
-    pushl %eax
-    leal -4(%ebp), %ecx
-    pushl %ecx
-    leal 8(%ebp), %ecx
-    movl $0xffe6e9e5, 8(%ebp)
-    calll "?lighter@QColor@@QBE?AV1@H@Z"
-    movl -4(%ebp), %eax
-    movss "__real@3b808081", %xmm0
-    movzbl -2(%ebp), %ecx
-    xorps %xmm1, %xmm1
-    movzbl %al, %edx
-    cvtsi2ssl %edx, %xmm1
-    mulss %xmm0, %xmm1
-    movss %xmm1, -0x14(%ebp)
-    movzbl %ah, %eax
-    xorps %xmm1, %xmm1
-    cvtsi2ssl %eax, %xmm1
-    mulss %xmm0, %xmm1
-    movss %xmm1, -0x10(%ebp)
-    xorps %xmm1, %xmm1
-    cvtsi2ssl %ecx, %xmm1
-    mulss %xmm0, %xmm1
-    movss "__real@3f800000", %xmm0
-    movl %edi, %eax
-    decl %eax
-    movss %xmm1, -0xc(%ebp)
-    movss %xmm0, -8(%ebp)
-    je L911_136
-    decl %eax
-    je L911_d5
-    decl %eax
-    jne L911_1bd
-    pushl $0x32505845
-    pushl $0x444d4746
-    calll "?glFogi@@YAXII@Z"
-    movss 0x20(%esi), %xmm0
-    mulss 0x14(%esi), %xmm0
-    subss "__real@43fa0000", %xmm0
-    jmp L911_110
-L911_d5:
-    pushl $0x5f505845
-    pushl $0x444d4746
-    calll "?glFogi@@YAXII@Z"
-    movss "__real@3e19999a", %xmm0
-    addl $4, %esp
-    movss %xmm0, (%esp)
-    pushl $0x4e444746
-    calll "?glFogf@@YAXIM@Z"
-    movss 0x20(%esi), %xmm0
-    mulss 0x14(%esi), %xmm0
-    subss "__real@40a00000", %xmm0
-L911_110:
-    addl $4, %esp
-    movss %xmm0, (%esp)
-    pushl $0x54534746
-    calll "?glFogf@@YAXIM@Z"
-    movss 0x20(%esi), %xmm0
-    mulss 0x14(%esi), %xmm0
-    addss "__real@43a00000", %xmm0
-    jmp L911_189
-L911_136:
-    pushl $0x524e494c
-    pushl $0x444d4746
-    calll "?glFogi@@YAXII@Z"
-    leal -0x14(%ebp), %edx
-    pushl %edx
-    pushl $0x4c434746
-    calll "?glFogfv@@YAXIPAM@Z"
-    movss 0x20(%esi), %xmm0
-    mulss 0x14(%esi), %xmm0
-    subss "__real@40400000", %xmm0
-    addl $0xc, %esp
-    movss %xmm0, (%esp)
-    pushl $0x54534746
-    calll "?glFogf@@YAXIM@Z"
-    movss 0x20(%esi), %xmm0
-    mulss 0x14(%esi), %xmm0
-    addss "__real@41f00000", %xmm0
-L911_189:
-    addl $4, %esp
-    movss %xmm0, (%esp)
-    pushl $0x44454746
-    calll "?glFogf@@YAXIM@Z"
-    pushl $0x5f474f46
-    calll "?glEnable@@YAXH@Z"
-    addl $0xc, %esp
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
-L911_1b0:
-    pushl $0x5f474f46
-    calll "?glDisable@@YAXH@Z"
-    addl $4, %esp
-L911_1bd:
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
 
 .section .rdata,"dr",discard,"__real@41f00000"
 .p2align 2
