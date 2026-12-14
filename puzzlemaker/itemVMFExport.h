@@ -213,6 +213,9 @@ class CQP2EditorViewport
 	float GetMouseDistanceRelativeToPoint( const QPoint &, const QVector3D &, const QVector3D &, const IntVector3D & );
 	void Draw3DScene( RenderPass_t );
 	void Draw2DBackdropRadial();
+	int HighlightDashPixels( bool );
+	void DrawFaceHighlight( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
+	void DrawBoundingQuadsInner( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
 	unsigned RandMaterial( bool );
 	bool RandDK();
 	QColor SetSurfaceColor( const IntVector3D &, Orientation_t, const QColor &, const QColor &, bool );

@@ -143,3 +143,38 @@ QColor CQP2EditorViewport::SetSurfaceColor( const IntVector3D &cell, Orientation
 		color = color.lighter( int( 100 * ( light ? ShadowTweaks::flDimLight : ShadowTweaks::flDimDark ) ) );
 	return color;
 }
+
+int CQP2EditorViewport::HighlightDashPixels( bool dotted )
+{
+	if ( !dotted ) return 0;
+	const float pixels = 8 - GetZoomFactor() / maxCameraDistance * 5;
+	return int( pixels < 0 ? pixels - 0.5f : pixels + 0.5f );
+}
+
+void CQP2EditorViewport::DrawBoundingQuadsInner( const QVector3D &low, const QVector3D &high,
+	const QColor &color, float pad, int width, bool dotted )
+{
+	DrawLineAABB( low, high, color, pad, width, HighlightDashPixels( dotted ) );
+}
+
+void CQP2EditorViewport::DrawFaceHighlight( const QVector3D &low, const QVector3D &high,
+	const QColor &color, float pad, int width, bool dotted )
+{
+	const int side = g_TestChamber.m_carat.GetCurrentCarat().m_planeSide;
+	if ( unsigned( side ) >= ORIENTATION_COUNT ) return;
+	// Expand within the selected plane. Preserve the starting corner for dotted loops.
+	QVector3D margin( pad, pad, pad );
+	margin.v[side % 3] = 0;
+	const auto a = low - margin, b = high + margin;
+	static const int corners[6][4] = {
+		{ 0, 2, 6, 4 }, { 1, 0, 4, 5 }, { 0, 1, 3, 2 },
+		{ 1, 5, 7, 3 }, { 2, 3, 7, 6 }, { 4, 6, 7, 5 }
+	};
+	QVector3D points[4];
+	for ( int i = 0; i < 4; ++i )
+	{
+		const int bits = corners[side][i];
+		points[i] = QVector3D( bits & 1 ? b.x() : a.x(), bits & 2 ? b.y() : a.y(), bits & 4 ? b.z() : a.z() );
+	}
+	DrawLineLoop( points[0], points[1], points[2], points[3], color, width, HighlightDashPixels( dotted ) );
+}
