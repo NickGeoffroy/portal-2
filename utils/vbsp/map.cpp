@@ -3498,6 +3498,29 @@ void CMapFile::MergeIOProxy( InstanceConnections_t *pSource )
 		RemoveList[ i ]->key[ 0 ] = 0;
 		RemoveList[ i ]->value[ 0 ] = 0;
 	}
+
+	// An unnumbered ProxyRelay is an instance output placeholder. Connected
+	// outputs now use OnProxyRelayN. Discard only unused links to this proxy.
+	const char *pProxyName = ValueForKey( io_proxy_entity, "targetname" );
+	if ( !pProxyName[0] )
+		return;
+
+	FOR_EACH_VEC( pSource->entities, i )
+	{
+		for ( epair_t *ep = pSource->entities[i]->epairs; ep; ep = ep->next )
+		{
+			if ( Q_strnicmp( ep->key, "On", 2 ) != 0 )
+				continue;
+
+			CUtlString target, input;
+			if ( ParseEntityIOString( ep->value, &target, &input, NULL, NULL, NULL ) &&
+				 !Q_stricmp( target.Get(), pProxyName ) && !Q_stricmp( input.Get(), "ProxyRelay" ) )
+			{
+				ep->key[0] = 0;
+				ep->value[0] = 0;
+			}
+		}
+	}
 }
 
 //-----------------------------------------------------------------------------
