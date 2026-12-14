@@ -29,7 +29,7 @@ TARGETS = (
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
     "materialsystem", "shaderapidx9", "stdshader_dbg", "stdshader_dx9",
     "tier0", "vscript", "serverbrowser", "vbsp", "vrad", "vrad_dll", "vvis", "vvis_dll",
-    "dedicated",
+    "dedicated", "srcds",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
@@ -186,14 +186,15 @@ def build(name, spec, out, tools, jobs):
         invoke("archive", tools / "lib.exe",
                ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + inputs)
         return
-    dest = out / ("portal2/bin" if name in ("client", "server") else "bin")
-    dest.mkdir(parents=True, exist_ok=True)
-    executable = spec.get("executable", False)
-    product = dest / (name + (".exe" if executable else ".dll"))
+    product = out / inventory.product_path(name, spec)
+    product.parent.mkdir(parents=True, exist_ok=True)
     link = ("/INCREMENTAL:NO /NOLOGO /NODEFAULTLIB:LIBC /NODEFAULTLIB:LIBCD "
             "/NODEFAULTLIB:LIBCMTD /MANIFEST:NO /DEBUG /OPT:REF "
             "/OPT:ICF /TLBID:1 /DYNAMICBASE /NXCOMPAT /MACHINE:X86 /SAFESEH").split()
-    link += ["/SUBSYSTEM:CONSOLE"] if executable else ["/DLL", "/SUBSYSTEM:WINDOWS"]
+    if spec.get("executable"):
+        link.append("/SUBSYSTEM:" + spec.get("subsystem", "CONSOLE"))
+    else:
+        link += ["/DLL", "/SUBSYSTEM:WINDOWS"]
     link += [f'/OUT:"{product}"', f'/PDB:"{work / name}.pdb"', f'/MAP:"{work / name}.map"',
              f'/IMPLIB:"{out / "lib" / name}.lib"', f'/LIBPATH:"{ROOT / "lib/common"}"',
              f'/LIBPATH:"{ROOT / "lib/public"}"']

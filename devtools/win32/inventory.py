@@ -17,16 +17,18 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def product_path(name, spec):
+    folder = spec.get("output_dir", "portal2/bin" if name in ("client", "server") else "bin")
+    return Path(folder) / (name + (".exe" if spec.get("executable") else ".dll"))
+
+
 def write_build(out, targets, specs, static):
     # Use only the requested products, never intermediate libraries or old runs.
     rows = []
     for name in targets:
-        folder = "portal2/bin" if name in ("client", "server") else "bin"
         executable = specs[name].get("executable", False)
-        if executable:
-            rows.append(("Built EXE", f"{folder}/{name}.exe", name))
-        else:
-            rows.append(("Built DLL", f"{folder}/{name}.dll", name))
+        kind = "Built EXE" if executable else "Built DLL"
+        rows.append((kind, product_path(name, specs[name]).as_posix(), name))
         if not executable or (out / "lib" / f"{name}.lib").is_file():
             rows.append(("Import library", f"lib/{name}.lib", name))
     for filename in sorted(static):
