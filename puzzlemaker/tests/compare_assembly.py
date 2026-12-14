@@ -347,6 +347,11 @@ def compare(name):
     if name == "viewport":
         owners["viewportcamera.obj"].add(
             "?GetShadowMapParams@CQP2EditorViewport@@AAE_NAAVQMatrix4x4@@AAVQVector3D@@111AAM22AAVQColor@@@Z")
+        projection = {k for k in old.public() if re.match(
+            r"\?(ProjectPointToScreen|ComputePixelWidthAtPoint|GetMouseOnPlaneModelSpace|GetDraggingPosition|"
+            r"GetMouseDistanceRelativeToPoint)@CQP2EditorViewport@@", k)}
+        assert len(projection) == 5
+        owners["viewportprojection.obj"] = projection
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)

@@ -145,6 +145,7 @@ class QCursor;
 class QWidget;
 class QEvent;
 class QMouseEvent;
+class QPoint;
 class QWheelEvent;
 class QContextMenuEvent;
 class CQP2EditorViewport
@@ -154,6 +155,9 @@ class CQP2EditorViewport
 	bool InitializeCursors();
 	void SetDirectionalCursor( const IntVector3D & );
 	void SetExtrudeCursor();
+	QVector3D GetMouseOnPlaneModelSpace( const QPoint &, const QVector3D &, const QVector3D & ) const;
+	QVector3D GetDraggingPosition( const QPoint &, const QVector3D &, const IntVector3D & );
+	float GetMouseDistanceRelativeToPoint( const QPoint &, const QVector3D &, const QVector3D &, const IntVector3D & );
 	QVector<QCursor> &Cursors();
 
 	void DragOrbitStart( bool background );
