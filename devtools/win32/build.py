@@ -25,6 +25,7 @@ TARGETS = (
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
     "materialsystem", "shaderapidx9", "stdshader_dbg", "stdshader_dx9",
+    "tier0",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
@@ -48,6 +49,14 @@ def find_tools():
     return vc / "Tools/MSVC" / version / "bin/Hostx64/x86"
 
 
+def resource_compiler():
+    kits = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10/bin"
+    compilers = sorted(kits.glob("10.*/x86/rc.exe"), reverse=True)
+    if not compilers:
+        raise RuntimeError("The Windows 10 SDK x86 resource compiler (rc.exe) is required")
+    return compilers[0]
+
+
 def run(args, log, cwd=ROOT, env=None):
     with log.open("wb") as stream:
         result = sp.run(args, cwd=cwd, env=env, stdout=stream, stderr=sp.STDOUT)
@@ -60,12 +69,14 @@ def run(args, log, cwd=ROOT, env=None):
 
 def generate(folder, targets):
     scripts = [ROOT / s for t in targets for s in SCRIPTS.get(t, [])]
-    if not scripts:
-        return
     folder.mkdir()
-    run([PROTOC, "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
-         f"--cpp_out={folder}", "gcsdk/steammessages.proto", "game/shared/base_gcmessages.proto"],
-        folder / "protoc.log")
+    if "tier0" in targets:
+        run([resource_compiler().with_name("mc.exe"), "-um", "-z", "ValveETWProviderEvents",
+             ROOT / "tier0/valveetwprovider.man"], folder / "mc.log", folder)
+    if {"client", "server"}.intersection(targets):
+        run([PROTOC, "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
+             f"--cpp_out={folder}", "gcsdk/steammessages.proto", "game/shared/base_gcmessages.proto"],
+            folder / "protoc.log")
     for src in scripts:
         data = src.read_bytes() + b"\0"
         with (folder / f"{src.stem}_nut.h").open("w", encoding="ascii") as f:
@@ -136,6 +147,12 @@ def build(name, spec, out, tools, jobs):
 
     libraries = [out / "lib" / s[1:] if s.startswith("@") else ROOT / s for s in spec.get("libraries", [])]
     inputs = objects + [f'"{p}"' for p in libraries]
+    if "resource" in spec:
+        res = work / f"{name}.res"
+        run([resource_compiler(), "/nologo", "/l", "0x409", "/D", "NDEBUG",
+             "/i", out / "generated", "/fo", res, ROOT / spec["resource"]],
+            work / "resource.log", project, env)
+        inputs.insert(0, f'"{res}"')
     if name not in TARGETS:
         invoke("archive", tools / "lib.exe",
                ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + inputs)
@@ -175,7 +192,9 @@ def main():
               WIN / "Lib/kernel32.lib"]
     if "client" in targets:
         needed.append(ZIG)
-    if any(t in SCRIPTS for t in targets):
+    if "tier0" in targets:
+        needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
+    if {"client", "server"}.intersection(targets):
         needed += [PROTOC, ROOT / "gcsdk/steammessages.proto", ROOT / "game/shared/base_gcmessages.proto",
                    ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto"]
     specs = {}
@@ -189,6 +208,8 @@ def main():
             continue
         spec = json.loads((HERE / f"{name}.json").read_text())
         specs[name] = spec
+        if "resource" in spec:
+            needed += [resource_compiler(), ROOT / spec["resource"]]
         queue.extend(Path(lib[1:]).stem for lib in spec.get("libraries", []) if lib.startswith("@"))
         for item in spec["sources"] + spec.get("libraries", []) + SCRIPTS.get(name, []):
             if not item.startswith("@"):
