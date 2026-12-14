@@ -246,11 +246,17 @@ void CMatLightmaps::CleanupLightmaps()
 	// delete old lightmap pages
 	if( m_pLightmapPages )
 	{
-		int i;
-		for( i = 0; i < GetNumLightmapPages(); i++ )
+		// Released pages retain their dimensions for restore, but no longer
+		// own textures. Pages allocated during device loss have no handles yet.
+		if ( m_eLightmapsState == STATE_DEFAULT )
 		{
-			g_pShaderAPI->DeleteTexture( m_LightmapPageTextureHandles[i] );
+			for ( int i = 0; i < m_LightmapPageTextureHandles.Count(); ++i )
+			{
+				if ( m_LightmapPageTextureHandles[i] != INVALID_SHADERAPI_TEXTURE_HANDLE )
+					g_pShaderAPI->DeleteTexture( m_LightmapPageTextureHandles[i] );
+			}
 		}
+		m_LightmapPageTextureHandles.RemoveAll();
 		delete [] m_pLightmapPages;
 		m_pLightmapPages = 0;
 	}
@@ -467,6 +473,7 @@ void CMatLightmaps::AllocateLightmapTexture( int lightmap )
 	}
 
 	m_LightmapPageTextureHandles.EnsureCount( lightmap + 1 );
+	m_LightmapPageTextureHandles[lightmap] = INVALID_SHADERAPI_TEXTURE_HANDLE;
 
 	char debugName[256];
 	Q_snprintf( debugName, sizeof( debugName ), "[lightmap %d]", lightmap );
@@ -539,12 +546,10 @@ void CMatLightmaps::AllocateLightmapTexture( int lightmap )
 		break;
 
 	case STATE_RELEASED:
-		// Not assigned m_LightmapPageTextureHandles[lightmap];
 		DevMsg( "AllocateLightmapTexture(%d) in released lightmap state (STATE_RELEASED), delayed till \"Restore\".\n", lightmap );
 		return;
 
 	default:
-		// Not assigned m_LightmapPageTextureHandles[lightmap];
 		Warning( "AllocateLightmapTexture(%d) in unknown lightmap state (%d), skipped.\n", lightmap, m_eLightmapsState );
 		Assert( !"AllocateLightmapTexture(?) in unknown lightmap state (?)" );
 		return;
@@ -605,9 +610,11 @@ void CMatLightmaps::ReleaseLightmapPages()
 		return;
 	}
 
-	for( int i = 0; i < GetNumLightmapPages(); i++ )
+	for ( int i = 0; i < m_LightmapPageTextureHandles.Count(); ++i )
 	{
-		g_pShaderAPI->DeleteTexture( m_LightmapPageTextureHandles[i] );
+		if ( m_LightmapPageTextureHandles[i] != INVALID_SHADERAPI_TEXTURE_HANDLE )
+			g_pShaderAPI->DeleteTexture( m_LightmapPageTextureHandles[i] );
+		m_LightmapPageTextureHandles[i] = INVALID_SHADERAPI_TEXTURE_HANDLE;
 	}
 
 	GetMaterialSystem()->GetPaintmaps()->ReleasePaintmaps();
