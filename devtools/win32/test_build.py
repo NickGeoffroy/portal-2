@@ -24,14 +24,14 @@ class DependencyTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Circular dependency on a"):
             build.build_order(["a"], specs)
 
-    def test_manifests_use_available_builds(self):
+    def test_manifests_build_all_project_libraries(self):
         manifests = {p.stem: json.loads(p.read_text(encoding="utf-8"))
                      for p in build.HERE.glob("*.json")}
-        available = set(manifests) | set(build.HELPERS)
+        available = set(manifests) | set(build.HELPERS) | {"jpeglib_mfc"}
+        generated = {f"@{name}.lib" for name in available}
         for target, spec in manifests.items():
             for path in spec.get("libraries", []):
-                if Path(path).stem in available:
-                    self.fail(f"{target} uses {path} despite a local build recipe")
+                self.assertIn(path, generated, f"{target} needs a build recipe for {path}")
 
 
 class ImportLibraryTest(unittest.TestCase):

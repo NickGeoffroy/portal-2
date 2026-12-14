@@ -65,6 +65,8 @@ def audit(out):
     work.mkdir()
     with (out / inventory.REPORT).open(encoding="utf-8-sig", newline="") as stream:
         inputs = [row for row in csv.DictReader(stream) if row["Kind"] == "Precompiled input"]
+    if not inputs:
+        print("No precompiled repository libraries in this build. No omission tests needed.")
     links = {f.parent.name: f.read_text(encoding="mbcs").splitlines()
              for f in out.glob("*/link.rsp")}
     baselines = {}
