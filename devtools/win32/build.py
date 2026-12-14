@@ -127,11 +127,13 @@ def build(name, spec, out, tools, jobs):
         print(f"  Compiling {len(batch)} source(s) {mode}".rstrip())
         invoke(f"compile-{i}", VC / "bin/cl.exe", flags + options + includes + batch)
 
+    libraries = [out / "lib" / s[1:] if s.startswith("@") else ROOT / s for s in spec.get("libraries", [])]
+    inputs = objects + [f'"{p}"' for p in libraries]
     if name not in TARGETS:
         invoke("archive", tools / "lib.exe",
-               ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + objects)
+               ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + inputs)
         return
-    dest = out / ("bin" if name == "engine" else "portal2/bin")
+    dest = out / ("portal2/bin" if name in ("client", "server") else "bin")
     dest.mkdir(parents=True, exist_ok=True)
     dll = dest / f"{name}.dll"
     link = ("/DLL /INCREMENTAL:NO /NOLOGO /NODEFAULTLIB:LIBC /NODEFAULTLIB:LIBCD "
@@ -143,9 +145,7 @@ def build(name, spec, out, tools, jobs):
     if name == "engine":
         link += ["/NODEFAULTLIB:msvcrt.lib", f'/LIBPATH:"{ROOT / "lib/common/vc7"}"',
                  f'/LIBPATH:"{ROOT / "dx9sdk/lib"}"']
-    libraries = [out / "lib" / s[1:] if s.startswith("@") else ROOT / s for s in spec["libraries"]]
-    invoke("link", tools / "link.exe",
-           link + spec["system_libraries"] + objects + [f'"{p}"' for p in libraries])
+    invoke("link", tools / "link.exe", link + spec["system_libraries"] + inputs)
     print(f"  Linked {dll}")
 
 
