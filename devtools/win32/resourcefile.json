@@ -1,0 +1,35 @@
+{
+  "project": "resourcefile",
+  "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_LIB",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "_DLL_EXT=.dll",
+    "LIBNAME=resourcefile",
+    "BINK_VIDEO",
+    "AVI_VIDEO",
+    "WMV_VIDEO",
+    "_EXTERNAL_DLL_EXT=.dll",
+    "VPCGAMECAPS=PORTAL2",
+    "SOURCE1=1",
+    "VPCGAME=portal2"
+  ],
+  "sources": [
+    "common/debug_lib_check.cpp",
+    "resourcefile/resourcedictionary.cpp",
+    "resourcefile/resourcefile.cpp",
+    "resourcefile/resourceintrospection.cpp",
+    "resourcefile/resourcestream.cpp"
+  ]
+}
