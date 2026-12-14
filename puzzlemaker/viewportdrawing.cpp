@@ -1,5 +1,6 @@
 #include "render_utils.h"
 #include "materialsystem/imaterialsystem.h"
+#include <stdlib.h>
 
 void qglColor( const QColor & );
 void glVertex3f( float, float, float );
@@ -53,4 +54,45 @@ void CQP2EditorViewport::Draw2DTriangleFilled( int x1, int y1, int x2, int y2, i
 	glVertex3f( float( x2 ), float( m_nCurHeight - y2 ), 0 );
 	glVertex3f( float( x3 ), float( m_nCurHeight - y3 ), 0 );
 	glEnd();
+}
+
+void glPushMatrix();
+void glPopMatrix();
+void glTranslatef( float, float, float );
+
+static void BeginPixelLines( int count )
+{
+	glPushMatrix();
+	glTranslatef( 0.5f, 0.5f, 0 );
+	glBeginLines( count, 1 );
+}
+
+void CQP2EditorViewport::Draw2DLine( int x1, int y1, int x2, int y2, const QColor &color )
+{
+	BeginPixelLines( 1 );
+	DrawLine( QVector3D( float( x1 ), float( m_nCurHeight - y1 ), 0 ),
+		QVector3D( float( x2 ), float( m_nCurHeight - y2 ), 0 ), color );
+	glEnd();
+	glPopMatrix();
+}
+
+void CQP2EditorViewport::Draw2DBoxOutline( int x, int y, int width, int height, const QColor &color )
+{
+	const float left = float( x ), right = float( x + width );
+	const float top = float( m_nCurHeight - y ), bottom = float( m_nCurHeight - y - height );
+	const QVector3D corners[] = { { left, bottom, 0 }, { right, bottom, 0 }, { right, top, 0 }, { left, top, 0 } };
+	BeginPixelLines( 4 );
+	for ( int i = 0; i < 4; ++i ) DrawLine( corners[i], corners[( i + 1 ) % 4], color );
+	glEnd();
+	glPopMatrix();
+}
+
+void CQP2EditorViewport::Draw2DLineThickAxisAligned( int x1, int y1, int x2, int y2, int thickness, const QColor &color )
+{
+	const int x = ( x1 < x2 ? x1 : x2 ) - thickness / 2;
+	const int y = ( y1 < y2 ? y1 : y2 ) - thickness / 2;
+	int width = abs( x2 - x1 ), height = abs( y2 - y1 );
+	if ( !width ) width = thickness;
+	else if ( !height ) height = thickness;
+	Draw2DQuadFilled( x, y, width, height, color );
 }
