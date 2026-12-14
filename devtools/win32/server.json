@@ -70,7 +70,7 @@
     "@bitmap.lib",
     "@bonesetup.lib",
     "@choreoobjects.lib",
-    "lib/public/dmxloader.lib",
+    "@dmxloader.lib",
     "@gcsdk.lib",
     "@interfaces.lib",
     "@libprotobuf.lib",

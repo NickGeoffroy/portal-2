@@ -81,7 +81,7 @@
     "@bitmap.lib",
     "@bonesetup.lib",
     "@choreoobjects.lib",
-    "lib/public/dmxloader.lib",
+    "@dmxloader.lib",
     "@gcsdk.lib",
     "@interfaces.lib",
     "lib/common/jpeglib.lib",

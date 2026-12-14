@@ -44,7 +44,7 @@
     "user32.lib"
   ],
   "libraries": [
-    "lib/public/dmxloader.lib",
+    "@dmxloader.lib",
     "@interfaces.lib",
     "@mathlib.lib",
     "lib/public/steam_api.lib",

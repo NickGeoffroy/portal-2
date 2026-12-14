@@ -43,7 +43,7 @@
   ],
   "libraries": [
     "@bitmap.lib",
-    "lib/public/dmxloader.lib",
+    "@dmxloader.lib",
     "@interfaces.lib",
     "lib/win32/release/libcef.lib",
     "lib/win32/release/libcef_dll_wrapper.lib",

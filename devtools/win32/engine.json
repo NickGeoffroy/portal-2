@@ -67,7 +67,7 @@
     "lib/common/binkw32.lib",
     "@bitmap.lib",
     "@bzip2.lib",
-    "lib/public/dmxloader.lib",
+    "@dmxloader.lib",
     "dx9sdk/lib/dsound.lib",
     "dx9sdk/lib/dxguid.lib",
     "@interfaces.lib",
