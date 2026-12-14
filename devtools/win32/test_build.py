@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -5,6 +6,19 @@ from unittest.mock import patch
 
 import audit_libraries
 import build
+
+
+class PhysicsSourcesTest(unittest.TestCase):
+    def test_pinned_wrapper_sources(self):
+        manifest = list(build.physics_sources())
+        self.assertEqual(len(manifest), len(dict(manifest)))
+        self.assertEqual(sum(name.endswith(".cpp") for name, _ in manifest), 44)
+        self.assertEqual(sum(name.endswith(".h") for name, _ in manifest), 128)
+        self.assertTrue({"LICENSE", "thirdpartylegalnotices.txt"} <= dict(manifest).keys())
+        for name, digest in manifest:
+            with self.subTest(name=name):
+                data = (build.PHYSICS_SOURCES / name).read_bytes().replace(b"\r\n", b"\n")
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
 
 
 class DependencyTest(unittest.TestCase):

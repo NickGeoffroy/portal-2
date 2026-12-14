@@ -1,5 +1,5 @@
 param(
-    [string]$SourceEngineRoot = (Join-Path $PSScriptRoot '..\..\source-engine'),
+    [string]$SourceEngineRoot = $env:PORTAL2_SOURCE_ENGINE,
     [string]$PortalInstall = 'C:\Portal2',
     [string]$WindowsSdkVersion = '10.0.19041.0',
     [switch]$PortalCollision,
@@ -15,6 +15,7 @@ $ErrorActionPreference = 'Stop'
 if ($PortalPrediction) { $PortalDynamics = $true }
 if ($PortalDynamics) { $PortalCollision = $true }
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+if (!$SourceEngineRoot) { $SourceEngineRoot = Join-Path $repo 'thirdparty\source-engine-vphysics' }
 $donor = (Resolve-Path -LiteralPath $SourceEngineRoot).Path
 if ($BuildOnly) {
     if (!$LibraryDirectory) { throw 'BuildOnly requires the five physics libraries and the Tier0 and VStdLib import libraries.' }

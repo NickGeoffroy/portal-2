@@ -22,7 +22,8 @@ ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).res
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
 GC_SCHEMA = ROOT / "game/gc/portal2/portal2_gcschema.sch"
-DONOR = Path(os.environ.get("PORTAL2_SOURCE_ENGINE", ROOT.parent / "source-engine")).resolve()
+PHYSICS_SOURCES = ROOT / "thirdparty/source-engine-vphysics"
+DONOR = Path(os.environ.get("PORTAL2_SOURCE_ENGINE") or PHYSICS_SOURCES).resolve()
 SDK10 = "10.0.19041.0"
 KITS = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10"
 TARGETS = (
@@ -182,6 +183,12 @@ def helper(name, out):
         args += ["-Zig", ZIG]
     run(args, out / f"{name}.log")
     shutil.copyfile(work / f"{name}.lib", out / "lib" / f"{name}.lib")
+
+
+def physics_sources():
+    for line in (PHYSICS_SOURCES / "SHA256SUMS").read_text(encoding="ascii").splitlines():
+        digest, name = line.split("  ", 1)
+        yield name, digest
 
 
 def build_physics(out):
@@ -357,8 +364,7 @@ def main():
     if "client" in targets:
         needed.append(ZIG)
     if "vphysics" in targets:
-        needed += [DONOR / "vphysics/main.cpp", DONOR / "tier1/interface.cpp",
-                   DONOR / "mathlib/mathlib_base.cpp"]
+        needed.extend(DONOR / name for name, _ in physics_sources() if name.endswith((".cpp", ".h")))
     if "gc" in targets and args.check:
         gc_schema.parse(GC_SCHEMA)
     messages = message_sources(targets)

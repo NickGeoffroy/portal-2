@@ -3,7 +3,24 @@
   "sources": [
     "vphysics/build_legacy_wrapper.ps1",
     "vphysics/patch_portal_dynamics.ps1",
-    "vphysics/patch_portal_prediction.ps1"
+    "vphysics/patch_portal_prediction.ps1",
+    "vphysics/portal_collision.inl",
+    "vphysics/portal_dynamics_environment.inl",
+    "vphysics/portal_dynamics_object.inl",
+    "vphysics/portal_packed_descriptor.inl",
+    "vphysics/portal_packed_descriptor_writer.inl",
+    "vphysics/portal_player_contact.inl",
+    "vphysics/portal_prediction_controller.h",
+    "vphysics/portal_prediction_controller.inl",
+    "vphysics/portal_prediction_object.inl",
+    "vphysics/portal_ragdoll_parser.inl",
+    "vphysics/portal_surface_properties.inl",
+    "public/cmodel.h",
+    "public/datamap.h",
+    "public/isaverestore.h",
+    "public/vcollide_parse.h",
+    "public/vphysics_interface.h",
+    "public/vphysics/player_controller.h"
   ],
   "libraries": [
     "@ivp_physics.lib",
