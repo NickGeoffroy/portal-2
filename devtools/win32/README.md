@@ -7,8 +7,8 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 22 DLLs, three map executables and the bitmap,
-bzip2, response runtime, VMPI and Puzzle Maker libraries.
+The default build creates 38 DLLs, six executables and the bitmap,
+bzip2, response runtime, VMPI, DMX loader, VTF and Puzzle Maker libraries.
 Other dependencies include precompiled libraries from
 the repository. The command leaves the installed game untouched. It builds
 `launcher.dll` but still requires an existing game executable and assets to play.
@@ -19,8 +19,13 @@ the repository. The command leaves the installed game untouched. It builds
 | `bin` | engine, launcher, filesystem_stdio, datacache, inputsystem, scenefilecache, soundemittersystem, vstdlib |
 | `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, stdshader_dbg, stdshader_dx9 |
 | `bin` | tier0, vscript, serverbrowser, vrad_dll, vvis_dll |
+| Run root | srcds.exe |
+| `bin` | dedicated, adminserver, shaderapiempty, serverplugin_empty |
+| `bin` | soundsystem, vaudio_miles, vaudio_speex, valve_avi, localize |
+| `bin` | mdllib, bsppack, vtex_dll, texturecompile_dll, bugreporter_public, bugreporter_filequeue, unitlib |
+| `bin` | simdtest.exe, traceperf.exe |
 | `bin` | vbsp.exe, vvis.exe, vrad.exe |
-| `bin` | vphysics (optional) |
+| `bin` | vphysics and filesystemopendialog (optional) |
 
 ## Local prerequisites
 
@@ -31,7 +36,8 @@ length and code page limits. The tested setup uses
 - Visual Studio 2022 with the MSVC x86/x64 C++ tools. The scripts use
   `vswhere` to locate the compiler for Puzzle Maker and response rules, and the
   librarian and linker for all targets.
-- Windows 10 SDK x86 tools. Tier0 uses `mc.exe` and `rc.exe` to generate and
+- Windows 10 SDK version `10.0.19041.0` for TracePerf's x86 headers and
+  libraries. Tier0 uses `mc.exe` and `rc.exe` to generate and
   embed its event tracing resources. The build does not register any providers.
 - The x86 Visual C++ 2010 compiler and Windows SDK 7.1 headers and libraries.
   Use the extracted SDK layout shown below. Keep all support files, including
@@ -65,32 +71,53 @@ selected VScript file as bytes with a terminating zero.
 ```powershell
 .\build_all.bat --target engine
 .\build_all.bat --target server --target client --jobs 8
+.\build_all.bat --target srcds --target dedicated --target adminserver --target shaderapiempty
+.\build_all.bat --target soundsystem --target vaudio_miles --target vaudio_speex
 .\build_all.bat --target vbsp --target vvis --target vvis_dll --target vrad --target vrad_dll
 ```
 
 - `--check` checks the primary tools, manifest sources and library files for
   the selected targets. It skips compilation and cannot catch missing headers
   included indirectly by C++ sources.
-- `--jobs` sets the VC10 parallel compile limit, which defaults to the smaller
-  of 12 and the logical processor count.
+- `--jobs` sets the parallel compile limit for manifest sources. It defaults
+  to the smaller of 12 and the logical processor count.
 - Every run starts in a new `out\win32\<run>` directory. Allow about 2 GiB
   per full build. The console prints the path. Only a successful build of all
-  25 default targets updates `out\win32\latest.txt`. To find the last full build,
+  44 default targets updates `out\win32\latest.txt`. To find the last full build,
   run
 
 ```powershell
 $build = Join-Path .\out\win32 (Get-Content .\out\win32\latest.txt -Raw).Trim()
-Get-ChildItem "$build\bin", "$build\portal2\bin" -File
+Get-ChildItem "$build\srcds.exe", "$build\bin", "$build\portal2\bin" -File
 ```
 
 Each run keeps `lib\`, `generated\` and per-project directories with build
-logs and intermediates. Each DLL's project directory contains its PDB, map
-and response files. Failed runs keep their logs. Older run directories can be
+logs and intermediates. The manifest-based linker writes PDB, map and
+response files in each project directory. Failed runs keep their logs. Older run directories can be
 removed when no longer needed.
 
 The map tool launchers load their corresponding worker DLLs. Select both
 `vvis` and `vvis_dll`, or both `vrad` and `vrad_dll`, for partial builds.
 Running the tools still requires runtime dependencies and game content.
+The dedicated launcher belongs alongside the game's `bin` and `portal2`
+directories. A partial build only compiles selected targets and their static
+dependencies. It does not stage a runnable server or copy game content.
+
+## Optional MFC file dialog
+
+Install the x86 MFC and ATL components for the VS 2022 toolset, including
+the multibyte libraries. The build looks for `include\afx.h` and
+`lib\x86\nafxcw.lib` under `PORTAL2_MFC`, then under the local
+`.build-tools\atlmfc` directory if available, otherwise in the toolset's
+`atlmfc` directory. An explicit `PORTAL2_MFC` overrides both defaults.
+
+```powershell
+.\build_all.bat --target filesystemopendialog
+.\build_all.bat --with-mfc --with-physics
+```
+
+The first command builds the dialog and its JPEG library. The second
+includes all 46 executable and DLL targets, including both optional builds.
 
 ## Optional VPhysics build
 

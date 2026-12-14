@@ -6,9 +6,10 @@
 ## Building this fork
 
 See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
-and `build_all.bat`. The default build produces 22 DLLs, three map executables
-and five static libraries. With the sibling Source Engine checkout,
-`build_all.bat --with-physics` also builds VPhysics and its five libraries.
+and `build_all.bat`. The default build produces 38 DLLs, six executables
+and seven static libraries. With the sibling Source Engine checkout and
+MFC installed, `build_all.bat --with-physics --with-mfc` also builds
+VPhysics, the file dialog and six more static libraries.
 Each run lists its outputs and precompiled inputs in a CSV file.
 
 ## Original archive notes
