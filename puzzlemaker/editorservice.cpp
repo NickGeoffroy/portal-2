@@ -226,14 +226,6 @@ void CPuzzleMaker::OnMouseWheeled( int delta )
 	m_events.PushItem( new QWheelEvent( position, delta * 120, modifiers ) );
 }
 
-// The original graphics scope saves and restores the global render state.
-class CGLStateScope
-{
-public:
-	CGLStateScope();
-	~CGLStateScope();
-};
-
 void QEvent::Process()
 {
 	CGLStateScope scope;

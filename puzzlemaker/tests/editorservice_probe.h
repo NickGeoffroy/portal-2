@@ -447,6 +447,137 @@ struct EditorServiceProbe
 		Msg( "LINKED_FLOW channels=%d lighter=%d alpha=%d\n", channels, lighter, alpha );
 	}
 
+	static bool Near( float a, float b )
+	{
+		const float difference = a - b;
+		return difference > -0.0001f && difference < 0.0001f;
+	}
+
+	static void CheckVectors()
+	{
+		QVector2D point;
+		point.setX( -3 );
+		point.setY( 4 );
+		const bool planar = point.x() == -3 && point.y() == 4 && point.length() == 5;
+		QVector3D a( 3, 0, 0 ), b( 0, 4, 0 );
+		const QVector3D cross = QVector3D::crossProduct( a, b );
+		const QVector3D sum = a + b;
+		const auto unit = sum.normalized();
+		QVector3D zero;
+		zero.normalize();
+		bool vectors = cross.x() == 0 && cross.y() == 0 && cross.z() == 12 &&
+			QVector3D::dotProduct( a, b ) == 0 && sum.lengthSquared() == 25 && sum.length() == 5 &&
+			Near( unit.x(), 0.6f ) && Near( unit.y(), 0.8f ) && zero.lengthSquared() == 0;
+		const auto xyz = QVector4D( 1, -2, 3, 4 ).toVector3D();
+		auto product = ( sum * xyz ) - 2.0f * a;
+		product.setZ( 7 );
+		vectors &= xyz.z() == 3 && product.x() == -3 && product.y() == -8 && product.z() == 7;
+		Msg( "LINKED_FLOW planar=%d vectors=%d\n", planar, vectors );
+	}
+
+	static void CheckCamera( CPuzzleMaker &service )
+	{
+		extern double g_flDeltaTime;
+		const double elapsed = g_flDeltaTime;
+		const auto saved = g_nOpState, before = g_nOpState_BeforeView;
+		const auto cursor = service.m_frame->GetCursor();
+		Viewport view( *service.m_window->m_pViewport );
+		view.ViewReset();
+		const auto center = g_TestChamber.m_ivChamberSize.ToQVector3D() * 0.5f;
+		const bool reset = view.m_cameraYaw == 22.5f && view.m_cameraPitch == 24 &&
+			view.cameraDistance == 39 && g_nOpState == OPRT_READY &&
+			( view.m_camera.pivot - center ).lengthSquared() == 0;
+		view.m_widgetWidth = 800;
+		view.m_widgetHeight = 500;
+		view.SetZoomScale( 2 );
+		view.minCameraDistance = 10;
+		view.maxCameraDistance = 50;
+		view.cameraDistance = 20;
+		bool zoom = Near( view.GetZoomRatio(), 0.25f ) && view.GetZoomFactor() == 40;
+		view.DragZoomUpdate( QVector2D( 0, 500 ) );
+		zoom &= view.cameraDistance == 10;
+		view.DragZoomUpdate( QVector2D( 0, -1000 ) );
+		zoom &= view.cameraDistance == 50;
+
+		g_nOpState = VWPT_PALETTE_SUPPRESSED;
+		view.DragOrbitStart( true );
+		bool drag = g_nOpState == VWPT_PRESS_ORBIT && view.m_nViewState == VIEW_ORBIT_BACKGROUND;
+		view.DragOrbitUpdate( QVector2D( 80, 500 ) );
+		drag &= Near( view.m_cameraYaw, 53.5f ) && view.m_cameraPitch == 90;
+		view.DragOrbitUpdate( QVector2D( -80, -1000 ) );
+		drag &= view.m_cameraPitch == -90;
+		view.m_dragDelta = QVector2D( 1, 0 );
+		drag &= !view.InitKineticFlick() && g_nOpState == VWPT_PALETTE_SUPPRESSED;
+		g_nOpState = OPRT_READY;
+		view.DragPanStart();
+		drag &= g_nOpState == VWPT_PRESS_PAN && view.m_nViewState == VIEW_PAN;
+		view.m_dragDelta = QVector2D( 3, 4 );
+		drag &= view.InitKineticFlick() && view.m_panVelocity.length() == 5 &&
+			g_nOpState == VWPT_PALETTE_SUPPRESSED;
+		view.DragZoomStart();
+		drag &= g_nOpState == VWPT_PRESS_ZOOM && view.m_nViewState == VIEW_ZOOM;
+		drag &= view.InitKineticFlick() && view.m_zoomVelocity.length() == 5;
+		view.DragOrbitStart( false );
+		drag &= view.m_nViewState == VIEW_ORBIT && view.InitKineticFlick() &&
+			view.m_orbitVelocity.length() == 5 && view.m_dragState == 0;
+		view.ApplyKineticFlickDecay( 0.1f, 0.1f, view.m_orbitVelocity );
+		drag &= Near( view.m_orbitVelocity.length(), 2.5f );
+		view.ZeroKineticMotion();
+		view.NudgeViewUp();
+		view.NudgeViewLeft();
+		view.NudgeViewIn();
+		view.NudgeViewOrbitUp();
+		view.NudgeViewOrbitLeft();
+		bool nudge = Near( view.m_panVelocity.x(), 2.4f ) && Near( view.m_panVelocity.y(), -1.4f ) &&
+			Near( view.m_zoomVelocity.y(), 1 ) && Near( view.m_orbitVelocity.x(), 2 ) &&
+			Near( view.m_orbitVelocity.y(), 1.25f );
+		view.NudgeViewDown();
+		view.NudgeViewRight();
+		view.NudgeViewOut();
+		view.NudgeViewOrbitDown();
+		view.NudgeViewOrbitRight();
+		nudge &= !view.m_panVelocity.length() && !view.m_zoomVelocity.length() && !view.m_orbitVelocity.length();
+		Msg( "LINKED_FLOW reset=%d zoom=%d drag=%d nudge=%d\n", reset, zoom, drag, nudge );
+
+		// Avoid updating the live UI through the borrowed pointers on this copy.
+		view.m_updateUI = false;
+		view.m_lastWidth = view.m_widgetWidth;
+		view.m_lastHeight = view.m_widgetHeight;
+		view.ViewReset();
+		view.SetZoomScale( 1 );
+		view.m_animationAngle = view.m_pulse = 0;
+		view.m_pulseFalling = false;
+		// This command runs outside the regular render pass. Acquire its graphics
+		// context before the frame code pushes either camera matrix.
+		CGLStateScope scope;
+		g_flDeltaTime = 0.05;
+		view.FrameUpdate();
+		bool frame = view.m_nCurWidth == 800 && view.m_nCurHeight == 500 &&
+			view.m_camera.width == 800 && view.m_camera.height == 500 &&
+			Near( view.m_animationAngle, 2 ) && Near( view.m_pulse, 0.09f );
+		view.m_targetYaw = 32.5f;
+		view.m_targetPitch = 14;
+		view.m_easingOrbit = true;
+		view.FrameUpdate();
+		frame &= Near( view.m_cameraYaw, 23.5f ) && Near( view.m_cameraPitch, 23.3f );
+		view.m_panVelocity = QVector2D( 4, -3 );
+		view.m_orbitVelocity = QVector2D( 5, 6 );
+		view.m_zoomVelocity = QVector2D( 0, -2 );
+		for ( int i = 0; i < 16; ++i ) view.FrameUpdate();
+		frame &= !view.m_easingOrbit && !view.m_panVelocity.length() &&
+			!view.m_zoomVelocity.length() && !view.m_orbitVelocity.length();
+		float limitX, limitY;
+		view.GetMaxPanningDistance( limitX, limitY );
+		const auto &pivot = view.m_camera.pivot;
+		Msg( "LINKED_FLOW frame=%d angles=%.3f,%.3f distance=%.3f pivot=%.3f,%.3f,%.3f limits=%.3f,%.3f\n",
+			frame, view.m_cameraYaw, view.m_cameraPitch, view.cameraDistance,
+			pivot.x(), pivot.y(), pivot.z(), limitX, limitY );
+		g_flDeltaTime = elapsed;
+		g_nOpState = saved;
+		g_nOpState_BeforeView = before;
+		service.m_frame->SetCursor( cursor );
+	}
+
 	static void Check()
 	{
 		auto &service = g_PuzzleMaker;
@@ -464,6 +595,8 @@ struct EditorServiceProbe
 		CheckCursors( service );
 		CheckViewportStartup( service );
 		CheckColors();
+		CheckVectors();
+		CheckCamera( service );
 		CheckDispatch( service );
 		service.m_inputEnabled = enabled;
 	}

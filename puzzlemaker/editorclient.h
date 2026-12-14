@@ -14,3 +14,11 @@ class IFileSystem;
 namespace vgui { class ISurface; }
 #include "tier1/utlstring.h"
 #include "puzzlemaker/puzzlemaker.h"
+
+// The original graphics scope saves and restores the global render state.
+class CGLStateScope
+{
+public:
+	CGLStateScope();
+	~CGLStateScope();
+};
