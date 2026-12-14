@@ -351,8 +351,10 @@ def compare(name):
             r"\?(ProjectPointToScreen|ComputePixelWidthAtPoint|GetMouseOnPlaneModelSpace|GetDraggingPosition|"
             r"GetMouseDistanceRelativeToPoint|ProjectMousePointToWorld|GetPickingInfo|GetFaceIDAtPosition|"
             r"IsSurfaceVisible)@CQP2EditorViewport@@", k)}
-        assert len(projection) == 9
+        nudges = {k for k in old.public() if k.startswith("?NudgeCursor") and "@CQP2EditorViewport@@" in k}
+        assert len(projection) == 9 and len(nudges) == 7
         owners["viewportprojection.obj"] = projection
+        owners["viewportcursors.obj"].update(nudges)
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)

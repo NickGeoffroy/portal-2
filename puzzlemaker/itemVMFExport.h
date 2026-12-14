@@ -176,6 +176,13 @@ class CQP2EditorViewport
 	void Draw3DScene( RenderPass_t );
 	int GetPickingInfo( const QPoint &, unsigned *, int );
 	RenderName_t GetFaceIDAtPosition( const QPoint & );
+	void NudgeCursor( const IntVector3D &, bool );
+	void NudgeCursorIn( bool );
+	void NudgeCursorOut( bool );
+	void NudgeCursorUpAlongFloor( bool );
+	void NudgeCursorDownAlongFloor( bool );
+	void NudgeCursorZPos( bool );
+	void NudgeCursorZNeg( bool );
 	QVector<QCursor> &Cursors();
 
 	void DragOrbitStart( bool background );

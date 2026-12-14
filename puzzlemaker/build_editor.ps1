@@ -437,7 +437,9 @@ try {
             }
         }
         $cursorMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportcursors\.obj$'
-        foreach ($method in 'InitializeCursors','SetDirectionalCursor','SetExtrudeCursor') {
+        foreach ($method in 'InitializeCursors','SetDirectionalCursor','SetExtrudeCursor',
+            'NudgeCursorIn','NudgeCursorOut','NudgeCursorUpAlongFloor','NudgeCursorDownAlongFloor',
+            'NudgeCursorZPos','NudgeCursorZNeg') {
             if (!($cursorMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport cursor method $method"
             }

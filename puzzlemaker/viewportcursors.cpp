@@ -93,3 +93,72 @@ void CQP2EditorViewport::SetExtrudeCursor()
 	m_nHoverState = 3;
 	m_nViewState = VIEW_READY;
 }
+
+namespace
+{
+	int StepCell( int cell, int delta, int size )
+	{
+		if ( delta > 0 && cell < size - 1 ) return cell + 1;
+		if ( delta < 0 && cell > 0 ) return cell - 1;
+		return cell;
+	}
+
+	IntVector3D CursorStep( float yaw, float pitch, int step )
+	{
+		const auto &cell = g_TestChamber.m_carat.GetCurrentCarat().m_ivVoxelPos;
+		const auto &size = g_TestChamber.m_ivChamberSize;
+		if ( pitch > 45 || pitch < -45 )
+			return IntVector3D( cell.x(), cell.y(), StepCell( cell.z(), pitch > 45 ? -step : step, size.z() ) );
+
+		// At an exact diagonal both axes advance, each independently limited by the chamber.
+		const int dx = yaw >= 45 && yaw <= 135 ? step : yaw >= 225 && yaw <= 315 ? -step : 0;
+		const int dy = yaw <= 45 || yaw >= 315 ? step : yaw >= 135 && yaw <= 225 ? -step : 0;
+		return IntVector3D( StepCell( cell.x(), dx, size.x() ), StepCell( cell.y(), dy, size.y() ), cell.z() );
+	}
+}
+
+void CQP2EditorViewport::NudgeCursor( const IntVector3D &target, bool extend )
+{
+	auto &carat = g_TestChamber.m_carat;
+	if ( !carat.IsValid() ) return;
+	const auto &start = carat.GetStartCarat();
+	const auto &current = carat.GetCurrentCarat();
+	const IntVector3D anchor = extend ? start.m_ivVoxelPos : target;
+	g_TestChamber.MoveCarat( anchor, Orientation_t( start.m_planeSide ), target, Orientation_t( current.m_planeSide ) );
+}
+
+void CQP2EditorViewport::NudgeCursorIn( bool extend )
+{
+	NudgeCursor( CursorStep( m_cameraYaw, m_cameraPitch, 1 ), extend );
+}
+
+void CQP2EditorViewport::NudgeCursorOut( bool extend )
+{
+	NudgeCursor( CursorStep( m_cameraYaw, m_cameraPitch, -1 ), extend );
+}
+
+void CQP2EditorViewport::NudgeCursorUpAlongFloor( bool extend )
+{
+	NudgeCursor( CursorStep( m_cameraYaw, 0, 1 ), extend );
+}
+
+void CQP2EditorViewport::NudgeCursorDownAlongFloor( bool extend )
+{
+	NudgeCursor( CursorStep( m_cameraYaw, 0, -1 ), extend );
+}
+
+void CQP2EditorViewport::NudgeCursorZPos( bool extend )
+{
+	auto cell = g_TestChamber.m_carat.GetCurrentCarat().m_ivVoxelPos;
+	if ( cell.z() >= g_TestChamber.m_ivChamberSize.z() - 1 ) return;
+	cell.setZ( cell.z() + 1 );
+	NudgeCursor( cell, extend );
+}
+
+void CQP2EditorViewport::NudgeCursorZNeg( bool extend )
+{
+	auto cell = g_TestChamber.m_carat.GetCurrentCarat().m_ivVoxelPos;
+	if ( cell.z() <= 0 ) return;
+	cell.setZ( cell.z() - 1 );
+	NudgeCursor( cell, extend );
+}
