@@ -39,6 +39,9 @@ TARGETS = (
     "portal2", "matchmaking", "matchmaking_ds", "gc",
 )
 OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
+# Standalone VPC projects have no DLL or executable consumer in this build.
+STANDALONE_LIBRARIES = ("resourcefile", "vbsp2lib")
+DEFAULT_TARGETS = TARGETS + STANDALONE_LIBRARIES
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
     "responserules_runtime": "responserules/runtime/build_runtime.ps1",
@@ -326,7 +329,7 @@ def build_order(targets, specs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=TARGETS + OPTIONAL_TARGETS, action="append",
+    parser.add_argument("--target", choices=DEFAULT_TARGETS + OPTIONAL_TARGETS, action="append",
                         help="repeat to select multiple targets")
     parser.add_argument("--with-physics", action="store_true", help="also build the optional VPhysics wrapper")
     parser.add_argument("--with-mfc", action="store_true", help="also build the MFC file dialog")
@@ -341,7 +344,7 @@ def main():
         parser.error("supply both --game-dir and --steam-dir to compare installed binaries")
     if not 1 <= args.jobs <= 64:
         parser.error("--jobs must be between 1 and 64")
-    targets = list(dict.fromkeys(args.target or TARGETS))
+    targets = list(dict.fromkeys(args.target or DEFAULT_TARGETS))
     if args.with_physics and "vphysics" not in targets:
         targets.append("vphysics")
     if args.with_mfc and "filesystemopendialog" not in targets:
@@ -401,13 +404,13 @@ def main():
             if not item.startswith("@"):
                 needed.append(ROOT / item.partition(" ")[0])
     order = build_order(targets, specs)
-    targets = [name for name in order if name in TARGETS + OPTIONAL_TARGETS]
-    if "tier0" in targets:
+    products = [name for name in order if name in TARGETS + OPTIONAL_TARGETS]
+    if "tier0" in products:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     missing = [str(p) for p in dict.fromkeys(needed) if not p.is_file()]
     if missing:
         raise RuntimeError("Missing build inputs\n" + "\n".join(missing))
-    print("Inputs found for", ", ".join(targets))
+    print("Inputs found for", ", ".join(name for name in order if name in DEFAULT_TARGETS + OPTIONAL_TARGETS))
     if args.check:
         return
 
@@ -416,7 +419,7 @@ def main():
     out.mkdir(parents=True)
     print(f"Build directory {out}")
     (out / "lib").mkdir()
-    generate(out / "generated", targets)
+    generate(out / "generated", products)
     for target in order:
         print(f"Building {target}")
         if target in HELPERS:
@@ -427,11 +430,11 @@ def main():
             build_physics(out)
         else:
             build(target, specs[target], out, tools, args.jobs)
-    static = [name + ".lib" for name in order if name not in targets and "imports" not in specs.get(name, {})]
-    inventory.write_build(out, targets, specs, static)
+    static = [name + ".lib" for name in order if name not in products and "imports" not in specs.get(name, {})]
+    inventory.write_build(out, products, specs, static)
     if args.game_dir:
         inventory.compare(out, args.game_dir, args.steam_dir)
-    if set(targets).issuperset(TARGETS):
+    if set(order).issuperset(DEFAULT_TARGETS):
         pointer = out / "latest.txt"
         pointer.write_text(out.name + "\n", encoding="ascii")
         pointer.replace(OUT / "latest.txt")

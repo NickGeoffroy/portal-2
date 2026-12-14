@@ -42,6 +42,20 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(rows["lib/client.lib"]["Kind"], "Import library")
         self.assertEqual(rows["lib/bzip2.lib"]["Kind"], "Static library")
 
+    def test_standalone_libraries_without_runtime_products(self):
+        names = ("resourcefile", "vbsp2lib")
+        for name in names:
+            put(self.out / f"lib/{name}.lib", name.encode())
+            put(self.game / f"lib/public/{name}.lib", name.encode())
+        inventory.write_build(self.out, [], {n: {} for n in names}, [n + ".lib" for n in names])
+        rows = read_rows(self.out / inventory.REPORT)
+        self.assertEqual(set(rows), {f"lib/{n}.lib" for n in names})
+        inventory.compare(self.out, self.game, self.steam)
+        installed = read_rows(self.out / "Installed binaries.csv")
+        for name in names:
+            self.assertEqual(rows[f"lib/{name}.lib"]["Kind"], "Static library")
+            self.assertEqual(installed[f"lib/public/{name}.lib"]["Matches build"], "Yes")
+
     def test_comparison(self):
         put(self.game / "portal2/bin/client.dll", b"previous")
         put(self.steam / "portal2/bin/client.dll", b"baseline")
