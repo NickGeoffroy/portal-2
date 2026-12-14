@@ -1,0 +1,32 @@
+{
+  "project": "thirdparty/libpng-1.5.2",
+  "includes": [
+    "public/libpng",
+    "thirdparty/zlib-1.2.5"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_LIB",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE"
+  ],
+  "sources": [
+    "thirdparty/libpng-1.5.2/png.c /TC",
+    "thirdparty/libpng-1.5.2/pngerror.c /TC",
+    "thirdparty/libpng-1.5.2/pngget.c /TC",
+    "thirdparty/libpng-1.5.2/pngmem.c /TC",
+    "thirdparty/libpng-1.5.2/pngpread.c /TC",
+    "thirdparty/libpng-1.5.2/pngread.c /TC",
+    "thirdparty/libpng-1.5.2/pngrio.c /TC",
+    "thirdparty/libpng-1.5.2/pngrtran.c /TC",
+    "thirdparty/libpng-1.5.2/pngrutil.c /TC",
+    "thirdparty/libpng-1.5.2/pngset.c /TC",
+    "thirdparty/libpng-1.5.2/pngtrans.c /TC",
+    "thirdparty/libpng-1.5.2/pngwio.c /TC",
+    "thirdparty/libpng-1.5.2/pngwrite.c /TC",
+    "thirdparty/libpng-1.5.2/pngwtran.c /TC",
+    "thirdparty/libpng-1.5.2/pngwutil.c /TC"
+  ]
+}

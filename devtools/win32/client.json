@@ -85,7 +85,7 @@
     "@gcsdk.lib",
     "@interfaces.lib",
     "@jpeglib.lib",
-    "lib/win32/release/libpng.lib",
+    "@libpng.lib",
     "@libprotobuf.lib",
     "@mathlib.lib",
     "@matsys_controls.lib",
