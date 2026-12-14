@@ -789,6 +789,16 @@ public:
 	void SetBudgetBarEnabled( bool );
 	void AutoSaveFrequencyChanged( int );
 	void UpdateWindowTitle();
+	void SetPuzzleTitle( const QString & );
+	void SetPuzzleDescription( const QString & );
+	void SetPuzzleFileName( const QString & );
+	void SetMapFileName( const QString & );
+	void SetScreenShotName( const QString & );
+	void SetSteamIDPath( const QString & );
+	void SetTimeStampCreated( uint64 );
+	void SetTimeStampModified( uint64 );
+	void SetPuzzleFileID( unsigned );
+	void SetPuzzleCoopState( bool );
 	void ChamberModified();
 	void ChamberUnModified();
 	bool NewChamber( bool );

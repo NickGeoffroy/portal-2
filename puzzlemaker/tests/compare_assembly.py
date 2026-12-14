@@ -147,11 +147,26 @@ def decode(section, start, end=None, count=None, guard=None):
     return result, indices, decoder.ip, offsets
 
 
+# These exact definitions moved to mainwindow.cpp. Six setters used to be
+# emitted by both the chamber and the editor service as discardable COMDATs.
+SHARED_SETTERS = {
+    "?SetPuzzleCoopState@CQP2EditorMainWindow@@QAEX_N@Z",
+    "?SetPuzzleDescription@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+    "?SetPuzzleFileID@CQP2EditorMainWindow@@QAEXI@Z",
+    "?SetPuzzleTitle@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+    "?SetTimeStampCreated@CQP2EditorMainWindow@@QAEX_K@Z",
+    "?SetTimeStampModified@CQP2EditorMainWindow@@QAEX_K@Z",
+}
 WINDOW_HELPERS = {
-    "puzzlemaker_internal": {
+    "datamodel": SHARED_SETTERS,
+    "puzzlemaker_internal": SHARED_SETTERS | {
         "??0QFileInfo@@QAE@ABVQString@@@Z",
         "??1QFileInfo@@QAE@XZ",
         "?DrainPipes@QProcess@@AAEXXZ",
+        "?SetMapFileName@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+        "?SetPuzzleFileName@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+        "?SetScreenShotName@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
+        "?SetSteamIDPath@CQP2EditorMainWindow@@QAEXABVQString@@@Z",
         "?close@QProcess@@QAEXXZ",
         "?completeBaseName@QFileInfo@@QBEABVQString@@XZ",
         "?exitCode@QProcess@@QAEHXZ",

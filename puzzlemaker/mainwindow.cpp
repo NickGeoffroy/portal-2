@@ -54,6 +54,25 @@ CQP2EditorMainWindow::CQP2EditorMainWindow( QWidget * ) :
 	Initialize();
 }
 
+using Window = CQP2EditorMainWindow;
+static_assert( offsetof( Window, m_puzzle ) == 0x18 &&
+	offsetof( PuzzleFilesInfo_t, m_uTimeStamp_Created ) == 0x60 &&
+	offsetof( PuzzleFilesInfo_t, m_bIsCoop ) == 0x78, "Win32 puzzle metadata" );
+void Window::SetPuzzleTitle( const QString &value )
+{
+	m_puzzle.m_strPuzzleTitle = value;
+	UpdateWindowTitle();
+}
+void Window::SetPuzzleDescription( const QString &value ) { m_puzzle.m_strDescription = value; }
+void Window::SetPuzzleFileName( const QString &value ) { m_puzzle.m_strPuzzleFileName = value; }
+void Window::SetMapFileName( const QString &value ) { m_puzzle.m_strMapFileName = value; }
+void Window::SetScreenShotName( const QString &value ) { m_puzzle.m_strScreenshotFileName = value; }
+void Window::SetSteamIDPath( const QString &value ) { m_puzzle.m_strSteamIDPath = value; }
+void Window::SetTimeStampCreated( uint64 value ) { m_puzzle.m_uTimeStamp_Created = value; }
+void Window::SetTimeStampModified( uint64 value ) { m_puzzle.m_uTimeStamp_Modified = value; }
+void Window::SetPuzzleFileID( unsigned value ) { m_puzzle.m_uFileID = value; }
+void Window::SetPuzzleCoopState( bool value ) { m_puzzle.m_bIsCoop = value; }
+
 using Viewport = CQP2EditorViewport;
 static_assert( offsetof( Viewport, m_diagonalNudge ) == 0x3ac &&
 	offsetof( Viewport, m_screenSpaceNudge ) == 0x3ad &&
