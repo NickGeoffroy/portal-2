@@ -657,6 +657,8 @@ void CInput::Joystick_Advanced( bool bSilent )
 		{
 			if ( joy_steamcontroller_cfg_loaded.GetBool() == false )
 			{
+				// The analog profile runs joyadvancedupdate, which can re-enter this function.
+				joy_steamcontroller_cfg_loaded.SetValue( 1 );
 				engine->ClientCmd( "exec joy_configuration_sc.cfg" );
 				static SplitScreenConVarRef s_joy_legacy( "joy_legacy" );
 				if ( s_joy_legacy.IsValid() )
@@ -672,7 +674,6 @@ void CInput::Joystick_Advanced( bool bSilent )
 						engine->ExecuteClientCmd( "exec joy_configuration_sc_absolute.cfg" ); 
 					}
 				}
-				joy_steamcontroller_cfg_loaded.SetValue( 1 );
 			}
 		}
 	}
