@@ -31,6 +31,7 @@ TARGETS = (
     "tier0", "vscript", "serverbrowser", "vbsp", "vrad", "vrad_dll", "vvis", "vvis_dll",
     "dedicated", "srcds", "adminserver", "shaderapiempty", "serverplugin_empty",
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
+    "mdllib",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
