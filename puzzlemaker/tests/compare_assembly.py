@@ -4,6 +4,7 @@ Run in the build output directory with Python and iced-x86 1.21.
 Only supports the section, symbol and relocation types used in these objects.
 """
 from pathlib import Path
+import re
 import struct
 import sys
 from typing import NamedTuple
@@ -63,7 +64,12 @@ class Object:
             self.symbols[i] = Symbol(name, value, section, kind, storage)
             if storage == 105:  # MSVC weak externals use the linked destructor variant.
                 target, search = struct.unpack_from("<II", data, pos + 18)
-                assert search == 2
+                # Current MSVC uses SEARCH_NOLIBRARY for the event destructor
+                # aliases. The reference uses SEARCH_LIBRARY for those slots.
+                if search == 1 and Path(path).name == "editorevents.obj":
+                    assert name.startswith("??_EQ") and "Event@@" in name, name
+                else:
+                    assert search == 2
                 self.fallback[i] = target
             if section in self.sections:
                 block = self.sections[section]
@@ -199,17 +205,51 @@ SERVICE_METHODS = {
 }
 
 
+def event_symbols(name, old):
+    """Match only the Win32 event classes and their container instantiations."""
+    if name == "viewport":
+        methods = {key for key in old.public() if re.match(
+            r"\?\w+@(QPoint|Q\w*Event)@@|\?\?0QPoint|\?\?G@YA\?AVQPoint", key)}
+        assert len(methods) == 14
+        return methods, set()
+    if name != "puzzlemaker_internal":
+        return set(), set()
+    keys = {key for key in old.public() if re.search(
+        r"(?:IQEvent|Q(?:Input|Mouse|Key|Wheel|ContextMenu)?Event|QPoint)@@", key)}
+    keys = {k for k in keys if "PAVIQEvent@@" not in k}
+    keys.remove("?Process@QEvent@@UAEXXZ")
+    metadata = {k for k in keys if k.startswith(("??_7", "??_R"))}
+    assert len(keys) == 64 and len(metadata) == 42
+    return keys - metadata, metadata
+
+
+def event_data(obj, key):
+    """Compare vtables and RTTI by content, offsets and resolved relocations."""
+    symbol, = [s for s in obj.symbols.values() if s.name == key and s.section > 0]
+    section = obj.sections[symbol.section]
+    # Newer MSVC emits type descriptors into .data$rs instead of .data.
+    return (section.name.split("$")[0], symbol.offset, section.data,
+            {offset: (obj.source_name(index), kind)
+             for offset, (index, kind) in section.relocations.items()})
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
     owners = {"mainwindow.obj": WINDOW_HELPERS.get(name, set())}
+    methods, metadata = event_symbols(name, old)
     if name == "puzzlemaker_internal":
         owners["editorservice.obj"] = SERVICE_METHODS
+    if methods:
+        owners["editorevents.obj"] = methods | metadata
     moved = set()
-    for owner, methods in owners.items():
-        missing = methods - Object(owner).public()
+    for owner, keys in owners.items():
+        obj = Object(owner)
+        missing = keys - obj.public()
         assert not missing, (owner, missing)
-        moved.update(methods)
+        for key in metadata & keys:
+            assert event_data(old, key) == event_data(obj, key), key
+        moved.update(keys)
     assert moved <= old.public(), name
     assert old.public() - moved == new.public(), name
     moved_refs = 0
@@ -225,7 +265,7 @@ def compare(name):
         first, *rest = section.symbols
         key = old.source_name(first)
         if key in moved:
-            assert section.name.startswith(".text"), key
+            assert section.name.startswith(".text") or key in metadata, key
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)

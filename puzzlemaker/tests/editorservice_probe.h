@@ -119,7 +119,7 @@ struct EditorServiceProbe
 			auto *mouse = static_cast<QMouseEvent *>( event );
 			valid &= count < 4 && mouse->m_button == buttons[count] &&
 				mouse->m_type == ( count == 1 ? QEvent::MousePress : QEvent::MouseMove ) &&
-				mouse->m_position.x == service.m_cursorX && mouse->m_position.y == service.m_cursorY &&
+				mouse->pos().x() == service.m_cursorX && mouse->pos().y() == service.m_cursorY &&
 				mouse->m_modifiers == service.GetKeyboardModifiers();
 			++count;
 			::operator delete( event );
@@ -150,7 +150,7 @@ struct EditorServiceProbe
 		void mouseMoveEvent( QMouseEvent *e ) override
 		{
 			// A button can also sample a fresh physical cursor position.
-			if ( e->m_position.x == -17 && e->m_position.y == 42 )
+			if ( e->pos().x() == -17 && e->pos().y() == 42 )
 			{
 				routes += "M";
 				++moves;
@@ -161,7 +161,7 @@ struct EditorServiceProbe
 		void wheelEvent( QWheelEvent *e ) override
 		{
 			routes += "W";
-			valid &= e->m_position.x == -17 && e->m_position.y == 42;
+			valid &= e->pos().x() == -17 && e->pos().y() == 42;
 			valid &= e->m_delta == ( wheels == 0 ? 240 : -120 );
 			++wheels;
 		}

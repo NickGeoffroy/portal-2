@@ -2074,68 +2074,6 @@ L175_1e:
     popl %ebx
     retl
 
-.section .text,"xr",discard,"??0QPoint@@QAE@HH@Z"
-.p2align 4
-.def "??0QPoint@@QAE@HH@Z"; .scl 2; .type 32; .endef
-.globl "??0QPoint@@QAE@HH@Z"
-"??0QPoint@@QAE@HH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %edx
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    movl %ecx, (%eax)
-    movl %edx, 4(%eax)
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"??0QPoint@@QAE@XZ"
-.p2align 4
-.def "??0QPoint@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QPoint@@QAE@XZ"
-"??0QPoint@@QAE@XZ":
-    movl %ecx, %eax
-    movl $0, (%eax)
-    movl $0, 4(%eax)
-    retl
-
-.section .text,"xr",discard,"?x@QPoint@@QBEHXZ"
-.p2align 4
-.def "?x@QPoint@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?x@QPoint@@QBEHXZ"
-"?x@QPoint@@QBEHXZ":
-    movl (%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?y@QPoint@@QBEHXZ"
-.p2align 4
-.def "?y@QPoint@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?y@QPoint@@QBEHXZ"
-"?y@QPoint@@QBEHXZ":
-    movl 4(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"??G@YA?AVQPoint@@ABV0@0@Z"
-.p2align 4
-.def "??G@YA?AVQPoint@@ABV0@0@Z"; .scl 2; .type 32; .endef
-.globl "??G@YA?AVQPoint@@ABV0@0@Z"
-"??G@YA?AVQPoint@@ABV0@0@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %ecx
-    movl 0x10(%ebp), %edx
-    movl 8(%ebp), %eax
-    pushl %esi
-    movl (%ecx), %esi
-    subl (%edx), %esi
-    movl 4(%ecx), %ecx
-    subl 4(%edx), %ecx
-    movl %esi, (%eax)
-    movl %ecx, 4(%eax)
-    popl %esi
-    popl %ebp
-    retl
-
 .section .text,"xr",discard,"?red@QColor@@QBEHXZ"
 .p2align 4
 .def "?red@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
@@ -2333,21 +2271,6 @@ L175_1e:
 "__real@408f400000000000":
     .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x8f, 0x40
 
-.section .text,"xr",discard,"?accept@QEvent@@QAEXXZ"
-.p2align 4
-.def "?accept@QEvent@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?accept@QEvent@@QAEXXZ"
-"?accept@QEvent@@QAEXXZ":
-    retl
-
-.section .text,"xr",discard,"?modifiers@QInputEvent@@QBE?AW4KeyboardModifiers@Qt@@XZ"
-.p2align 4
-.def "?modifiers@QInputEvent@@QBE?AW4KeyboardModifiers@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?modifiers@QInputEvent@@QBE?AW4KeyboardModifiers@Qt@@XZ"
-"?modifiers@QInputEvent@@QBE?AW4KeyboardModifiers@Qt@@XZ":
-    movl 8(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?NormalizeInPlace@Vector@@QAEMXZ"
 .p2align 4
 .def "?NormalizeInPlace@Vector@@QAEMXZ"; .scl 2; .type 32; .endef
@@ -2357,18 +2280,6 @@ L175_1e:
     calll "?VectorNormalize@@YAMAAVVector@@@Z"
     addl $4, %esp
     retl
-
-.section .text,"xr",discard,"?setModifiers@QInputEvent@@QAEXW4KeyboardModifiers@Qt@@@Z"
-.p2align 4
-.def "?setModifiers@QInputEvent@@QAEXW4KeyboardModifiers@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "?setModifiers@QInputEvent@@QAEXW4KeyboardModifiers@Qt@@@Z"
-"?setModifiers@QInputEvent@@QAEXW4KeyboardModifiers@Qt@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl %eax, 8(%ecx)
-    popl %ebp
-    retl $4
 
 .section .text,"xr",discard,"?Normalized@Vector@@QBE?AV1@XZ"
 .p2align 4
@@ -2391,54 +2302,6 @@ L175_1e:
     popl %esi
     popl %ebp
     retl $4
-
-.section .text,"xr",discard,"?key@QKeyEvent@@QBE?AW4Key@Qt@@XZ"
-.p2align 4
-.def "?key@QKeyEvent@@QBE?AW4Key@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?key@QKeyEvent@@QBE?AW4Key@Qt@@XZ"
-"?key@QKeyEvent@@QBE?AW4Key@Qt@@XZ":
-    movl 0xc(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?pos@QMouseEvent@@QBEABVQPoint@@XZ"
-.p2align 4
-.def "?pos@QMouseEvent@@QBEABVQPoint@@XZ"; .scl 2; .type 32; .endef
-.globl "?pos@QMouseEvent@@QBEABVQPoint@@XZ"
-"?pos@QMouseEvent@@QBEABVQPoint@@XZ":
-    leal 0xc(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?button@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ"
-.p2align 4
-.def "?button@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?button@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ"
-"?button@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ":
-    movl 0x14(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?buttons@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ"
-.p2align 4
-.def "?buttons@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?buttons@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ"
-"?buttons@QMouseEvent@@QBE?AW4MouseButtons@Qt@@XZ":
-    movl 0x18(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?pos@QWheelEvent@@QBEABVQPoint@@XZ"
-.p2align 4
-.def "?pos@QWheelEvent@@QBEABVQPoint@@XZ"; .scl 2; .type 32; .endef
-.globl "?pos@QWheelEvent@@QBEABVQPoint@@XZ"
-"?pos@QWheelEvent@@QBEABVQPoint@@XZ":
-    leal 0xc(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?delta@QWheelEvent@@QBEHXZ"
-.p2align 4
-.def "?delta@QWheelEvent@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?delta@QWheelEvent@@QBEHXZ"
-"?delta@QWheelEvent@@QBEHXZ":
-    movl 0x14(%ecx), %eax
-    retl
 
 .section .text,"xr",discard,"??4QString@@QAEAAV0@ABV0@@Z"
 .p2align 4
