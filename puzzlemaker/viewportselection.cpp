@@ -279,3 +279,192 @@ void CQP2EditorViewport::Hover( float x, float y, bool copy )
 	}
 	m_nViewState = VIEW_READY;
 }
+
+IntVector3D CQP2EditorViewport::GetMostFacingPlaneNormal() const
+{
+	const QVector3D forward( m_camera.cameraX, m_camera.cameraY, m_camera.cameraVertical );
+	float best = 1;
+	IntVector3D result;
+	for ( int i = 0; i < ORIENTATION_COUNT; ++i )
+	{
+		const auto normal = FaceNormal( i );
+		const float dot = QVector3D::dotProduct( forward, normal.ToQVector3D() );
+		if ( dot < best ) { best = dot; result = normal; }
+	}
+	return result;
+}
+
+namespace
+{
+	// Keep handle projection in single precision. Extra precision in a dot
+	// product can change which axis wins when the cursor is centered.
+	QVector3D ProjectHandle( const CQP2EditorViewport &view, const QVector3D &point )
+	{
+		const auto &camera = view.m_camera;
+		const auto offset = point - camera.position;
+		const float x = offset.v[0], y = offset.v[1], z = offset.v[2];
+		const float inverseDepth = 1.0f / ( x * camera.cameraX + y * camera.cameraY + z * camera.cameraVertical );
+		const float pixels = 1.0f / camera.pixelScale;
+		const float *right = camera.cameraRight.v, *up = camera.cameraUp.v;
+		const float dx = x * right[0] + y * right[1] + z * right[2];
+		const float dy = x * up[0] + y * up[1] + z * up[2];
+		return QVector3D( view.m_widgetWidth / 2 + dx * inverseDepth * pixels,
+			view.m_widgetHeight / 2 - dy * inverseDepth * pixels, 0 );
+	}
+}
+
+int CQP2EditorViewport::GetProjectedExtrusionAxes( const QVector3D &origin, QVector<QVector3D> &axes ) const
+{
+	axes.SetCount( 3 );
+	float shortest = FLT_MAX;
+	int index = 0;
+	for ( int i = 0; i < 3; ++i )
+	{
+		const auto end = ProjectHandle( *this, m_dragOrigin + FaceNormal( i ).ToQVector3D() );
+		const auto delta = end - origin;
+		const float length = delta.lengthSquared();
+		if ( length < shortest ) { shortest = length; index = i; }
+		axes[i] = delta.normalized();
+	}
+	return index;
+}
+
+Orientation_t CQP2EditorViewport::GetExcludedExtrusionSide( const QVector<QVector3D> &axes, int shortest ) const
+{
+	// Ignore a foreshortened axis when its projection overlaps another axis.
+	if ( !IsExtrudableDirection( FaceNormal( shortest ).ToQVector3D() ) ) return Orientation_t( shortest );
+	for ( int i = 0; i < axes.Count(); ++i )
+	{
+		if ( i == shortest ) continue;
+		if ( fabsf( AngleBetween( axes[i], axes[shortest] ) ) < 10 ||
+			fabsf( AngleBetween( axes[i], axes[shortest] * -1.0f ) ) < 10 )
+			return Orientation_t( shortest );
+	}
+	return INVALID_ORIENTATION;
+}
+
+Orientation_t CQP2EditorViewport::GetExtrusionSideFromProjectedAxes( const QPoint &mouse ) const
+{
+	const auto origin = ProjectHandle( *this, m_dragOrigin );
+	QVector<QVector3D> axes;
+	const int shortest = GetProjectedExtrusionAxes( origin, axes );
+	const auto excluded = GetExcludedExtrusionSide( axes, shortest );
+	const auto direction = ( QVector3D( float( mouse.x() ), float( mouse.y() ), 0 ) - origin ).normalized();
+	float best = -1;
+	Orientation_t side = INVALID_ORIENTATION;
+	for ( int i = 0; i < axes.Count(); ++i )
+	{
+		if ( i == excluded ) continue;
+		const float dot = QVector3D::dotProduct( direction, axes[i] );
+		if ( dot > best ) { best = dot; side = Orientation_t( i ); }
+		if ( -dot > best ) { best = -dot; side = Orientation_t( i + 3 ); }
+	}
+	return side;
+}
+
+void CQP2EditorViewport::DragExtrudeHandleStart( const QPoint &mouse )
+{
+	auto &carat = g_TestChamber.m_carat;
+	if ( !carat.IsSurfaceSelection() ) g_PuzzleMaker.SetMouseCursor( Cursors().at( 2 ).shape() );
+	m_dragState = 2;
+	g_nOpState = VWPT_DRAG_EXTRUDE;
+	if ( m_bExtrudeModifier )
+		m_dragOrigin = GetMouseOnPlaneModelSpace( mouse, carat.GetCurrentCarat().m_ivVoxelPos.ToQVector3D(),
+			GetMostFacingPlaneNormal().ToQVector3D() );
+	else
+		m_dragOrigin = ProjectMousePointToWorld( mouse, 0, false );
+	m_extrusionSteps = 0;
+	m_extrusionSide = Orientation_t( carat.GetCurrentCarat().m_planeSide );
+	m_extrusionDirection = IntVector3D();
+	m_collisionHintTime = 0;
+	m_chooseDragAxis = true;
+}
+
+void CQP2EditorViewport::DragResizeHandleStart( int handle )
+{
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( 2 ).shape() );
+	m_dragState = 2;
+	g_nOpState = VWPT_DRAG_RESIZE;
+	auto &carat = g_TestChamber.m_carat;
+	m_dragOrigin = handle == RENDER_NAME_HANDLE_CARAT_MINS ? carat.GetMins().ToQVector3D() :
+		carat.GetMaxs().ToQVector3D() + QVector3D( 1, 1, 1 );
+	m_extrusionSide = INVALID_ORIENTATION;
+	m_collisionHintTime = 0;
+	m_resizeStart = carat;
+}
+
+namespace
+{
+	int DragSteps( const QVector3D &offset, const IntVector3D &axis )
+	{
+		const float distance = QVector3D::dotProduct( offset, axis.ToQVector3D() );
+		return int( distance >= 0 ? distance + 0.5f : distance - 0.5f );
+	}
+}
+
+void CQP2EditorViewport::DragResizeHandle( const QPoint &mouse )
+{
+	auto &carat = g_TestChamber.m_carat;
+	if ( carat.GetMins() == m_resizeStart.GetMins() && carat.GetMaxs() == m_resizeStart.GetMaxs() )
+		m_extrusionSide = INVALID_ORIENTATION;
+	if ( m_extrusionSide == INVALID_ORIENTATION ) m_extrusionSide = GetExtrusionSideFromProjectedAxes( mouse );
+	if ( m_extrusionSide == INVALID_ORIENTATION ) return;
+
+	auto delta = FaceNormal( m_extrusionSide );
+	const auto point = GetDraggingPosition( mouse, m_dragOrigin, delta );
+	delta *= DragSteps( point - m_dragOrigin, delta );
+	auto low = m_resizeStart.GetMins(), high = m_resizeStart.GetMaxs();
+	if ( m_pressedFace == RENDER_NAME_HANDLE_CARAT_MINS )
+	{
+		low += delta;
+		ClampIntVector3D( IntVector3D(), low, high );
+	}
+	else
+	{
+		high += delta;
+		ClampIntVector3D( low, high, g_TestChamber.m_ivChamberSize - IntVector3D( 1, 1, 1 ) );
+	}
+	carat.SetStartCarat( { low, ORIENTATION_Z_POS } );
+	carat.SetCurrentCarat( { high, ORIENTATION_Z_NEG } );
+}
+
+void CQP2EditorViewport::DragExtrudeHandle( const QPoint &mouse )
+{
+	const bool surface = g_TestChamber.m_carat.IsSurfaceSelection();
+	if ( !surface && m_chooseDragAxis ) m_extrusionSide = GetExtrusionSideFromProjectedAxes( mouse );
+	if ( unsigned( m_extrusionSide ) >= ORIENTATION_COUNT ) return;
+	const auto axis = FaceNormal( m_extrusionSide );
+	const auto point = GetDraggingPosition( mouse, m_dragOrigin, axis );
+	const int target = DragSteps( point - m_dragOrigin, axis );
+	const int previous = m_extrusionSteps;
+	const auto pivot = m_camera.pivot;
+	while ( target != m_extrusionSteps )
+	{
+		const int step = target > m_extrusionSteps ? 1 : -1;
+		m_collisionHintTime = 2;
+		if ( ( step > 0 && m_extrusionSteps < 0 ) || ( step < 0 && m_extrusionSteps > 0 ) )
+		{
+			// Returning toward the origin replays the inverse of the last successful step.
+			CActionFactory::Get()->Undo_Extrusion();
+			g_ItemManager.m_bWorldChanged = true;
+			g_ItemManager.ItemsNeedUpdating();
+		}
+		else
+		{
+			m_extrusionDirection = surface || step > 0 ? axis : -axis;
+			if ( surface )
+			{
+				if ( !( step > 0 ? g_TestChamber.ExtrudeSolid() : g_TestChamber.ExtrudeVoid() ) ) break;
+			}
+			else if ( !g_TestChamber.ExtrudeVolume( m_extrusionDirection ) ) break;
+		}
+		m_extrusionSteps += step;
+		m_collisionHintTime = 0;
+	}
+	if ( m_extrusionSteps != previous )
+	{
+		g_ItemManager.EmitSound( m_extrusionSteps > previous ? SOUND_EXTRUDE_SOLID : SOUND_EXTRUDE_VOID );
+		m_chooseDragAxis = false;
+	}
+	m_dragOrigin = m_dragOrigin + ( m_camera.pivot - pivot );
+}

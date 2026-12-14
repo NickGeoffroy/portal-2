@@ -361,6 +361,9 @@ def compare(name):
             "ExtrudeToVoid", "SelectionSolid", "SelectionVoid",
             "UpdateModifiers", "UpdateModifiers_KeyEvent", "GetMouseState", "UpdateDragSpeed", "ZeroDragSpeed",
             "BeginDragOrOrbit", "IsExtrudableDirection", "CanDragExtrude", "ShouldDrawCarat", "GetHoveringItem", "Hover",
+            "GetMostFacingPlaneNormal", "GetProjectedExtrusionAxes", "GetExcludedExtrusionSide",
+            "GetExtrusionSideFromProjectedAxes", "DragExtrudeHandleStart", "DragResizeHandleStart",
+            "DragResizeHandle", "DragExtrudeHandle",
         }
         selection = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                      and k[1:].split("@", 1)[0] in selection_methods}

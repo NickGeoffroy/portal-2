@@ -474,7 +474,8 @@ try {
         }
         $selectionMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportselection\.obj$'
         foreach ($method in 'ClearSelection','SelectionSolid','SelectionVoid','SetSelectionPortalableToggle',
-            'Hover','CanDragExtrude','GetHoveringItem','ShouldDrawCarat') {
+            'Hover','CanDragExtrude','GetHoveringItem','ShouldDrawCarat',
+            'DragExtrudeHandleStart','DragExtrudeHandle','DragResizeHandleStart','DragResizeHandle') {
             if (!($selectionMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport selection method $method"
             }
