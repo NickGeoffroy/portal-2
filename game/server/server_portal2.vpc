@@ -16,6 +16,7 @@ $Configuration
 	{
 		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\game\shared\hl2;$SRCDIR\game\shared\episodic;.\hl2;.\episodic;$SRCDIR\game\shared\portal;.\portal;$SRCDIR\game\shared\multiplayer;$SRCDIR\game\shared\portal2;.\portal2;$SRCDIR\public\meshutils;"
 		$PreprocessorDefinitions		"$BASE;USES_SAVERESTORE;PORTAL2;PORTAL"
+		$PreprocessorDefinitions		"$BASE;PORTAL2_RETAIL_PHYSICS"			[ $WIN32 && $PORTAL2_RETAIL_PHYSICS ]
 		$PreprocessorDefinitions		"$BASE;PORTAL2_PUZZLEMAKER"					[ $WIN32 ||  $OSXALL || $LINUX ]
 		$PreprocessorDefinitions		"$BASE;USE_CEG"								[ $WIN32 && !$NO_CEG ]
 	}

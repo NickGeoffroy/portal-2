@@ -961,6 +961,11 @@ struct surfaceaudioparams_t
 	float			hardThreshold;	// surface hardness > this causes "hard" impacts, < this causes "soft" impacts
 	float			hardVelocityThreshold;	// collision velocity > this causes "hard" impacts, < this causes "soft" impacts
 									// NOTE: Hard impacts must meet both hardnessFactor AND velocity thresholds
+#ifdef PORTAL2_RETAIL_PHYSICS
+	float			highPitchOcclusion;
+	float			midPitchOcclusion;
+	float			lowPitchOcclusion;
+#endif
 };
 
 struct surfacesoundnames_t
@@ -1008,11 +1013,19 @@ struct surfacegameprops_t
 // game movement data
 	float			maxSpeedFactor;			// Modulates player max speed when walking on this surface
 	float			jumpFactor;				// Indicates how much higher the player should jump when on the surface
+#ifdef PORTAL2_RETAIL_PHYSICS
+	float			penetrationModifier;
+	float			damageModifier;
+#endif
 // Game-specific data
 	unsigned short	material;
 	// Indicates whether or not the player is on a ladder.
 	unsigned char	climbable;
 	unsigned char	pad;
+#ifdef PORTAL2_RETAIL_PHYSICS
+	int				hideTargetID;
+	float			damageLossPercentPerPenetration;
+#endif
 };
 
 //-----------------------------------------------------------------------------
@@ -1027,6 +1040,13 @@ struct surfacedata_t
 
 	surfacesoundhandles_t		soundhandles;
 };
+
+#ifdef PORTAL2_RETAIL_PHYSICS
+// The installed Windows physics module exposes this layout under VPhysicsSurfaceProps001.
+static_assert( offsetof( surfacedata_t, game ) == 80, "Retail surface game data layout changed" );
+static_assert( offsetof( surfacegameprops_t, material ) == 16, "Retail surface material layout changed" );
+static_assert( offsetof( surfacedata_t, soundhandles ) == 108, "Retail surface sound handle layout changed" );
+#endif
 
 class ISaveRestoreOps;
 
