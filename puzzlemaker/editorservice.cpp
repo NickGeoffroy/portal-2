@@ -212,3 +212,32 @@ void CPuzzleMaker::OnMouseWheeled( int delta )
 	// The Win32 editor uses eighths of a degree for each 15-degree detent.
 	m_events.PushItem( new QWheelEvent( position, delta * 120, modifiers ) );
 }
+
+// The original graphics scope saves and restores the global render state.
+class CGLStateScope
+{
+public:
+	CGLStateScope();
+	~CGLStateScope();
+};
+
+void QEvent::Process()
+{
+	CGLStateScope scope;
+	CQP2EditorMainWindow *window = g_PuzzleMaker.GetMainWindow();
+	switch ( m_type )
+	{
+	case Enter: window->m_pViewport->enterEvent( this ); break;
+	case Leave: window->m_pViewport->leaveEvent( this ); break;
+	case Close: window->closeEvent( this ); break;
+	case KeyPress: window->m_pViewport->keyPressEvent( static_cast<QKeyEvent *>( this ) ); break;
+	case KeyRelease: window->m_pViewport->keyReleaseEvent( static_cast<QKeyEvent *>( this ) ); break;
+	case MousePress: window->m_pViewport->mousePressEvent( static_cast<QMouseEvent *>( this ) ); break;
+	case MouseRelease: window->m_pViewport->mouseReleaseEvent( static_cast<QMouseEvent *>( this ) ); break;
+	case MouseDoubleClick: window->m_pViewport->mouseDoubleClickEvent( static_cast<QMouseEvent *>( this ) ); break;
+	case MouseMove: window->m_pViewport->mouseMoveEvent( static_cast<QMouseEvent *>( this ) ); break;
+	case Wheel: window->m_pViewport->wheelEvent( static_cast<QWheelEvent *>( this ) ); break;
+	case ContextMenu: window->m_pViewport->contextMenuEvent( static_cast<QContextMenuEvent *>( this ) ); break;
+	default: break;
+	}
+}

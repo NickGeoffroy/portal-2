@@ -408,6 +408,9 @@ try {
                 throw "Missing linked C++ editor service method $method"
             }
         }
+        if (!($serviceMap | Where-Object { $_.Line.Contains(' ?Process@QEvent@@') })) {
+            throw 'Missing linked C++ event dispatch'
+        }
         $windowMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:mainwindow\.obj$'
         foreach ($symbol in '??0CQP2EditorMainWindow@@','?GetMainWindow@@','??1CVoxelTestChamber@@',
             '?g_TestChamber@@','?g_ItemManager@@','?g_flCurTime@@','?g_flDeltaTime@@','?g_bIsDevPreview@@',

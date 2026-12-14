@@ -189,6 +189,7 @@ SERVICE_METHODS = {
     "?OnMousePressed@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
     "?OnMouseReleased@CPuzzleMaker@@UAEXW4ButtonCode_t@@@Z",
     "?OnMouseWheeled@CPuzzleMaker@@UAEXH@Z",
+    "?Process@QEvent@@UAEXXZ",
     "?ProcessQtEventQueue@CPuzzleMaker@@AAEXXZ",
     "?QueueKeyEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",
     "?QueueMouseEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",
