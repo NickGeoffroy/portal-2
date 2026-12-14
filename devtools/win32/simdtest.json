@@ -1,0 +1,47 @@
+{
+  "project": "utils/simdtest",
+  "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1",
+    "utils/common"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_WINDOWS",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "MEMOVERRIDE_MODULE=simdtest",
+    "_DLL_EXT=.dll",
+    "_EXTERNAL_DLL_EXT=.dll",
+    "VPCGAMECAPS=PORTAL2",
+    "VPCGAME=portal2",
+    "SOURCE1=1"
+  ],
+  "executable": true,
+  "system_libraries": [
+    "shell32.lib",
+    "user32.lib",
+    "advapi32.lib",
+    "gdi32.lib",
+    "comdlg32.lib",
+    "ole32.lib"
+  ],
+  "libraries": [
+    "lib/public/interfaces.lib",
+    "lib/public/mathlib.lib",
+    "lib/public/tier0.lib",
+    "lib/public/tier1.lib",
+    "lib/public/tier2.lib",
+    "lib/public/vstdlib.lib"
+  ],
+  "sources": [
+    "public/tier0/memoverride.cpp",
+    "utils/simdtest/simdtest.cpp"
+  ]
+}
