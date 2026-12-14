@@ -395,6 +395,7 @@ try {
             '?PORTAL2_INSTALL_FOLDER@@','?PORTAL2_MOD_FOLDER@@','?SetFull3DOutlineEnabled@CQP2EditorViewport@@',
             '?SetShouldDrawCaratSolidHint@CQP2EditorViewport@@','?SetShouldDrawItemsDebugInfo@CQP2EditorViewport@@',
             '?SetDiagonalNudgingEnabled@CQP2EditorViewport@@','?SetNudgeScreenSpaceEnabled@CQP2EditorViewport@@',
+            '?DrainPipes@QProcess@@','?state@QProcess@@','?close@QProcess@@',
             '?start@QProcess@@','?readAllStandardOutput@QProcess@@','?exists@QFile@@','?remove@QFile@@',
             '?mkpath@QDir@@','?absolutePath@QDir@@','?currentPath@QDir@@','?warning@QMessageBox@@') {
             if (!($windowMap | Where-Object { $_.Line.Contains(" $symbol") })) {

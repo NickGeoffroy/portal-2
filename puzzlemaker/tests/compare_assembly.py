@@ -1,7 +1,7 @@
 """Compare original Win32 COFF objects with their assembled replacements.
 
 Run in the build output directory with Python and iced-x86 1.21.
-Only supports the section, symbol and relocation types used in these four objects.
+Only supports the section, symbol and relocation types used in these objects.
 """
 from pathlib import Path
 import struct
@@ -147,10 +147,26 @@ def decode(section, start, end=None, count=None, guard=None):
     return result, indices, decoder.ip, offsets
 
 
+WINDOW_HELPERS = {
+    "puzzlemaker_internal": {
+        "?DrainPipes@QProcess@@AAEXXZ",
+        "?close@QProcess@@QAEXXZ",
+        "?exitCode@QProcess@@QAEHXZ",
+        "?state@QProcess@@QAE?AW4ProcessState@1@XZ",
+    },
+}
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
-    assert old.public() == new.public(), name
+    moved = WINDOW_HELPERS.get(name, set())
+    assert moved <= old.public(), name
+    assert old.public() - moved == new.public(), name
+    if moved:
+        missing = moved - Object("mainwindow.obj").public()
+        assert not missing, missing
+    moved_refs = 0
     symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
                for i in sec.symbols}
     guards = COPY_GUARDS.copy() if name == "viewport" else {}
@@ -162,6 +178,10 @@ def compare(name):
             continue
         first, *rest = section.symbols
         key = old.source_name(first)
+        if key in moved:
+            assert section.name.startswith(".text") and not rest, key
+            moved_refs += len(section.relocations)
+            continue
         target = symbols[key]
         j = target.section
         rebuilt = new.sections[j]
@@ -208,7 +228,7 @@ def compare(name):
     assert not guards, guards
     # Every reference must point to the same named symbol and addend, or to the
     # corresponding local instruction/table byte when assemblers use section offsets.
-    assert len(pairs) == sum(len(s.relocations) for s in old.sections.values())
+    assert len(pairs) + moved_refs == sum(len(s.relocations) for s in old.sections.values())
     assert len(pairs) == sum(len(s.relocations) for s in new.sections.values())
     fallback_paths = 0
     for k, a, j, b in pairs:

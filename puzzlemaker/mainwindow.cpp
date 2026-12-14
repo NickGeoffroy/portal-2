@@ -157,6 +157,42 @@ void QProcess::start( const QString &program, const QStringList &arguments )
 	}
 }
 
+void QProcess::DrainPipes()
+{
+	if ( !m_process ) return;
+	CUtlString text;
+	if ( IPipeRead *out = m_process->GetStdout() )
+	{
+		out->ReadAvailable( text );
+		m_stdout += text;
+	}
+	if ( IPipeRead *err = m_process->GetStderr() )
+	{
+		err->ReadAvailable( text );
+		m_stderr += text;
+	}
+}
+
+QProcess::ProcessState QProcess::state()
+{
+	DrainPipes();
+	// close() drains once more for output that arrived during IsComplete().
+	if ( m_process && m_process->IsComplete() ) close();
+	return m_process ? Running : NotRunning;
+}
+
+int QProcess::exitCode() { return m_exitCode; }
+
+void QProcess::close()
+{
+	if ( !m_process ) return;
+	DrainPipes();
+	m_exitCode = m_process->GetExitCode();
+	m_process->Abort();
+	m_process->Release();
+	m_process = nullptr;
+}
+
 QString QProcess::readAllStandardOutput()
 {
 	DrainPipes();

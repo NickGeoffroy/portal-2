@@ -1232,14 +1232,6 @@ L174_1b:
     movl (%ecx), %eax
     retl
 
-.section .text,"xr",discard,"?exitCode@QProcess@@QAEHXZ"
-.p2align 4
-.def "?exitCode@QProcess@@QAEHXZ"; .scl 2; .type 32; .endef
-.globl "?exitCode@QProcess@@QAEHXZ"
-"?exitCode@QProcess@@QAEHXZ":
-    movl 0x44(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?UtlMemory_CalcNewAllocationCount@@YAHHHHH@Z"
 .p2align 4
 .def "?UtlMemory_CalcNewAllocationCount@@YAHHHHH@Z"; .scl 2; .type 32; .endef
@@ -13923,77 +13915,6 @@ L1241_bd:
     popl %esi
     retl
 
-.section .text,"xr",discard,"?DrainPipes@QProcess@@AAEXXZ"
-.p2align 4
-.def "?DrainPipes@QProcess@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DrainPipes@QProcess@@AAEXXZ"
-"?DrainPipes@QProcess@@AAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x10, %esp
-    pushl %edi
-    movl %ecx, %edi
-    movl (%edi), %ecx
-    testl %ecx, %ecx
-    je L1243_97
-    movl (%ecx), %eax
-    movl 0x14(%eax), %edx
-    pushl %esi
-    calll *%edx
-    leal -0x10(%ebp), %ecx
-    movl %eax, %esi
-    calll "??0CUtlString@@QAE@XZ"
-    testl %esi, %esi
-    je L1243_47
-    movl (%esi), %eax
-    movl 8(%eax), %edx
-    pushl $0x7fffffff
-    leal -0x10(%ebp), %ecx
-    pushl %ecx
-    movl %esi, %ecx
-    calll *%edx
-    leal -0x10(%ebp), %eax
-    pushl %eax
-    leal 0x24(%edi), %ecx
-    calll "??YCUtlString@@QAEAAV0@ABV0@@Z"
-L1243_47:
-    movl (%edi), %ecx
-    movl (%ecx), %edx
-    movl 0x18(%edx), %eax
-    calll *%eax
-    popl %esi
-    testl %eax, %eax
-    je L1243_73
-    movl (%eax), %edx
-    movl 8(%edx), %edx
-    pushl $0x7fffffff
-    leal -0x10(%ebp), %ecx
-    pushl %ecx
-    movl %eax, %ecx
-    calll *%edx
-    leal -0x10(%ebp), %eax
-    pushl %eax
-    leal 0x34(%edi), %ecx
-    calll "??YCUtlString@@QAEAAV0@ABV0@@Z"
-L1243_73:
-    cmpl $0, -8(%ebp)
-    movl $0, -4(%ebp)
-    jl L1243_97
-    movl -0x10(%ebp), %eax
-    testl %eax, %eax
-    je L1243_97
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-L1243_97:
-    popl %edi
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
 .section .text,"xr",discard,"??0QDebug@@QAE@XZ"
 .p2align 4
 .def "??0QDebug@@QAE@XZ"; .scl 2; .type 32; .endef
@@ -17140,76 +17061,6 @@ L1359_5f:
 .globl "??_C@_04BFAHMMK@?$CFlld?$AA@"
 "??_C@_04BFAHMMK@?$CFlld?$AA@":
     .asciz "%lld"
-
-.section .text,"xr",discard,"?close@QProcess@@QAEXXZ"
-.p2align 4
-.def "?close@QProcess@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?close@QProcess@@QAEXXZ"
-"?close@QProcess@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, (%esi)
-    je L1364_30
-    calll "?DrainPipes@QProcess@@AAEXXZ"
-    movl (%esi), %ecx
-    movl (%ecx), %eax
-    movl 0x1c(%eax), %edx
-    calll *%edx
-    movl (%esi), %ecx
-    movl %eax, 0x44(%esi)
-    movl (%ecx), %eax
-    movl 4(%eax), %edx
-    calll *%edx
-    movl (%esi), %ecx
-    movl (%ecx), %eax
-    movl (%eax), %edx
-    calll *%edx
-    movl $0, (%esi)
-L1364_30:
-    popl %esi
-    retl
-
-.section .text,"xr",discard,"?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-.p2align 4
-.def "?state@QProcess@@QAE?AW4ProcessState@1@XZ"; .scl 2; .type 32; .endef
-.globl "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-"?state@QProcess@@QAE?AW4ProcessState@1@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?DrainPipes@QProcess@@AAEXXZ"
-    movl (%esi), %ecx
-    testl %ecx, %ecx
-    je L1366_48
-    movl (%ecx), %eax
-    movl 8(%eax), %edx
-    calll *%edx
-    testb %al, %al
-    je L1366_48
-    cmpl $0, (%esi)
-    je L1366_48
-    movl %esi, %ecx
-    calll "?DrainPipes@QProcess@@AAEXXZ"
-    movl (%esi), %ecx
-    movl (%ecx), %eax
-    movl 0x1c(%eax), %edx
-    calll *%edx
-    movl (%esi), %ecx
-    movl %eax, 0x44(%esi)
-    movl (%ecx), %eax
-    movl 4(%eax), %edx
-    calll *%edx
-    movl (%esi), %ecx
-    movl (%ecx), %eax
-    movl (%eax), %edx
-    calll *%edx
-    movl $0, (%esi)
-L1366_48:
-    movl (%esi), %eax
-    negl %eax
-    sbbl %eax, %eax
-    andl $2, %eax
-    popl %esi
-    retl
 
 .section .text,"xr",discard,"??1CQP2EditorMainWindow@@QAE@XZ"
 .p2align 4
