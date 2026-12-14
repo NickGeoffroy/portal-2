@@ -10,7 +10,7 @@ import subprocess as sp
 import sys
 from uuid import uuid4
 
-from build import HERE, OUT, ROOT, VC, WIN, find_tools, import_names, run
+from build import HERE, OUT, ROOT, VC, WIN, find_tools, import_names, msvc_environment, run
 import inventory
 
 
@@ -58,11 +58,45 @@ def check_imports(out, tools):
             print(f"Checked {len(found)} names from {dll} in {len(checked)} products")
 
 
-def check(out, steam_api, codecs_only=False):
+def check_physics(out, work, tools):
+    # Keep the probes and the exact DLLs under test together, outside the installed game.
+    folder = work / "physics"
+    folder.mkdir()
+    for dll in ("tier0.dll", "vstdlib.dll", "vphysics.dll"):
+        shutil.copyfile(out / "bin" / dll, folder / dll)
+
+    env = msvc_environment(tools)
+    for probe in ("collision", "dynamics", "prediction"):
+        name = f"portal_{probe}_probe"
+        exe = folder / f"{name}.exe"
+        run([tools / "cl.exe", "/nologo", "/MT", "/EHsc", "/DNDEBUG", "/DWIN32",
+             "/DCOMPILER_MSVC", "/DCOMPILER_MSVC32", "/DPORTAL2_RETAIL_PHYSICS",
+             f"/I{ROOT / 'public'}", f"/I{ROOT / 'public/tier0'}", f"/I{ROOT / 'public/tier1'}",
+             ROOT / "vphysics/traceperf" / f"{name}.cpp", out / "lib/tier0.lib",
+             f"/Fe{exe}", "/link", "/SAFESEH"], folder / f"{name}-build.log", folder, env)
+        checks = [[]]
+        if probe == "collision":
+            checks += [["--capture", "packed.bin"], ["--packed", "packed.bin"]]
+        elif probe == "prediction":
+            checks = [["--verify-controller-replay"]]
+        for args in checks:
+            step = args[0].lstrip("-") if args else "run"
+            log = folder / f"{name}-{step}.log"
+            with log.open("wb") as stream:
+                result = sp.run([exe, *args], cwd=folder, stdout=stream, stderr=sp.STDOUT, timeout=60)
+            if result.returncode:
+                raise RuntimeError(f"VPhysics {probe} failed ({result.returncode}), see {log}")
+        print(f"VPhysics {probe} checks passed")
+
+
+def check(out, steam_api, codecs_only=False, physics_only=False):
     work = out / ("module-tests-" + uuid4().hex[:8])
     work.mkdir()
     print(f"Test directory {work}")
     tools = find_tools()
+    if physics_only:
+        check_physics(out, work, tools)
+        return
     env = os.environ.copy()
     env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
     env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
@@ -87,6 +121,8 @@ def check(out, steam_api, codecs_only=False):
              *[out / "lib" / lib for lib in libraries]], work / f"{name}-link.log", work, env)
         sp.run([work / f"{name}.exe"], cwd=work, check=True, timeout=30)
 
+    if (out / "bin/vphysics.dll").is_file():
+        check_physics(out, work, tools)
     check_protoc(out, work)
     check_imports(out, tools)
     for dll in ("tier0.dll", "vstdlib.dll"):
@@ -126,11 +162,13 @@ def check(out, steam_api, codecs_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, help="build directory, defaults to the last full build")
-    parser.add_argument("--codecs-only", action="store_true", help="test zlib and libpng without Steam")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--physics-only", action="store_true", help="test a VPhysics build without Steam")
+    subset.add_argument("--codecs-only", action="store_true", help="test zlib and libpng without Steam")
     parser.add_argument("--steam-api", type=Path, default=Path(r"C:\Portal2\bin\steam_api.dll"))
     args = parser.parse_args()
     try:
         folder = args.run or OUT / (OUT / "latest.txt").read_text(encoding="ascii").strip()
-        check(folder.resolve(), args.steam_api, args.codecs_only)
+        check(folder.resolve(), args.steam_api, args.codecs_only, args.physics_only)
     except (OSError, RuntimeError, sp.SubprocessError) as error:
         sys.exit(f"Module check failed: {error}")

@@ -202,26 +202,32 @@ def build_physics(out):
         shutil.copyfile(work / "bin" / product, out / folder / product)
 
 
+def msvc_environment(tools):
+    env = os.environ.copy()
+    includes10 = KITS / "Include" / SDK10
+    env["INCLUDE"] = os.pathsep.join(map(str, [
+        tools.parents[2] / "include", includes10 / "ucrt", includes10 / "um", includes10 / "shared"]))
+    libs10 = KITS / "Lib" / SDK10
+    env["LIB"] = os.pathsep.join(map(str, [
+        tools.parents[2] / "lib/x86", libs10 / "ucrt/x86", libs10 / "um/x86"]))
+    return env
+
+
 def build(name, spec, out, tools, jobs):
     project = ROOT / spec["project"]
     # Keep launcher intermediates separate from the game's portal2/bin directory.
     work = out / ("launcher_main" if name == "portal2" else name)
     work.mkdir()
-    env = os.environ.copy()
-    env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
-    env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
-    env["PATH"] = f"{VC / 'bin'};{VC.parent / 'Common7/IDE'};{env['PATH']}"
-    compiler = VC / "bin/cl.exe"
     modern = spec.get("compiler") == "msvc2022"
     if modern:
         compiler = tools / "cl.exe"
-        includes10 = KITS / "Include" / SDK10
-        env["INCLUDE"] = os.pathsep.join(map(str, [
-            tools.parents[2] / "include", includes10 / "ucrt", includes10 / "um", includes10 / "shared"]))
-        libs10 = KITS / "Lib" / SDK10
-        env["LIB"] = os.pathsep.join(map(str, [
-            tools.parents[2] / "lib/x86", libs10 / "ucrt/x86", libs10 / "um/x86"]))
-        env["PATH"] = os.environ["PATH"]
+        env = msvc_environment(tools)
+    else:
+        env = os.environ.copy()
+        env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
+        env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
+        env["PATH"] = f"{VC / 'bin'};{VC.parent / 'Common7/IDE'};{env['PATH']}"
+        compiler = VC / "bin/cl.exe"
     if spec.get("mfc"):
         mfc = mfc_root(tools)
         env["INCLUDE"] += os.pathsep + str(mfc / "include")
