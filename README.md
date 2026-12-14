@@ -7,7 +7,7 @@
 
 See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
 and `build_all.bat`. The default build produces 41 DLLs, seven executables
-and 36 static libraries. With the sibling Source Engine checkout and
+and 38 static libraries. With the sibling Source Engine checkout and
 MFC installed, `build_all.bat --with-physics --with-mfc` also builds
 VPhysics, the file dialog and six more static libraries.
 Each run lists its outputs and hashes in `Build inventory.csv`. The Win32

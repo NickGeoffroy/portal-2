@@ -7,7 +7,7 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 41 DLLs, seven executables and 36 static libraries.
+The default build creates 41 DLLs, seven executables and 38 static libraries.
 These include both matchmaking base libraries and both Game Coordinator
 SDK variants. The command leaves the installed game untouched. It builds
 `portal2.exe` and `launcher.dll`. Playing also requires the game data and
@@ -31,7 +31,7 @@ helper `D3DX9_43.dll`.
 
 ## Library inventory
 
-The full build with both options produces 42 static libraries and 52 import
+The full build with both options produces 44 static libraries and 52 import
 libraries. The Win32 manifests now use zero precompiled repository libraries.
 The table accounts for 35 of the 45 original archives. The other ten are
 covered below. These counts exclude compiler and system libraries.
@@ -205,6 +205,7 @@ selected VScript file as bytes with a terminating zero. For `gc` it also uses
 .\build_all.bat --target srcds --target dedicated --target adminserver --target shaderapiempty
 .\build_all.bat --target soundsystem --target vaudio_miles --target vaudio_speex
 .\build_all.bat --target vbsp --target vvis --target vvis_dll --target vrad --target vrad_dll
+.\build_all.bat --target resourcefile --target vbsp2lib
 ```
 
 - `--check` checks the primary tools, manifest sources and library files for
@@ -214,7 +215,8 @@ selected VScript file as bytes with a terminating zero. For `gc` it also uses
   to the smaller of 12 and the logical processor count.
 - Every run starts in a new `out\win32\<run>` directory. Allow about 2.5 GiB
   per full build. The console prints the path. Only a successful build of all
-  48 default targets updates `out\win32\latest.txt`. To find the last full build,
+  48 default runtime products and both standalone libraries updates
+  `out\win32\latest.txt`. To find the last full build,
   run
 
 ```powershell
@@ -226,6 +228,13 @@ Each run keeps `lib\`, `generated\` and per-project directories with build
 logs and intermediates. The manifest-based linker writes PDB, map and
 response files in each project directory. Failed runs keep their logs. Older run directories can be
 removed when no longer needed.
+
+The default build includes two standalone static libraries. `resourcefile.lib`
+handles resource streams and block lookup. `vbsp2lib.lib` provides map geometry
+and BSP serialization. The last example builds just these archives in the
+run's `lib` directory. Either target can also be selected individually. The
+installed comparison looks for them in `lib\public`. No current game or tool
+target links them.
 
 The map tool launchers load their corresponding worker DLLs. Select both
 `vvis` and `vvis_dll`, or both `vrad` and `vrad_dll`, for partial builds.
@@ -284,7 +293,7 @@ python -B devtools\win32\test_inventory.py
 python -B devtools\win32\test_modules.py
 ```
 
-The module tests compile six small programs in the latest full build directory.
+The module tests compile seven small programs in the latest full build directory.
 Use `--codecs-only` to check streaming compression, CRC-32 and an RGBA PNG
 round trip without the game or Steam. This also works with a partial client build.
 Use `--run <directory>` to select another full build. The tests copy
@@ -299,6 +308,8 @@ The graphics tests decode compressed blocks to check colors, alpha and normal
 channel order, exercise Direct3D math and compile a pixel shader. The TrackIR
 test simulates a driver to check setup, data transfer and cleanup. Testing
 physical tracking requires a device.
+The tool library test checks resource block lookup after relocation, polygon
+clipping, plane reuse and vertex welding.
 These checks run locally without joining a match or contacting a live coordinator.
 
 ## Checking the inventory
