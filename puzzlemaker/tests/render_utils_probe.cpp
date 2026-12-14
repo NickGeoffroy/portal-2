@@ -29,6 +29,11 @@ const IntVector3D &CEditorItemBase::GetAngles() const { return m_ivAng; }
 const IntVector3D &CEditorItemBase::GetUp() const { return m_ivUp; }
 QVector3D CEditorItemBase::GetPos() const { return m_ivVoxelPos.ToQVector3D(); }
 SelectState_t CEditorItemBase::GetSelectState() const { return m_selectState; }
+// The reference drawing object also emits this inline query.
+inline bool CQP2EditorViewport::IsGeometryEnabled( GeometryTypeFlag_t flags )
+{
+	return ( m_iEnabledGeometryTypes & flags ) != 0;
+}
 QVector3D CQP2EditorViewport::ProjectPointToScreen( const QVector3D &p, bool ) const
 {
 	return {{ p.v[0]*12, p.v[1]*9, p.v[2] }};
@@ -52,6 +57,7 @@ int main()
 	{
 		item.m_selectState = SelectState_t( i % 4 );
 		viewport.m_iEnabledGeometryTypes = i;
+		if ( viewport.IsGeometryEnabled( GeometryTypeFlag_t( 4 ) ) != ( ( i & 4 ) != 0 ) ) return 1;
 		printf( "alpha %d %d\n", g_glLineWidth, GetRenderAlphaForItem( &item ) );
 	}
 	const QColor red( 0x88332211 ), blue( 0xaa11ee33 );

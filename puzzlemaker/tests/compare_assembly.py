@@ -321,9 +321,9 @@ def compare(name):
         projection = {k for k in old.public() if re.match(
             r"\?(ProjectPointToScreen|ComputePixelWidthAtPoint|GetMouseOnPlaneModelSpace|GetDraggingPosition|"
             r"GetMouseDistanceRelativeToPoint|ProjectMousePointToWorld|GetPickingInfo|GetFaceIDAtPosition|"
-            r"GetFaceIDAtPositionUpdateCarat|IsSurfaceVisible)@CQP2EditorViewport@@", k)}
+            r"GetFaceIDAtPositionUpdateCarat|IsSurfaceVisible|IsGeometryEnabled)@CQP2EditorViewport@@", k)}
         nudges = {k for k in old.public() if k.startswith("?NudgeCursor") and "@CQP2EditorViewport@@" in k}
-        assert len(projection) == 10 and len(nudges) == 7
+        assert len(projection) == 11 and len(nudges) == 7
         owners["viewportprojection.obj"] = projection
         owners["viewportcursors.obj"].update(nudges)
         selection_methods = {
@@ -372,8 +372,16 @@ def compare(name):
                     and k[1:].split("@", 1)[0] in keyboard_methods}
         assert len(keyboard) == len(keyboard_methods)
         owners["viewportkeyboard.obj"] = keyboard
+        render_methods = {
+            "EnableGeometry", "DisableGeometry", "ShouldDrawObscured", "StartRenderPass", "EndRenderPass",
+        }
+        render = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                    and k[1:].split("@", 1)[0] in render_methods}
+        assert len(render) == len(render_methods)
+        owners["viewportrender.obj"] = render
     elif name == "datamodel":
-        # Both original objects emitted the same inline invalidation flag setter.
+        # Both original objects emitted the same inline methods.
+        owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
     moved = statics.copy()
     for owner, keys in owners.items():
@@ -406,6 +414,11 @@ def compare(name):
         if name == "viewport" and "??wheelEvent@CQP2EditorViewport" in key:
             sizes = {4479: 1, 4482: 4, 4485: 8, 4488: 4, 4493: 4}
             assert section.name in (".data", ".bss") and section.size == sizes[int(key.split("_")[1])]
+            assert not rest and not section.relocations and key not in symbols
+            continue
+        # StartRenderPass now owns the five pass masks in C++.
+        if name == "viewport" and key.startswith("local_4225_?s_RenderPassGeomTypes@"):
+            assert section.name == ".data" and section.data == struct.pack("<5I", 15, 17, 33, 65, 1)
             assert not rest and not section.relocations and key not in symbols
             continue
         # All 1024-word pick buffers are now scoped to one query.

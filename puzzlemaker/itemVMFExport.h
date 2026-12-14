@@ -384,9 +384,15 @@ public:
 	Camera_t m_camera;
 	Camera_t m_shadowCamera;
 	Camera_t *m_currentCamera;
-	unsigned char viewFlags[8];
+	RenderPass_t m_renderPass;
+	unsigned m_allowedGeometry;
 	Camera_t *GetCurrentCamera();
-	bool IsGeometryEnabled( GeometryTypeFlag_t flags ) const { return ( m_iEnabledGeometryTypes & flags ) != 0; }
+	bool IsGeometryEnabled( GeometryTypeFlag_t flags );
+	void EnableGeometry( GeometryTypeFlag_t );
+	void DisableGeometry( GeometryTypeFlag_t );
+	bool ShouldDrawObscured();
+	void StartRenderPass( RenderPass_t );
+	void EndRenderPass();
 	float ComputePixelWidthAtPoint( const QVector3D &, bool );
 	unsigned m_iEnabledGeometryTypes;
 	ViewportViewState_t m_nViewState;

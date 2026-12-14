@@ -227,6 +227,11 @@ namespace ShadowTweaks
 	extern bool bTwoSidedVoxels, bMainCamCulling;
 }
 
+bool CQP2EditorViewport::IsGeometryEnabled( GeometryTypeFlag_t flags )
+{
+	return ( m_iEnabledGeometryTypes & flags ) != 0;
+}
+
 bool CQP2EditorViewport::IsSurfaceVisible( const IntVector3D &cell, Orientation_t side, float *opacity )
 {
 	if ( unsigned( side ) >= ORIENTATION_COUNT || !g_TestChamber.HasSurface( cell, side ) ) return false;

@@ -2113,21 +2113,6 @@ L386_10:
     setneb %al
     retl
 
-.section .text,"xr",discard,"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"
-.p2align 4
-.def "?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"
-"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x218(%ecx), %eax
-    andl 8(%ebp), %eax
-    negl %eax
-    sbbl %eax, %eax
-    negl %eax
-    popl %ebp
-    retl $4
-
 .section .text,"xr",discard,"?IsMarkedAsDeleted@CEditorItemConnection@@QAE_NXZ"
 .p2align 4
 .def "?IsMarkedAsDeleted@CEditorItemConnection@@QAE_NXZ"; .scl 2; .type 32; .endef
@@ -2265,52 +2250,6 @@ L455_2b:
 .def "?paintGL@CQP2EditorViewport@@MAEXXZ"; .scl 2; .type 32; .endef
 .globl "?paintGL@CQP2EditorViewport@@MAEXXZ"
 "?paintGL@CQP2EditorViewport@@MAEXXZ":
-    retl
-
-.section .text,"xr",one_only,"?EnableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z"
-.p2align 4
-.def "?EnableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?EnableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z"
-"?EnableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x214(%ecx), %eax
-    andl 8(%ebp), %eax
-    orl %eax, 0x218(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?DisableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z"
-.p2align 4
-.def "?DisableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?DisableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z"
-"?DisableGeometry@CQP2EditorViewport@@QAEXW4GeometryTypeFlag_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    notl %eax
-    andl %eax, 0x218(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?ShouldDrawObscured@CQP2EditorViewport@@QAE_NXZ"
-.p2align 4
-.def "?ShouldDrawObscured@CQP2EditorViewport@@QAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?ShouldDrawObscured@CQP2EditorViewport@@QAE_NXZ"
-"?ShouldDrawObscured@CQP2EditorViewport@@QAE_NXZ":
-    movl "?g_nOpState@@3W4ViewportOperationState_t@@A", %eax
-    cmpl $4, %eax
-    je L465_24
-    cmpl $0xd, %eax
-    je L465_24
-    cmpl $0, 0xa48(%ecx)
-    jne L465_24
-    cmpb $0, 0x22a(%ecx)
-    jne L465_24
-    xorl %eax, %eax
-    retl
-L465_24:
-    movl $1, %eax
     retl
 
 .section .text,"xr",one_only,"?VertexShading@CQP2EditorViewport@@QAEXABVIntVector3D@@W4Orientation_t@@AAH222@Z"
@@ -5772,52 +5711,6 @@ L911_1bd:
 .globl "__real@43fa0000"
 "__real@43fa0000":
     .byte 0x00, 0x00, 0xfa, 0x43
-
-.section .text,"xr",one_only,"?EndRenderPass@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?EndRenderPass@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?EndRenderPass@CQP2EditorViewport@@QAEXXZ"
-"?EndRenderPass@CQP2EditorViewport@@QAEXXZ":
-    pushl %esi
-    pushl $1
-    movl %ecx, %esi
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    calll "?glPopMatrix@@YAXXZ"
-    pushl $0
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    calll "?glPopMatrix@@YAXXZ"
-    pushl $0xa
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    addl $0xc, %esp
-    calll "?glPopMatrix@@YAXXZ"
-    movl 0x210(%esi), %eax
-    movl $0, 0x20c(%esi)
-    cmpl $3, %eax
-    ja L918_68
-    jmpl *L918_80(,%eax,4)
-L918_46:
-    andl $0xfffffff7, 0x218(%esi)
-    jmp L918_68
-L918_4f:
-    andl $0xffffffef, 0x218(%esi)
-    jmp L918_68
-L918_58:
-    andl $0xffffffdf, 0x218(%esi)
-    jmp L918_68
-L918_61:
-    andl $0xffffffbf, 0x218(%esi)
-L918_68:
-    movl $0xffffffff, 0x210(%esi)
-    movl $0, 0x214(%esi)
-    popl %esi
-    retl
-    movl %edi, %edi
-    .p2align 2
-L918_80:
-    .long L918_46
-    .long L918_4f
-    .long L918_58
-    .long L918_61
 
 .section .text,"xr",one_only,"?DrawBackfaceOutline@CQP2EditorViewport@@QAEXABVIntVector3D@@W4Orientation_t@@PBVCEditorItemBase@@VQColor@@@Z"
 .p2align 4
@@ -15026,85 +14919,6 @@ L1536_35:
 .globl "??1?$QVector@PAVCEditorItemBase@@@@QAE@XZ"
 "??1?$QVector@PAVCEditorItemBase@@@@QAE@XZ":
     jmp "??1?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAE@XZ"
-
-.section .text,"xr",one_only,"?StartRenderPass@CQP2EditorViewport@@QAEXW4RenderPass_t@@@Z"
-.p2align 4
-.def "?StartRenderPass@CQP2EditorViewport@@QAEXW4RenderPass_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?StartRenderPass@CQP2EditorViewport@@QAEXW4RenderPass_t@@@Z"
-"?StartRenderPass@CQP2EditorViewport@@QAEXW4RenderPass_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl 8(%ebp), %ecx
-    movl %ecx, 0x210(%esi)
-    movl "local_4225_?s_RenderPassGeomTypes@?1??StartRenderPass@CQP2EditorViewport@@QAEXW4RenderPass_t@@@Z@4PAIA"(,%ecx,4), %eax
-    movl %eax, 0x214(%esi)
-    cmpl $3, %ecx
-    ja L1544_40
-    jmpl *L1544_bc(,%ecx,4)
-L1544_28:
-    andl $8, %eax
-    jmp L1544_3a
-L1544_2d:
-    andl $0x10, %eax
-    jmp L1544_3a
-L1544_32:
-    andl $0x20, %eax
-    jmp L1544_3a
-L1544_37:
-    andl $0x40, %eax
-L1544_3a:
-    orl %eax, 0x218(%esi)
-L1544_40:
-    pushl $0xa
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    calll "?glPushMatrix@@YAXXZ"
-    calll "?glLoadIdentity@@YAXXZ"
-    pushl $0
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    calll "?glPushMatrix@@YAXXZ"
-    calll "?glLoadIdentity@@YAXXZ"
-    pushl $1
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    addl $0xc, %esp
-    calll "?glPushMatrix@@YAXXZ"
-    cmpl $3, 0x210(%esi)
-    jne L1544_9c
-    leal 0x118(%esi), %eax
-    movl %esi, %ecx
-    movl %eax, 0x20c(%esi)
-    calll "?ApplyShadowCameraMatrix@CQP2EditorViewport@@AAEXXZ"
-    pushl $0
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    addl $4, %esp
-    popl %esi
-    popl %ebp
-    retl $4
-L1544_9c:
-    leal 0x24(%esi), %ecx
-    movl %ecx, 0x20c(%esi)
-    movl %esi, %ecx
-    calll "?ApplyMainCameraMatrix@CQP2EditorViewport@@AAEXXZ"
-    pushl $0
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    addl $4, %esp
-    popl %esi
-    popl %ebp
-    retl $4
-    nop
-    .p2align 2
-L1544_bc:
-    .long L1544_28
-    .long L1544_2d
-    .long L1544_32
-    .long L1544_37
-
-.section .data,"dw"
-.p2align 2
-"local_4225_?s_RenderPassGeomTypes@?1??StartRenderPass@CQP2EditorViewport@@QAEXW4RenderPass_t@@@Z@4PAIA":
-    .byte 0x0f, 0x00, 0x00, 0x00, 0x11, 0x00, 0x00, 0x00, 0x21, 0x00, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00
-    .byte 0x01, 0x00, 0x00, 0x00
 
 .section .text,"xr",discard,"??1?$QVector@VQVector3D@@@@QAE@XZ"
 .p2align 4

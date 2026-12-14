@@ -1514,21 +1514,6 @@ L232_18:
     leal 0x24(%ecx), %eax
     retl
 
-.section .text,"xr",discard,"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"
-.p2align 4
-.def "?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"
-"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x218(%ecx), %eax
-    andl 8(%ebp), %eax
-    negl %eax
-    sbbl %eax, %eax
-    negl %eax
-    popl %ebp
-    retl $4
-
 .section .text,"xr",discard,"?GetViewport@CQP2EditorMainWindow@@QAEPAVCQP2EditorViewport@@XZ"
 .p2align 4
 .def "?GetViewport@CQP2EditorMainWindow@@QAEPAVCQP2EditorViewport@@XZ"; .scl 2; .type 32; .endef
