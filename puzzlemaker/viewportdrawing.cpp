@@ -1,4 +1,5 @@
 #include "render_utils.h"
+#include "utils.h"
 #include "materialsystem/imaterialsystem.h"
 #include <stdlib.h>
 #include <math.h>
@@ -216,4 +217,65 @@ void CQP2EditorViewport::DrawHandleSelection36Way( const QVector3D &origin, cons
 		glPopName();
 	}
 	glPopMatrix();
+}
+
+static_assert( offsetof( CQP2EditorViewport, m_fullOutline ) == 0x3b4 &&
+	offsetof( CQP2EditorViewport, m_camera ) + offsetof( Camera_t, position ) == 0x94, "Win32 outline state" );
+
+void CQP2EditorViewport::DrawBackfaceOutline( const IntVector3D &cell, Orientation_t side,
+	const CEditorItemBase *item, QColor color )
+{
+	if ( !item && ( !m_fullOutline || g_TestChamber.IsSolid( cell ) || !ShouldDrawObscured() ) ) return;
+
+	const auto center = GetVoxelCenter( cell );
+	const auto normal = FaceNormal( side ).ToQVector3D();
+	IntVector3D x, y;
+	GetXYonPlane( side, x, y );
+	const IntVector3D edges[] = { -x, -y, x, y };
+	auto facing = [&]( const IntVector3D &axis ) {
+		const auto direction = axis.ToQVector3D();
+		const auto midpoint = center + direction * 0.5f;
+		return QVector3D::dotProduct( m_camera.position - midpoint, direction ) > 0;
+	};
+	for ( int i = 0; i < 4; ++i )
+	{
+		const auto &a = edges[i], &b = edges[( i + 1 ) % 4];
+		const auto corner = a + b;
+		// Adjacent cells must agree. An embedded item hides its own internal edges.
+		if ( item )
+		{
+			if ( g_TestChamber.ItemEmbedsAtVoxel( cell + corner, item ) ||
+				g_TestChamber.ItemEmbedsAtVoxel( cell + a, item ) != g_TestChamber.ItemEmbedsAtVoxel( cell + b, item ) )
+				continue;
+		}
+		else if ( !g_TestChamber.IsSolid( cell + corner ) ||
+			g_TestChamber.IsSolid( cell + a ) != g_TestChamber.IsSolid( cell + b ) || !facing( a ) || !facing( b ) )
+			continue;
+		const auto delta = corner.ToQVector3D();
+		DrawDottedLine_NumSegments( center + ( delta + normal ) * 0.5f,
+			center + ( delta - normal ) * 0.5f, color, 2, 16 );
+	}
+}
+
+void CQP2EditorViewport::DrawBackfaceSelection( const IntVector3D &cell, Orientation_t side )
+{
+	if ( !IsGeometryEnabled( GeometryTypeFlag_t( 0x20 ) ) || !g_TestChamber.HasSurface( cell, side ) ) return;
+	const bool placing = g_nOpState == VWPT_PRESS_PIECE || g_nOpState == VWPT_PRESS_PIECE_LOCK;
+	if ( !( m_bShowBackfaces && placing ) && !( m_nForceBackfaceSurfaceRendering & ( 1u << side ) ) ) return;
+
+	// Pick the original face using a quad wound for the opposite side.
+	glPushName( side );
+	glPushName( cell.x() );
+	glPushName( cell.y() );
+	glPushName( cell.z() );
+	const auto opposite = GetOppositeSide( side );
+	IntVector3D x, y;
+	GetXYonPlane( opposite, x, y );
+	const auto start = GetQuadStartPosition( x, y, cell, opposite ).ToQVector3D();
+	QVector3D points[4];
+	InitQuad( x, y, start.x(), start.y() + 1, start.x() + 1, start.y(), start.z(), points );
+	const auto normal = FaceNormal( opposite ).ToQVector3D();
+	for ( auto &point : points ) point = point + normal;
+	DrawQuad( points, QColor( 0xffe6d2be ) );
+	for ( int i = 0; i < 4; ++i ) glPopName();
 }

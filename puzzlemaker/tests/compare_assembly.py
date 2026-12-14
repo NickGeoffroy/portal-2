@@ -386,6 +386,7 @@ def compare(name):
             "Draw2DLine", "Draw2DBoxOutline", "Draw2DLineThickAxisAligned",
             "Draw2DBackdropRadial",
             "DrawHandleSelectionQuad", "DrawHandleSelection4Way", "DrawHandleSelection5Way", "DrawHandleSelection6Way", "DrawHandleSelection36Way",
+            "DrawBackfaceOutline", "DrawBackfaceSelection",
         }
         drawing = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                    and k[1:].split("@", 1)[0] in drawing_methods}
