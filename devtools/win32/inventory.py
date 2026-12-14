@@ -1,9 +1,12 @@
-"""Record actual Win32 build outputs and SHA-256 hashes."""
+"""Record actual Win32 build outputs and compare installed binaries by SHA-256."""
+import argparse
 import csv
 import hashlib
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+RUNS = ROOT / "out/win32"
 REPORT = "Build inventory.csv"
 
 
@@ -37,3 +40,69 @@ def write_build(out, targets, specs, static):
             file = (ROOT if kind == "Precompiled input" else out) / path
             writer.writerow([kind, path, users, file.stat().st_size, digest(file)])
     print(f"Build inventory written to {report}")
+
+
+def binaries(root):
+    # Restrict the comparison to runtime and library locations, skipping backups.
+    files = list(root.glob("*.*"))
+    for folder in ("bin", "portal2/bin", "lib"):
+        files.extend((root / folder).rglob("*"))
+    return {p.relative_to(root).as_posix().lower(): p for p in files
+            if p.suffix.lower() in (".dll", ".exe", ".lib") and p.is_file()}
+
+
+def compare(out, game, steam):
+    for directory in (game, steam):
+        if not (directory / "portal2.exe").is_file():
+            raise ValueError(f"Expected a Portal 2 installation in {directory}")
+    if game.samefile(steam):
+        raise ValueError("Select two distinct game directories")
+
+    built = {}
+    with (out / REPORT).open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row["Kind"] == "Precompiled input":
+                continue
+            path = row["Path"].lower()
+            if path.startswith("lib/"):
+                folder = "common" if path == "lib/bzip2.lib" else "public"
+                path = f"lib/{folder}/{Path(path).name}"
+            built[path] = row["SHA256"]
+
+    local = binaries(game)
+    original = binaries(steam)
+    report = out / "Installed binaries.csv"
+    with report.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["Path", "Installed status", "Matches build", "Installed SHA256",
+                         "Steam SHA256", "Build SHA256"])
+        for path in sorted(local.keys() | original.keys() | built.keys()):
+            installed = digest(local[path]) if path in local else ""
+            reference = digest(original[path]) if path in original else ""
+            if not installed:
+                status = "Missing locally"
+            elif not reference:
+                status = "Local only"
+            elif installed == reference:
+                status = "Steam default"
+            else:
+                status = "Different from Steam"
+            match = ""
+            if path in built:
+                match = "Yes" if installed == built[path] else "No"
+            writer.writerow([path, status, match, installed, reference, built.get(path, "")])
+    print(f"Installed comparison written to {report}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game-dir", type=Path, default=Path(r"C:\Portal2"))
+    parser.add_argument("--steam-dir", type=Path,
+                        default=Path(r"C:\Program Files (x86)\Steam\steamapps\common\Portal 2"))
+    parser.add_argument("--run", type=Path, help="build directory, defaults to the last full build")
+    args = parser.parse_args()
+    try:
+        run = args.run or RUNS / (RUNS / "latest.txt").read_text(encoding="ascii").strip()
+        compare(run, args.game_dir, args.steam_dir)
+    except (OSError, ValueError) as error:
+        sys.exit(f"Comparison failed: {error}")

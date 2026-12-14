@@ -161,7 +161,11 @@ def main():
     parser.add_argument("--target", choices=TARGETS, action="append", help="repeat to select multiple DLLs")
     parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true", help="check inputs without compiling")
+    parser.add_argument("--game-dir", type=Path, help="custom installation to compare against Steam")
+    parser.add_argument("--steam-dir", type=Path, help="Steam installation to use as the reference")
     args = parser.parse_args()
+    if bool(args.game_dir) != bool(args.steam_dir):
+        parser.error("supply both --game-dir and --steam-dir to compare installed binaries")
     if not 1 <= args.jobs <= 64:
         parser.error("--jobs must be between 1 and 64")
     targets = list(dict.fromkeys(args.target or TARGETS))
@@ -217,6 +221,8 @@ def main():
         print(f"Building {target}")
         build(target, specs[target], out, tools, args.jobs)
     inventory.write_build(out, targets, specs, [lib[1:] for lib in built])
+    if args.game_dir:
+        inventory.compare(out, args.game_dir, args.steam_dir)
     if set(targets) == set(TARGETS):
         pointer = out / "latest.txt"
         pointer.write_text(out.name + "\n", encoding="ascii")
@@ -227,5 +233,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, RuntimeError, sp.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, sp.CalledProcessError) as error:
         sys.exit(f"Build failed: {error}")

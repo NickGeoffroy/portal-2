@@ -41,6 +41,29 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual(rows["lib/client.lib"]["Kind"], "Import library")
         self.assertEqual(rows["lib/bzip2.lib"]["Kind"], "Static library")
 
+    def test_comparison(self):
+        put(self.game / "portal2/bin/client.dll", b"previous")
+        put(self.steam / "portal2/bin/client.dll", b"baseline")
+        put(self.game / "bin/extra.dll", b"extra")
+        put(self.game / ".backup/bin/ignored.dll", b"old")
+        put(self.game / "lib/common/bzip2.lib", b"static")
+        put(self.game / "lib/public/client.lib", b"import")
+        put(self.steam / "bin/absent.dll", b"original")
+        inventory.compare(self.out, self.game, self.steam)
+        rows = read_rows(self.out / "Installed binaries.csv")
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(rows["portal2.exe"]["Installed status"], "Steam default")
+        self.assertEqual(rows["bin/extra.dll"]["Installed status"], "Local only")
+        self.assertEqual(rows["bin/absent.dll"]["Installed status"], "Missing locally")
+        self.assertEqual(rows["portal2/bin/client.dll"]["Installed status"], "Different from Steam")
+        self.assertEqual(rows["portal2/bin/client.dll"]["Matches build"], "No")
+        self.assertEqual(rows["lib/common/bzip2.lib"]["Matches build"], "Yes")
+        self.assertEqual(rows["lib/public/client.lib"]["Matches build"], "Yes")
+
+    def test_same_installation_rejected(self):
+        with self.assertRaises(ValueError):
+            inventory.compare(self.out, self.game, self.game)
+
 
 if __name__ == "__main__":
     unittest.main()
