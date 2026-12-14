@@ -180,8 +180,10 @@ WINDOW_HELPERS = {
 
 
 SERVICE_METHODS = {
+    "?GetKeyboardModifiers@CPuzzleMaker@@AAEHXZ",
     "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ",
     "?ProcessQtEventQueue@CPuzzleMaker@@AAEXXZ",
+    "?QueueKeyEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",
     "?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ",
 }
 

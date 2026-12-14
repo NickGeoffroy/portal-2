@@ -1,6 +1,7 @@
 #include "editorclient.h"
 #include "editorevents.h"
 #include "editorprocess.h"
+#include "vgui/IInput.h"
 
 CQP2EditorMainWindow *CPuzzleMaker::GetMainWindow()
 {
@@ -58,4 +59,80 @@ void CPuzzleMaker::ProcessQtEventQueue()
 	// Keep the order of deferred events without polling them repeatedly.
 	for ( int i = 0; i < deferred.Count(); ++i )
 		m_events.PushItem( deferred[i] );
+}
+
+int CPuzzleMaker::GetKeyboardModifiers()
+{
+	int modifiers = Qt::NoModifier;
+	if ( g_pVGuiInput->IsKeyDown( KEY_LSHIFT ) || g_pVGuiInput->IsKeyDown( KEY_RSHIFT ) )
+		modifiers |= Qt::ShiftModifier;
+	if ( g_pVGuiInput->IsKeyDown( KEY_LCONTROL ) || g_pVGuiInput->IsKeyDown( KEY_RCONTROL ) )
+		modifiers |= Qt::ControlModifier;
+	if ( g_pVGuiInput->IsKeyDown( KEY_LALT ) || g_pVGuiInput->IsKeyDown( KEY_RALT ) )
+		modifiers |= Qt::AltModifier;
+	return modifiers;
+}
+
+static int EditorKey( ButtonCode_t code )
+{
+	if ( code >= KEY_0 && code <= KEY_9 ) return Qt::Key_0 + ( code - KEY_0 );
+	if ( code >= KEY_PAD_0 && code <= KEY_PAD_9 ) return Qt::Key_0 + ( code - KEY_PAD_0 );
+	if ( code >= KEY_A && code <= KEY_Z ) return Qt::Key_A + ( code - KEY_A );
+	if ( code >= KEY_F1 && code <= KEY_F12 ) return Qt::Key_F1 + ( code - KEY_F1 );
+
+	switch ( code )
+	{
+	case KEY_PAD_DIVIDE:
+	case KEY_SLASH: return Qt::Key_Slash;
+	case KEY_PAD_MULTIPLY: return Qt::Key_Asterisk;
+	case KEY_PAD_MINUS:
+	case KEY_MINUS: return Qt::Key_Minus;
+	case KEY_PAD_PLUS: return Qt::Key_Plus;
+	case KEY_PAD_ENTER:
+	case KEY_ENTER: return Qt::Key_Enter;
+	case KEY_LBRACKET: return Qt::Key_BracketLeft;
+	case KEY_RBRACKET: return Qt::Key_BracketRight;
+	case KEY_SEMICOLON: return Qt::Key_Semicolon;
+	case KEY_APOSTROPHE: return Qt::Key_Apostrophe;
+	case KEY_BACKSLASH: return Qt::Key_Backslash;
+	case KEY_EQUAL: return Qt::Key_Equal;
+	case KEY_SPACE: return Qt::Key_Space;
+	case KEY_BACKSPACE: return Qt::Key_Backspace;
+	case KEY_TAB: return Qt::Key_Tab;
+	case KEY_ESCAPE: return Qt::Key_Escape;
+	case KEY_INSERT: return Qt::Key_Insert;
+	case KEY_DELETE: return Qt::Key_Delete;
+	case KEY_HOME: return Qt::Key_Home;
+	case KEY_END: return Qt::Key_End;
+	case KEY_PAGEUP: return Qt::Key_PageUp;
+	case KEY_PAGEDOWN: return Qt::Key_PageDown;
+	case KEY_BREAK: return Qt::Key_Pause;
+	case KEY_LSHIFT:
+	case KEY_RSHIFT: return Qt::Key_Shift;
+	case KEY_LCONTROL:
+	case KEY_RCONTROL: return Qt::Key_Control;
+	case KEY_LALT:
+	case KEY_RALT: return Qt::Key_Alt;
+	case KEY_APP: return Qt::Key_Menu;
+	case KEY_UP: return Qt::Key_Up;
+	case KEY_DOWN: return Qt::Key_Down;
+	case KEY_LEFT: return Qt::Key_Left;
+	case KEY_RIGHT: return Qt::Key_Right;
+	default: return 0;
+	}
+}
+
+void CPuzzleMaker::QueueKeyEvent( int type, ButtonCode_t code )
+{
+	const int mapped = EditorKey( code );
+	if ( !mapped ) return;
+	const auto key = Qt::Key( mapped );
+	const auto modifiers = Qt::KeyboardModifiers( GetKeyboardModifiers() );
+	if ( type == QEvent::KeyPress && KeyBindings_GetKeyActionForKey( key, modifiers ) == KEYACTION_GAME_VIEW )
+	{
+		ClientCmd( m_visible ? "puzzlemaker_show 0" : "puzzlemaker_show 1" );
+		return;
+	}
+	if ( m_inputEnabled )
+		m_events.PushItem( new QKeyEvent( QEvent::Type( type ), key, modifiers, false ) );
 }

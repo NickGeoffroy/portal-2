@@ -487,6 +487,7 @@ enum AnimationAction_t : int { ANIM_HIDE_AFTER_COMPLETE, ANIM_NO_ACTION };
 
 class CQP2EditorMainWindow;
 class IQEvent;
+enum ButtonCode_t;
 class CPuzzleMaker
 {
 public:
@@ -501,6 +502,8 @@ public:
 private:
 	bool UpdateQProcesses();
 	void ProcessQtEventQueue();
+	int GetKeyboardModifiers();
+	void QueueKeyEvent( int type, ButtonCode_t code );
 
 	// The Win32 service constructor and IPuzzleMaker vtable remain in assembly.
 	void *m_dispatch;
