@@ -103,6 +103,7 @@ class InventoryTest(unittest.TestCase):
 
     def test_rebuilt_libraries_and_runtime_imports(self):
         libs = {"blobulator.lib": "common", "lzma.lib": "common/vc8",
+                "zlib.lib": "win32/release", "libpng.lib": "win32/release",
                 "jpeglib.lib": "common", "jpeglib_mfc.lib": "common",
                 "tier1.lib": "public"}
         for name, folder in libs.items():

@@ -78,6 +78,8 @@ def compare(out, game, steam):
                 folder = "common" if Path(path).name in COMMON_LIBS else "public"
                 if path == "lib/lzma.lib":
                     folder = "common/vc8"
+                elif path in ("lib/zlib.lib", "lib/libpng.lib"):
+                    folder = "win32/release"
                 path = f"lib/{folder}/{Path(path).name}"
             built[path] = row["SHA256"]
 
