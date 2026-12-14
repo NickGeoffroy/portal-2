@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
+import audit_libraries
 import build
 
 
@@ -30,6 +31,31 @@ class DependencyTest(unittest.TestCase):
             for path in spec.get("libraries", []):
                 if Path(path).stem in available:
                     self.fail(f"{target} uses {path} despite a local build recipe")
+
+
+class LibraryAuditTest(unittest.TestCase):
+    def test_isolate_outputs_and_remove_only_one_input(self):
+        work = Path("trial folder")
+        flags = ["/DEBUG", '/OUT:"bin/example.dll"', '/IMPLIB:"lib/example.lib"',
+                 '/MAP:"example/example.map"', '/PDB:"example/example.pdb"',
+                 '"vendor/a.lib"', '"elsewhere/a.lib"', '"example.obj"']
+        product, args = audit_libraries.replay(flags, work, {Path("vendor/a.lib"): None})
+        self.assertEqual(product, work / "example.dll")
+        self.assertEqual(args, ["/DEBUG:NONE", f'/OUT:"{product}"',
+                                f'/IMPLIB:"{work / "example.lib"}"',
+                                f'/MAP:"{work / "example.map"}"', f'/PDB:"{work / "example.pdb"}"',
+                                '"elsewhere/a.lib"', '"example.obj"'])
+
+    def test_replace_embedded_archive(self):
+        work = Path("trial")
+        flags = ['/out:"bin/test.dll"', '"lib/bitmap.lib"']
+        alternative = work / "bitmap.lib"
+        _, args = audit_libraries.replay(flags, work, {Path("lib/bitmap.lib"): alternative})
+        self.assertEqual(args[-1], f'"{alternative}"')
+        with self.assertRaises(ValueError):
+            audit_libraries.replay(flags, work, {Path("vendor/missing.lib"): None})
+        with self.assertRaises(ValueError):
+            audit_libraries.replay(['"lib/bitmap.lib"'], work, {})
 
 
 if __name__ == "__main__":
