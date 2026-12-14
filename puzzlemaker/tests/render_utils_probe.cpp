@@ -2,6 +2,9 @@
 #include "item_base_probe.h"
 
 #include "viewport_fixture.h"
+// The drawing fixture never resizes a selection. Keep the saved carat
+// independent of the reference chamber and its geometry helpers.
+CCarat::CCarat() = default;
 static CQP2EditorViewport viewport;
 CQP2EditorViewport *GetViewport() { return &viewport; }
 void glColor4ub( unsigned char r, unsigned char g, unsigned char b, unsigned char a )

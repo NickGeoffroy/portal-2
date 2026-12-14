@@ -71,7 +71,7 @@ enum InvalidItemState_t
 
 enum EditorSoundEvent_t
 {
-	SOUND_REMOVE_CONNECTION = 2, SOUND_ERROR = 5,
+	SOUND_REMOVE_CONNECTION = 2, SOUND_EXTRUDE_SOLID, SOUND_EXTRUDE_VOID, SOUND_ERROR = 5,
 	SOUND_MENU_FOCUS = 6, SOUND_MENU_SELECT, SOUND_TIMER_UP, SOUND_TIMER_DOWN,
 	SOUND_PANEL_LOWER, SOUND_PANEL_RAISE,
 	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
@@ -145,6 +145,9 @@ class QCursor;
 class QWidget;
 class QEvent;
 class QMouseEvent;
+class QInputEvent;
+class QKeyEvent;
+struct UI_MouseState_t;
 class QPoint;
 enum RenderPass_t : int;
 enum RenderName_t : int
@@ -167,6 +170,24 @@ class CQP2EditorViewport
 {
 	friend class QEvent;
 	friend struct EditorServiceProbe;
+	void ClearCarat();
+	void ClearSelectionIfFloatingItem();
+	void GetMouseState( UI_MouseState_t &, QMouseEvent * );
+	const QVector2D &UpdateDragSpeed( const QPoint & );
+	void ZeroDragSpeed();
+	void BeginDragOrOrbit();
+	bool IsExtrudableDirection( const QVector3D & ) const;
+	bool CanDragExtrude();
+	bool ShouldDrawCarat();
+	void Hover( float, float, bool );
+	IntVector3D GetMostFacingPlaneNormal() const;
+	int GetProjectedExtrusionAxes( const QVector3D &, QVector<QVector3D> & ) const;
+	Orientation_t GetExcludedExtrusionSide( const QVector<QVector3D> &, int ) const;
+	Orientation_t GetExtrusionSideFromProjectedAxes( const QPoint & ) const;
+	void DragExtrudeHandleStart( const QPoint & );
+	void DragExtrudeHandle( const QPoint & );
+	void DragResizeHandleStart( int );
+	void DragResizeHandle( const QPoint & );
 	bool InitializeCursors();
 	void SetDirectionalCursor( const IntVector3D & );
 	void SetExtrudeCursor();
@@ -222,6 +243,8 @@ class CQP2EditorViewport
 		float &, float &, float &, QColor & );
 
 protected:
+	void UpdateModifiers( QInputEvent * );
+	void UpdateModifiers_KeyEvent( QKeyEvent *, bool );
 	// Ordered as in the Win32 viewport vtable.
 	virtual void initializeGL();
 	virtual void resizeGL( int, int );
@@ -280,6 +303,14 @@ public:
 	void Draw2DQuadFilled( int, int, int, int, QColor );
 	void Draw2DTriangleFilled( int, int, int, int, int, int, const QColor & );
 	bool ClearSelection();
+	void SetSelectionPortalable( bool );
+	void SetSelectionPortalableToggle( bool );
+	void SetSelectionToSolid();
+	void SetSelectionToVoid();
+	void ExtrudeToSolid();
+	void ExtrudeToVoid();
+	void SelectionSolid();
+	void SelectionVoid();
 	bool IsItemBeingCreated() const;
 	void ReviseItemCopyInProgressToStampCopy();
 	void PlaceItemAtMouseCursor( int index, int subType );
@@ -308,13 +339,15 @@ public:
 	ViewportViewState_t m_nViewState;
 	int m_dragState;
 	int m_nHoverState;
-	unsigned char hoverFlags[2];
+	bool m_shiftHeld, m_controlHeld;
 	bool m_bShowBackfaces, m_bExtrudeModifier;
-	unsigned char controlState[24];
+	unsigned char controlState[8];
+	int m_lastDragX, m_lastDragY;
+	unsigned char dragState[8];
 	QVector2D m_dragDelta, m_orbitVelocity, m_panVelocity, m_zoomVelocity;
 	float m_targetYaw, m_targetPitch, m_targetDistance;
-	bool m_easingOrbit;
-	unsigned char motionState[43];
+	bool m_easingOrbit, m_backgroundOrbit;
+	unsigned char motionState[42];
 	// The Win32 constructor owns the two grid vectors, resource maps and UI.
 	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;
@@ -325,7 +358,8 @@ public:
 	ModelHandle_t gripSphere, gripDiamond, gripSquare, gripArrow;
 	ModelHandle_t rotationGrip, rotation, rotation45, position4Way;
 	ModelHandle_t handle5Way, handle6Way, grip6Way, gripResize;
-	unsigned char textureAndInputState[20];
+	RenderName_t m_pressedFace;
+	unsigned char textureAndInputState[16];
 	int m_zoomToMouseMode;
 	bool m_diagonalNudge, m_screenSpaceNudge;
 	unsigned char nudgeSettings[2];
@@ -333,7 +367,9 @@ public:
 	bool m_fullOutline;
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
-	unsigned char inputState[29];
+	unsigned char inputState[5];
+	bool m_stampCopy;
+	unsigned char copyState[23];
 	float m_animationAngle, m_pulse;
 	bool m_pulseFalling;
 	unsigned char animationState[3];
@@ -343,20 +379,27 @@ public:
 	int m_nCurWidth, m_nCurHeight;
 	unsigned char pickingMode;
 	bool m_updateUI;
-	unsigned char pickingState[22];
+	unsigned char pickingState[2];
+	QVector3D m_dragOrigin;
+	int m_extrusionSteps;
+	Orientation_t m_extrusionSide;
 	IntVector3D m_extrusionDirection;
-	unsigned char extrusionState[68];
+	float m_collisionHintTime;
+	bool m_chooseDragAxis;
+	CCarat m_resizeStart;
 	CEditorItemBase *m_pHoveringItem;
 	unsigned char pickingDetails[40];
 	unsigned m_nForceBackfaceSurfaceRendering;
-	unsigned char cursorState[12];
+	unsigned char cursorState;
+	bool m_moveCopy;
+	unsigned char cursorPadding[10];
 	// The Win32 viewport constructor and destructor own this QVector<QCursor>.
 	alignas(4) unsigned char cursorStorage[20];
 };
 CQP2EditorViewport *GetViewport();
 enum ViewportOperationState_t
 {
-	OPRT_READY = 0, VWPT_PRESS_PIECE = 9, VWPT_PRESS_PIECE_LOCK = 10,
+	OPRT_READY = 0, VWPT_DRAG_EXTRUDE = 4, VWPT_DRAG_RESIZE = 5, VWPT_PRESS_PIECE = 9, VWPT_PRESS_PIECE_LOCK = 10,
 	VWPT_PRESS_ORBIT = 13, VWPT_PRESS_PAN, VWPT_PRESS_ZOOM, VWPT_PALETTE_SUPPRESSED = 18
 };
 extern ViewportOperationState_t g_nOpState, g_nOpState_BeforeView;
@@ -681,6 +724,7 @@ public:
 	bool HasErrors() override;
 	bool IsOverLimits() override;
 	bool IsSaving() override;
+	bool IsTakingScreenshotASyncNotAutoSave() const;
 	void TakeScreenshotAsync( ScreenshotCallback_t, bool, bool ) override;
 	const PuzzleFilesInfo_t & GetPuzzleInfo() const override;
 	void SetPuzzleInfo( const PuzzleFilesInfo_t & ) override;

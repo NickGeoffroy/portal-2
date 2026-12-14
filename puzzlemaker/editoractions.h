@@ -48,6 +48,7 @@ public:
 
 private:
 	friend class CEditorItemFactory;
+	friend class CQP2EditorViewport;
 	typedef QList<IEditorAction *> Stack;
 	void ClearStack( Stack & );
 	void CleanUpTempActions();

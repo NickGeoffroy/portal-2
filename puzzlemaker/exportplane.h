@@ -127,6 +127,17 @@ public:
 	float SelectionPortalabilityFactor( bool );
 	bool IsSelectingEverything();
 	bool CanExtrudeSolid();
+	bool IsAtCurrentCarat( const IntVector3D & );
+	bool ExtrudeSolid();
+	bool ExtrudeVoid();
+	bool ExtrudeVolume( const IntVector3D & );
+	void SetSelectionTo( const IntVector3D &, const IntVector3D &, bool, bool, bool );
+	void FixUpWorldSize();
+	void DeleteSelection( bool );
+	void SetSelectionSurfacePortalable( bool );
+	void SetSelectionVolumePortalable( bool );
+	void SetSelectionSurfacePortalableInvert();
+	void SetSelectionVolumePortalableInvert();
 	int SelectionItemCount();
 	bool IsBoxInBound( const IntVector3D &, const IntVector3D & );
 	bool IsSolid( const IntVector3D & );

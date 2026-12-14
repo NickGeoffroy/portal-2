@@ -355,6 +355,15 @@ def compare(name):
         assert len(projection) == 9 and len(nudges) == 7
         owners["viewportprojection.obj"] = projection
         owners["viewportcursors.obj"].update(nudges)
+        selection_methods = {
+            "ClearCarat", "ClearSelection", "ClearSelectionIfFloatingItem", "SetSelectionPortalable",
+            "SetSelectionPortalableToggle", "SetSelectionToSolid", "SetSelectionToVoid", "ExtrudeToSolid",
+            "ExtrudeToVoid", "SelectionSolid", "SelectionVoid",
+        }
+        selection = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                     and k[1:].split("@", 1)[0] in selection_methods}
+        assert len(selection) == len(selection_methods)
+        owners["viewportselection.obj"] = selection
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)
