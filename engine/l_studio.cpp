@@ -882,12 +882,12 @@ private:
 	void InitColormeshParams( ModelInstance_t &instance, studiohwdata_t *pStudioHWData, colormeshparams_t *pColorMeshParams );
 	CColorMeshData *FindOrCreateStaticPropColorData( ModelInstanceHandle_t handle );
 	void DestroyStaticPropColorData( ModelInstanceHandle_t handle );
-	bool UpdateStaticPropColorData( IHandleEntity *pEnt, ModelInstanceHandle_t handle );
+	bool UpdateStaticPropColorData( IHandleEntity *pEnt, ModelInstanceHandle_t handle, bool bRestoring = false );
 	void ProtectColorDataIfQueued( DataCacheHandle_t );
 	void ComputeAmbientBoost( int nCount, const LightingQuery_t *pQuery, MaterialLightingState_t *pState );
 
 	void ValidateStaticPropColorData( ModelInstanceHandle_t handle );
-	bool LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandle_t colorMeshHandle, studiohwdata_t *pStudioHWData );
+	bool LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandle_t colorMeshHandle, studiohwdata_t *pStudioHWData, bool bRestoring );
 
 	// Returns true if the model instance is valid
 	bool IsModelInstanceValid( ModelInstanceHandle_t handle );
@@ -4253,7 +4253,7 @@ static void QueuedLoaderCallback_PropLighting( void *pContext, void *pContext2, 
 // Loads the serialized static prop color data.
 // Returns false if legacy path should be used.
 //-----------------------------------------------------------------------------
-bool CModelRender::LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandle_t colorMeshHandle, studiohwdata_t *pStudioHWData )
+bool CModelRender::LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandle_t colorMeshHandle, studiohwdata_t *pStudioHWData, bool bRestoring )
 {
 	if ( !g_bLoadedMapHasBakedPropLighting || !r_proplightingfromdisk.GetBool() )
 	{
@@ -4336,7 +4336,9 @@ bool CModelRender::LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandl
 	fileRequest.pData = NULL;
 	fileRequest.pszFilename = fileName;
 	fileRequest.nOffset = 0;
-	fileRequest.flags = 0;
+	// The callback locks the graphics mesh. During device restoration it
+	// must finish on the restoring thread before we create the next mesh.
+	fileRequest.flags = ( IsPC() && bRestoring ) ? FSASYNC_FLAGS_SYNC : 0;
 	fileRequest.nBytes = 0;
 
 	// PS3 static prop lighting (legacy async IO still in flight catching
@@ -4365,7 +4367,7 @@ bool CModelRender::LoadStaticPropColorData( IHandleEntity *pProp, DataCacheHandl
 // Returns FALSE if data not available or error. For retry polling pattern.
 // Resturns TRUE if operation succesful or in progress (succeeds later).
 //-----------------------------------------------------------------------------
-bool CModelRender::UpdateStaticPropColorData( IHandleEntity *pProp, ModelInstanceHandle_t handle )
+bool CModelRender::UpdateStaticPropColorData( IHandleEntity *pProp, ModelInstanceHandle_t handle, bool bRestoring )
 {
 	MDLCACHE_CRITICAL_SECTION_( g_pMDLCache );
 
@@ -4454,7 +4456,7 @@ bool CModelRender::UpdateStaticPropColorData( IHandleEntity *pProp, ModelInstanc
 	if ( !bDebugColor && ( inst.m_nFlags & MODEL_INSTANCE_HAS_DISKCOMPILED_COLOR ) )
 	{
 		// start an async load on available higher quality disc based data
-		if ( LoadStaticPropColorData( pProp, inst.m_ColorMeshHandle, pStudioHWData ) )
+		if ( LoadStaticPropColorData( pProp, inst.m_ColorMeshHandle, pStudioHWData, bRestoring ) )
 		{
 			// async in progress, operation expected to succeed
 			// async callback handles finalization
@@ -4639,7 +4641,7 @@ void CModelRender::RestoreAllStaticPropColorData( void )
 	// rebake
 	FOR_EACH_LL( m_ModelInstances, i )
 	{
-		UpdateStaticPropColorData( m_ModelInstances[i].m_pRenderable->GetIClientUnknown(), i );
+		UpdateStaticPropColorData( m_ModelInstances[i].m_pRenderable->GetIClientUnknown(), i, true );
 	}
 #endif
 }
