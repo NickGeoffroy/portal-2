@@ -389,6 +389,18 @@ try {
                 throw "No linked symbols for $name"
             }
         }
+        $windowMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:mainwindow\.obj$'
+        foreach ($symbol in '??0CQP2EditorMainWindow@@','?GetMainWindow@@','??1CVoxelTestChamber@@',
+            '?g_TestChamber@@','?g_ItemManager@@','?g_flCurTime@@','?g_flDeltaTime@@','?g_bIsDevPreview@@',
+            '?PORTAL2_INSTALL_FOLDER@@','?PORTAL2_MOD_FOLDER@@','?SetFull3DOutlineEnabled@CQP2EditorViewport@@',
+            '?SetShouldDrawCaratSolidHint@CQP2EditorViewport@@','?SetShouldDrawItemsDebugInfo@CQP2EditorViewport@@',
+            '?SetDiagonalNudgingEnabled@CQP2EditorViewport@@','?SetNudgeScreenSpaceEnabled@CQP2EditorViewport@@',
+            '?start@QProcess@@','?readAllStandardOutput@QProcess@@','?exists@QFile@@','?remove@QFile@@',
+            '?mkpath@QDir@@','?absolutePath@QDir@@','?currentPath@QDir@@','?warning@QMessageBox@@') {
+            if (!($windowMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked C++ main window symbol $symbol"
+            }
+        }
         foreach ($method in 'UpdateMainTimer','CanPlaySounds','ShouldShowBudgetNumbers','IsBudgetBarEnabled',
             'GetCurrentCompileProgress','NewChamber','GetPuzzlePath','DestroyProcess','CreateProcess',
             'CheckForAutoSave','ClearAutoSaveFlag','CopyFileTo','GetExportFileName','OpenChamber','SaveChamber',
