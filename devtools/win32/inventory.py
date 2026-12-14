@@ -82,7 +82,10 @@ def compare(out, game, steam):
                     folder = "common/vc8"
                 elif path in ("lib/zlib.lib", "lib/libpng.lib"):
                     folder = "win32/release"
-                path = "dx9sdk/lib/d3d9.lib" if path == "lib/d3d9.lib" else f"lib/{folder}/{Path(path).name}"
+                if path in ("lib/d3d9.lib", "lib/d3dx9_43.lib"):
+                    path = "dx9sdk/" + path
+                else:
+                    path = f"lib/{folder}/{Path(path).name}"
             built[path] = row["SHA256"]
 
     local = binaries(game)

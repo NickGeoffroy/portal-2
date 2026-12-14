@@ -383,7 +383,7 @@ def main():
                 needed.append(tools / "ml.exe")
             if args.import_dir:
                 folder = args.import_dir
-                if name == "d3d9":
+                if name in ("d3d9", "d3dx9_43"):
                     windows = Path(os.environ["SystemRoot"])
                     folder = windows / ("SysWOW64" if (windows / "SysWOW64").is_dir() else "System32")
                 verify_exports(folder / f"{name}.dll", exports, tools)

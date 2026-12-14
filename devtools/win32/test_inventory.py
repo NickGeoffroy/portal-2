@@ -102,7 +102,7 @@ class InventoryTest(unittest.TestCase):
             self.assertEqual(rows[path]["Matches build"], "Yes", path)
 
     def test_external_import_library_locations(self):
-        paths = {"d3d9": "dx9sdk/lib", "binkw32": "lib/common",
+        paths = {"d3d9": "dx9sdk/lib", "d3dx9_43": "dx9sdk/lib", "binkw32": "lib/common",
                  "mss32": "lib/common", "steam_api": "lib/public"}
         specs = {}
         for name, folder in paths.items():

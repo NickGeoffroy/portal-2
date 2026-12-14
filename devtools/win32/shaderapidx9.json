@@ -48,7 +48,7 @@
     "@bitmap.lib",
     "@bzip2.lib",
     "@d3d9.lib",
-    "dx9sdk/lib/d3dx9.lib",
+    "@d3dx9_43.lib",
     "@interfaces.lib",
     "@mathlib.lib",
     "@tier0.lib",

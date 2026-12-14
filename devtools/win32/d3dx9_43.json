@@ -1,0 +1,18 @@
+{
+  "imports": [
+    "_D3DXCompileShader@40",
+    "_D3DXMatrixInverse@12",
+    "_D3DXMatrixMultiply@12",
+    "_D3DXMatrixOrthoOffCenterRH@28",
+    "_D3DXMatrixPerspectiveOffCenterRH@28",
+    "_D3DXMatrixPerspectiveRH@20",
+    "_D3DXMatrixTranslation@16",
+    "_D3DXMatrixTranspose@8",
+    "_D3DXPlaneNormalize@8",
+    "_D3DXPlaneTransform@12",
+    "_D3DXVec3TransformCoord@12",
+    "_D3DXVec4Normalize@8",
+    "_D3DXVec4Transform@12"
+  ],
+  "undecorate": true
+}
