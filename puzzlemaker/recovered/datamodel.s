@@ -1506,14 +1506,6 @@ L232_18:
     calll "?EndBatch@CActionFactory@@AAEX_N@Z"
     retl
 
-.section .text,"xr",discard,"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"
-"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ":
-    movb $1, 0xa54(%ecx)
-    retl
-
 .section .text,"xr",discard,"?GetMainCamera@CQP2EditorViewport@@QAEPAUCamera_t@@XZ"
 .p2align 4
 .def "?GetMainCamera@CQP2EditorViewport@@QAEPAUCamera_t@@XZ"; .scl 2; .type 32; .endef

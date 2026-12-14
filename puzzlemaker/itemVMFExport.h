@@ -306,6 +306,17 @@ public:
 	void SetShouldDrawCaratSolidHint( bool );
 	void SetShouldDrawSelectionMeshes( bool );
 	void SetShouldDrawItemsDebugInfo( bool );
+	bool ShouldDrawItemsDebugInfo();
+	void ToggleFog();
+	void ToggleItemFog();
+	void ToggleVerticalCue();
+	void ToggleDropShadows();
+	void ToggleProfileLines();
+	void ToggleDrawItemsDebugInfo();
+	void ToggleVisibleSelection();
+	void MarkVoxelDataDirty();
+	void ToggleAmbientShadingFloor();
+	void ToggleAmbientShadingWalls();
 	int GetZoomToMouseMode();
 	CEditorItemBase *GetHoveringItem();
 	bool IsSurfaceVisible( const IntVector3D &, Orientation_t, float * );
@@ -387,7 +398,11 @@ public:
 	ModelHandle_t handle5Way, handle6Way, grip6Way, gripResize;
 	RenderName_t m_pressedFace;
 	CEditorItemBase *m_connectionSource;
-	unsigned char textureAndInputState[12];
+	int m_fogMode;
+	bool m_itemFog;
+	unsigned char fogPadding;
+	bool m_verticalCue, m_ambientFloor, m_ambientWalls, m_dropShadows, m_profileLines;
+	unsigned char shadingPadding;
 	int m_zoomToMouseMode;
 	bool m_diagonalNudge, m_screenSpaceNudge;
 	unsigned char nudgeSettings[2];
@@ -395,7 +410,8 @@ public:
 	bool m_fullOutline;
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
-	unsigned char inputState[5];
+	bool m_visibleSelection;
+	unsigned char inputState[4];
 	bool m_stampCopy, m_duplicatePending;
 	unsigned char copyState[2];
 	int m_previewSubType;
@@ -423,7 +439,8 @@ public:
 	bool m_doubleClick;
 	bool m_moveCopy;
 	float m_surfaceOffset;
-	unsigned char cursorPadding[4];
+	bool m_voxelDataDirty;
+	unsigned char cursorPadding[3];
 	// The Win32 viewport constructor and destructor own this QVector<QCursor>.
 	alignas(4) unsigned char cursorStorage[20];
 };

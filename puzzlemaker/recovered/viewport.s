@@ -2093,14 +2093,6 @@ L386_10:
     movss %xmm0, 8(%eax)
     retl
 
-.section .text,"xr",discard,"?ShouldDrawItemsDebugInfo@CQP2EditorViewport@@QAE_NXZ"
-.p2align 4
-.def "?ShouldDrawItemsDebugInfo@CQP2EditorViewport@@QAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?ShouldDrawItemsDebugInfo@CQP2EditorViewport@@QAE_NXZ"
-"?ShouldDrawItemsDebugInfo@CQP2EditorViewport@@QAE_NXZ":
-    movb 0x3c2(%ecx), %al
-    retl
-
 .section .text,"xr",discard,"?Identity@VMatrix@@QAEXXZ"
 .p2align 4
 .def "?Identity@VMatrix@@QAEXXZ"; .scl 2; .type 32; .endef
@@ -2109,85 +2101,6 @@ L386_10:
     pushl %ecx
     calll "?MatrixSetIdentity@@YAXAAVVMatrix@@@Z"
     popl %ecx
-    retl
-
-.section .text,"xr",discard,"?ToggleFog@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleFog@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleFog@CQP2EditorViewport@@QAEXXZ"
-"?ToggleFog@CQP2EditorViewport@@QAEXXZ":
-    xorl %eax, %eax
-    cmpl $1, 0x39c(%ecx)
-    setneb %al
-    movl %eax, 0x39c(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleItemFog@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleItemFog@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleItemFog@CQP2EditorViewport@@QAEXXZ"
-"?ToggleItemFog@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3a0(%ecx)
-    seteb %al
-    movb %al, 0x3a0(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleVerticalCue@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleVerticalCue@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleVerticalCue@CQP2EditorViewport@@QAEXXZ"
-"?ToggleVerticalCue@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3a2(%ecx)
-    seteb %al
-    movb %al, 0x3a2(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleDropShadows@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleDropShadows@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleDropShadows@CQP2EditorViewport@@QAEXXZ"
-"?ToggleDropShadows@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3a5(%ecx)
-    seteb %al
-    movb %al, 0x3a5(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleProfileLines@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleProfileLines@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleProfileLines@CQP2EditorViewport@@QAEXXZ"
-"?ToggleProfileLines@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3a6(%ecx)
-    seteb %al
-    movb %al, 0x3a6(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleDrawItemsDebugInfo@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleDrawItemsDebugInfo@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleDrawItemsDebugInfo@CQP2EditorViewport@@QAEXXZ"
-"?ToggleDrawItemsDebugInfo@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3c2(%ecx)
-    seteb %al
-    movb %al, 0x3c2(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleVisibleSelection@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleVisibleSelection@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleVisibleSelection@CQP2EditorViewport@@QAEXXZ"
-"?ToggleVisibleSelection@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3c3(%ecx)
-    seteb %al
-    movb %al, 0x3c3(%ecx)
-    retl
-
-.section .text,"xr",discard,"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"
-"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ":
-    movb $1, 0xa54(%ecx)
     retl
 
 .section .text,"xr",discard,"?ShadowsEnabled@CQP2EditorViewport@@AAE_NXZ"
@@ -5917,28 +5830,6 @@ L898_63:
 .globl "__real@43160000"
 "__real@43160000":
     .byte 0x00, 0x00, 0x16, 0x43
-
-.section .text,"xr",discard,"?ToggleAmbientShadingFloor@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleAmbientShadingFloor@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleAmbientShadingFloor@CQP2EditorViewport@@QAEXXZ"
-"?ToggleAmbientShadingFloor@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3a3(%ecx)
-    movb $1, 0xa54(%ecx)
-    seteb %al
-    movb %al, 0x3a3(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ToggleAmbientShadingWalls@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ToggleAmbientShadingWalls@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ToggleAmbientShadingWalls@CQP2EditorViewport@@QAEXXZ"
-"?ToggleAmbientShadingWalls@CQP2EditorViewport@@QAEXXZ":
-    cmpb $0, 0x3a4(%ecx)
-    movb $1, 0xa54(%ecx)
-    seteb %al
-    movb %al, 0x3a4(%ecx)
-    retl
 
 .section .text,"xr",one_only,"?EnableFog@CQP2EditorViewport@@AAEX_N@Z"
 .p2align 4

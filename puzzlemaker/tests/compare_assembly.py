@@ -383,11 +383,17 @@ def compare(name):
         owners["viewportmouse.obj"] = mouse
         keyboard_methods = {
             "keyPressEvent", "keyReleaseEvent",
+            "ShouldDrawItemsDebugInfo", "ToggleFog", "ToggleItemFog", "ToggleVerticalCue", "ToggleDropShadows",
+            "ToggleProfileLines", "ToggleDrawItemsDebugInfo", "ToggleVisibleSelection", "MarkVoxelDataDirty",
+            "ToggleAmbientShadingFloor", "ToggleAmbientShadingWalls",
         }
         keyboard = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                     and k[1:].split("@", 1)[0] in keyboard_methods}
         assert len(keyboard) == len(keyboard_methods)
         owners["viewportkeyboard.obj"] = keyboard
+    elif name == "datamodel":
+        # Both original objects emitted the same inline invalidation flag setter.
+        owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)

@@ -39,3 +39,31 @@ void CQP2EditorViewport::keyReleaseEvent( QKeyEvent *event )
 	if ( !m_controlHeld ) m_stampCopy = false;
 	Hover( float( m_freeMouseX ), float( m_freeMouseY ), m_controlHeld );
 }
+
+static_assert( offsetof( CQP2EditorViewport, m_fogMode ) == 0x39c &&
+	offsetof( CQP2EditorViewport, m_verticalCue ) == 0x3a2 &&
+	offsetof( CQP2EditorViewport, m_profileLines ) == 0x3a6 &&
+	offsetof( CQP2EditorViewport, m_visibleSelection ) == 0x3c3 &&
+	offsetof( CQP2EditorViewport, m_voxelDataDirty ) == 0xa54, "Win32 viewport display flags" );
+
+bool CQP2EditorViewport::ShouldDrawItemsDebugInfo() { return m_itemDebugInfo; }
+void CQP2EditorViewport::ToggleFog() { m_fogMode = m_fogMode != 1; }
+void CQP2EditorViewport::ToggleItemFog() { m_itemFog = !m_itemFog; }
+void CQP2EditorViewport::ToggleVerticalCue() { m_verticalCue = !m_verticalCue; }
+void CQP2EditorViewport::ToggleDropShadows() { m_dropShadows = !m_dropShadows; }
+void CQP2EditorViewport::ToggleProfileLines() { m_profileLines = !m_profileLines; }
+void CQP2EditorViewport::ToggleDrawItemsDebugInfo() { m_itemDebugInfo = !m_itemDebugInfo; }
+void CQP2EditorViewport::ToggleVisibleSelection() { m_visibleSelection = !m_visibleSelection; }
+void CQP2EditorViewport::MarkVoxelDataDirty() { m_voxelDataDirty = true; }
+
+void CQP2EditorViewport::ToggleAmbientShadingFloor()
+{
+	m_ambientFloor = !m_ambientFloor;
+	MarkVoxelDataDirty();
+}
+
+void CQP2EditorViewport::ToggleAmbientShadingWalls()
+{
+	m_ambientWalls = !m_ambientWalls;
+	MarkVoxelDataDirty();
+}
