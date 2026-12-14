@@ -332,6 +332,7 @@ public:
 	void SelectionVoid();
 	void ConnectSelectedTo();
 	bool IsItemBeingCreated() const;
+	void ReviseItemMoveInProgressToCopy();
 	void ReviseItemCopyInProgressToStampCopy();
 	void PlaceItemAtMouseCursor( int index, int subType );
 	void StartItemDragCreation( int x, int y, int index, int subType );

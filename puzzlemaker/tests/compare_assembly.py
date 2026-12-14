@@ -381,6 +381,13 @@ def compare(name):
                  and k[1:].split("@", 1)[0] in mouse_methods}
         assert len(mouse) == len(mouse_methods)
         owners["viewportmouse.obj"] = mouse
+        keyboard_methods = {
+            "keyPressEvent", "keyReleaseEvent",
+        }
+        keyboard = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                    and k[1:].split("@", 1)[0] in keyboard_methods}
+        assert len(keyboard) == len(keyboard_methods)
+        owners["viewportkeyboard.obj"] = keyboard
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)
