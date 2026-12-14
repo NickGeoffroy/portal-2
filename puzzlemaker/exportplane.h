@@ -1,0 +1,161 @@
+#pragma once
+#include "intvector.h"
+#include "carat.h"
+#include "tier1/utlstring.h"
+
+class QString : public CUtlString
+{
+public:
+	QString() {}
+	explicit QString( const char *s ) : CUtlString( s ) {}
+};
+
+class QVector2D { public: float v[2]; };
+
+enum Orientation_t
+{
+	INVALID_ORIENTATION = -1,
+	ORIENTATION_X_POS, ORIENTATION_Y_POS, ORIENTATION_Z_POS,
+	ORIENTATION_X_NEG, ORIENTATION_Y_NEG, ORIENTATION_Z_NEG, ORIENTATION_COUNT
+};
+
+enum PlaneTextureAlignment_t
+{
+	ALIGN_TOP_LEFT, ALIGN_FIT, ALIGN_BEVELED_EDGE, ALIGN_GLASS, ALIGN_GRATING,
+	ALIGN_FIZZLER, ALIGN_PEDESTAL, ALIGN_LASER_FIELD, ALIGN_GOO, ALIGN_DOOR_EDGE
+};
+
+enum TextureJustification_t
+{
+	TEXTURE_JUSTIFY_NONE, TEXTURE_JUSTIFY_TOP, TEXTURE_JUSTIFY_BOTTOM, TEXTURE_JUSTIFY_LEFT,
+	TEXTURE_JUSTIFY_CENTER, TEXTURE_JUSTIFY_RIGHT, TEXTURE_JUSTIFY_FIT, TEXTURE_JUSTIFY_MAX
+};
+
+struct ExportTexture
+{
+	QString strMaterial;
+	float UAxis[4], VAxis[4];
+	float rotate, scale[2], width, height;
+};
+
+class CExportPlane
+{
+public:
+	CExportPlane();
+	void Initialize( const QVector3D &, const QVector3D &, const QVector3D &, const QVector3D & );
+	void GetFaceExtents( QVector3D *const points ) const;
+	void RotateTextureAxes( float degrees );
+	void JustifyTextureUsingExtents( TextureJustification_t mode, QVector3D *const points );
+	Orientation_t GetOrientation() const;
+	void SetMaterial( const QString &material, PlaneTextureAlignment_t alignment );
+	QString Export();
+
+	PlaneTextureAlignment_t m_eAlignmentType;
+	QVector3D m_vecPlanePoints[4];
+	ExportTexture m_Texture;
+	QVector3D m_vecNormal;
+	unsigned m_uiFaceID;
+	int m_nSmoothingGroup;
+
+private:
+	void ComputeNormalFromPoints();
+	void NormalizeTextureShifts();
+	void GetTextureExtents( QVector3D *const points, QVector2D &mins, QVector2D &maxs ) const;
+};
+
+template <typename T> class QVector;
+class CEditorItemBase;
+struct CollisionEntry_t;
+struct AntLineNode_t;
+enum VoxelGooState_t { GOO_NONE, GOO_FILLED, GOO_TOP };
+enum MaterialGridType_t { GRID_SMALL = 3, GRID_DEFAULT = 5 };
+struct VoxelData_t
+{
+	bool m_bSolid;
+	VoxelGooState_t m_gooState;
+	unsigned char surfaces[40];
+};
+static_assert( sizeof( VoxelData_t ) == 48, "Unexpected Win32 voxel layout" );
+struct ExportLimitData_t
+{
+	int m_nEntityCount, m_nBrushCount, m_nBrushSideCount, m_nOverlayCount;
+};
+
+class CVoxelTestChamber
+{
+public:
+	bool GetChamberDirty() const;
+	void MarkPreviewDirty( bool );
+	void MarkChamberDirty( bool );
+	int GetLastCompileTimeMS();
+	void SetLastCompileTime( float );
+	void SetHasPreviewed( bool );
+	bool ReadP2CFile( const QString & );
+	bool WriteP2CFile( const QString & );
+	bool ExportVMFFile( const QString & );
+	void PieceAcrossFrom( const CEditorItemBase *, IntVector3D *, int, bool );
+	void PieceAcrossFrom( const CEditorItemBase *, const IntVector3D &, const IntVector3D &, IntVector3D *, int, bool );
+	float SelectionPortalabilityFactor( bool );
+	bool IsSelectingEverything();
+	bool CanExtrudeSolid();
+	int SelectionItemCount();
+	bool IsBoxInBound( const IntVector3D &, const IntVector3D & );
+	bool IsSolid( const IntVector3D & );
+	bool ItemEmbedsAtVoxel( const IntVector3D &, const CEditorItemBase * ) const;
+	bool IsGoo( const IntVector3D & );
+	void ClearAllGoo();
+	void FloodFillGoo( const IntVector3D & );
+	void AddCollisionEntry( const IntVector3D &, const CollisionEntry_t & );
+	void AntLineNeedsUpdate();
+	void ClearAllCollisioEntries();
+	void MarkAllDirty();
+	bool IsPositionInBound( const IntVector3D & );
+	void SetSolid( const IntVector3D &, bool );
+	void SetPortalable( const IntVector3D &, Orientation_t, bool );
+	void SetChamberSize( const IntVector3D & );
+	void FrameUpdate();
+	bool CanUpdateAntLine();
+	void ResetAntLineTempData();
+	AntLineNode_t *GetAntLineNode( const IntVector3D &, Orientation_t, const QVector3D & );
+	bool IsValidAntLineNode( AntLineNode_t * );
+	bool IsValidAntLinePosition( const IntVector3D &, Orientation_t, const QVector3D & );
+	void MoveCarat( const IntVector3D &, Orientation_t, const IntVector3D &, Orientation_t );
+	unsigned GetNextExportID();
+	unsigned GetExportIDForVoxelSurface( int x, int y, int z, Orientation_t side );
+	unsigned AddAdditionalFace( const IntVector3D &, Orientation_t );
+	bool HasSmallGridItem( const IntVector3D &, Orientation_t );
+	bool IsPortalableSide( const IntVector3D &voxel, Orientation_t side );
+	QString GetSurfaceMaterial( Orientation_t, bool, MaterialGridType_t );
+	void GetAllFaceIDsForSurface( const IntVector3D &voxel, Orientation_t side, QVector<unsigned> &ids );
+	// The Win32 editor stores one pointer per grid cell, including the
+	// border for negative coordinates. The chamber owns the lists.
+	enum { GridSize = 95, GridOrigin = 35, ChamberSize = 26 };
+	unsigned char chamberState[8];
+	CCarat m_carat;
+	unsigned char chamberSettings[28];
+	VoxelData_t voxels[ChamberSize][ChamberSize][ChamberSize];
+	bool IsFullySubmerged( const IntVector3D &pos ) const
+	{
+		return unsigned( pos.x() ) < ChamberSize && unsigned( pos.y() ) < ChamberSize &&
+			unsigned( pos.z() ) < ChamberSize && voxels[pos.x()][pos.y()][pos.z()].m_gooState == GOO_FILLED;
+	}
+	QVector<CollisionEntry_t> *m_extraVoxelData[GridSize][GridSize][GridSize];
+	const QVector<CollisionEntry_t> *CollisionEntries( const IntVector3D &pos ) const
+	{
+		int x = pos.x() + GridOrigin, y = pos.y() + GridOrigin, z = pos.z() + GridOrigin;
+		if ( x < 0 || y < 0 || z < 0 || x >= GridSize || y >= GridSize || z >= GridSize ) return nullptr;
+		return m_extraVoxelData[x][y][z];
+	}
+	unsigned char markedVoxelsAndFaces[40];
+	IntVector3D m_ivChamberSize;
+	unsigned char preview[9];
+	bool m_bDoneGeneratingAntLineMap, m_bDoneNeighboringSurfaces;
+	unsigned char antLineProgress[13];
+	int m_nMaxCost;
+	unsigned char exportState[20];
+	ExportLimitData_t m_exportLimit;
+};
+static_assert( sizeof( CVoxelTestChamber ) == 0x4134d0, "Unexpected Win32 chamber layout" );
+extern CVoxelTestChamber g_TestChamber;
+
+static_assert( sizeof( ExportTexture ) == 68 && sizeof( CExportPlane ) == 140, "Unexpected Win32 face layout" );
