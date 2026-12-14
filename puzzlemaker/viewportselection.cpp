@@ -21,15 +21,6 @@ static_assert( offsetof( CQP2EditorViewport, m_dragOrigin ) == 0x9b8 &&
 	offsetof( CQP2EditorViewport, m_chooseDragAxis ) == 0x9dc &&
 	offsetof( CQP2EditorViewport, m_resizeStart ) == 0x9e0, "Win32 viewport handles" );
 
-namespace
-{
-	IntVector3D FaceNormal( int side )
-	{
-		const int sign = side < ORIENTATION_X_NEG ? 1 : -1;
-		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
-	}
-}
-
 void CQP2EditorViewport::ClearCarat()
 {
 	const IntVector3D invalid( -INT_MAX, -INT_MAX, -INT_MAX );

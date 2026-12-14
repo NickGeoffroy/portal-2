@@ -161,7 +161,7 @@ enum RenderName_t : int
 struct PickingInfo_t
 {
 	RenderName_t name;
-	bool priority;
+	bool priority, updatesCarat;
 	CUtlString description;
 };
 class QWheelEvent;
@@ -170,6 +170,11 @@ class CQP2EditorViewport
 {
 	friend class QEvent;
 	friend struct EditorServiceProbe;
+	static IntVector3D FaceNormal( int side )
+	{
+		const int sign = side < ORIENTATION_X_NEG ? 1 : -1;
+		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
+	}
 	void ClearCarat();
 	void ClearSelectionIfFloatingItem();
 	void GetMouseState( UI_MouseState_t &, QMouseEvent * );
@@ -197,6 +202,8 @@ class CQP2EditorViewport
 	void Draw3DScene( RenderPass_t );
 	int GetPickingInfo( const QPoint &, unsigned *, int );
 	RenderName_t GetFaceIDAtPosition( const QPoint & );
+	RenderName_t PickFace( const QPoint &, bool update, bool start, bool extend );
+	RenderName_t GetFaceIDAtPositionUpdateCarat( const QPoint &, bool start, bool extend );
 	void NudgeCursor( const IntVector3D &, bool );
 	void NudgeCursorIn( bool );
 	void NudgeCursorOut( bool );
@@ -347,7 +354,8 @@ public:
 	QVector2D m_dragDelta, m_orbitVelocity, m_panVelocity, m_zoomVelocity;
 	float m_targetYaw, m_targetPitch, m_targetDistance;
 	bool m_easingOrbit, m_backgroundOrbit;
-	unsigned char motionState[42];
+	int m_pickedConfig;
+	unsigned char motionState[36];
 	// The Win32 constructor owns the two grid vectors, resource maps and UI.
 	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;
@@ -392,7 +400,8 @@ public:
 	unsigned m_nForceBackfaceSurfaceRendering;
 	unsigned char cursorState;
 	bool m_moveCopy;
-	unsigned char cursorPadding[10];
+	float m_surfaceOffset;
+	unsigned char cursorPadding[4];
 	// The Win32 viewport constructor and destructor own this QVector<QCursor>.
 	alignas(4) unsigned char cursorStorage[20];
 };

@@ -150,15 +150,30 @@ QVector3D CQP2EditorViewport::ProjectMousePointToWorld( const QPoint &mouse, flo
 
 RenderName_t CQP2EditorViewport::GetFaceIDAtPosition( const QPoint &mouse )
 {
-	static_assert( sizeof( PickingInfo_t ) == 24 && offsetof( CQP2EditorViewport, pickingDetails ) == 0xa20,
-		"Win32 picking info" );
+	return PickFace( mouse, false, false, false );
+}
+
+Orientation_t NormalSurface( const IntVector3D & );
+
+RenderName_t CQP2EditorViewport::GetFaceIDAtPositionUpdateCarat( const QPoint &mouse, bool start, bool extend )
+{
+	return PickFace( mouse, true, start, extend );
+}
+
+RenderName_t CQP2EditorViewport::PickFace( const QPoint &mouse, bool update, bool start, bool extend )
+{
+	static_assert( sizeof( PickingInfo_t ) == 24 && offsetof( PickingInfo_t, updatesCarat ) == 5 &&
+		offsetof( CQP2EditorViewport, pickingDetails ) == 0xa20 && offsetof( CQP2EditorViewport, m_pickedConfig ) == 0x274 &&
+		offsetof( CQP2EditorViewport, m_surfaceOffset ) == 0xa50, "Win32 picking info" );
 	const auto &info = *reinterpret_cast<const CUtlVector<PickingInfo_t> *>( pickingDetails );
 	Selection selection;
 	const int hits = GetPickingInfo( mouse, selection.words, SelectionSize );
 	if ( hits == 0 ) return RENDER_NAME_BACKGROUND;
 	m_pHoveringItem = nullptr;
 	unsigned nearest = 0xffffffffu;
-	int selected = RENDER_NAME_NONE;
+	auto selected = RENDER_NAME_NONE;
+	IntVector3D cell( -1, -1, -1 );
+	int config = 0, offset = 0;
 	for ( int i = 0; i < hits; ++i )
 	{
 		const auto *hit = selection.Read();
@@ -166,18 +181,45 @@ RenderName_t CQP2EditorViewport::GetFaceIDAtPosition( const QPoint &mouse )
 		const bool closer = hit[1] < nearest;
 		if ( closer ) nearest = hit[1];
 		if ( !hit[0] || !hit[3] || hit[3] >= unsigned( info.Count() ) ) continue;
-		const int name = hit[3];
+		const auto name = RenderName_t( hit[3] );
 		// Priority handles take precedence over a closer ordinary surface.
 		if ( !( name >= selected && info[name].priority ) && !( closer && !info[selected].priority ) )
 			continue;
 		selected = name;
-		if ( hit[0] >= 2 && ( name == RENDER_NAME_NO_MOVE_MODEL ||
-			name == RENDER_NAME_MODEL || name == RENDER_NAME_GHOST_MODEL ) )
+		const unsigned count = hit[0];
+		if ( count < 2 ) continue;
+		// Models carry an item ID in place of the handle index or surface side.
+		if ( name == RENDER_NAME_NO_MOVE_MODEL || name == RENDER_NAME_MODEL || name == RENDER_NAME_GHOST_MODEL )
 		{
 			if ( auto *item = g_ItemManager.GetItemByID( hit[4] ) ) m_pHoveringItem = item;
 		}
+		else config = int( hit[4] );
+		if ( !update ) continue;
+		m_pickedConfig = config;
+		if ( count >= 5 ) cell = IntVector3D( int( hit[5] ), int( hit[6] ), int( hit[7] ) );
+		if ( count >= 6 ) offset = int( hit[8] );
+		if ( count >= 7 && hit[9] != 0xffffffffu ) config = int( hit[9] );
 	}
-	return RenderName_t( selected );
+	if ( !( start || extend ) || unsigned( selected ) >= unsigned( info.Count() ) || !info[selected].updatesCarat )
+		return selected;
+
+	auto side = Orientation_t( config );
+	if ( m_pHoveringItem && ( selected == RENDER_NAME_MODEL || selected == RENDER_NAME_GHOST_MODEL ||
+		( selected == RENDER_NAME_NO_MOVE_MODEL && unsigned( side ) < ORIENTATION_COUNT &&
+			!g_TestChamber.IsSolid( cell - FaceNormal( side ) ) ) ) )
+	{
+		cell = m_pHoveringItem->GetVoxelPos();
+		side = NormalSurface( m_pHoveringItem->GetUp() );
+	}
+	if ( unsigned( side ) >= ORIENTATION_COUNT ) return selected;
+	m_surfaceOffset = offset / 128.0f;
+	auto &carat = g_TestChamber.m_carat;
+	const auto &anchor = carat.GetStartCarat();
+	if ( !start && carat.IsValid() )
+		g_TestChamber.MoveCarat( anchor.m_ivVoxelPos, Orientation_t( anchor.m_planeSide ), cell, side );
+	else
+		g_TestChamber.MoveCarat( cell, side, cell, side );
+	return selected;
 }
 
 namespace ShadowTweaks

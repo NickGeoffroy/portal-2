@@ -350,9 +350,9 @@ def compare(name):
         projection = {k for k in old.public() if re.match(
             r"\?(ProjectPointToScreen|ComputePixelWidthAtPoint|GetMouseOnPlaneModelSpace|GetDraggingPosition|"
             r"GetMouseDistanceRelativeToPoint|ProjectMousePointToWorld|GetPickingInfo|GetFaceIDAtPosition|"
-            r"IsSurfaceVisible)@CQP2EditorViewport@@", k)}
+            r"GetFaceIDAtPositionUpdateCarat|IsSurfaceVisible)@CQP2EditorViewport@@", k)}
         nudges = {k for k in old.public() if k.startswith("?NudgeCursor") and "@CQP2EditorViewport@@" in k}
-        assert len(projection) == 9 and len(nudges) == 7
+        assert len(projection) == 10 and len(nudges) == 7
         owners["viewportprojection.obj"] = projection
         owners["viewportcursors.obj"].update(nudges)
         selection_methods = {
@@ -397,8 +397,8 @@ def compare(name):
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
             continue
-        # Both 1024-word pick buffers are now scoped to one query.
-        if name == "viewport" and key.startswith(("local_1343_?iSelectBuffer@", "local_5308_?iSelectBuffer@")):
+        # All 1024-word pick buffers are now scoped to one query.
+        if name == "viewport" and key.startswith(("local_1343_?iSelectBuffer@", "local_5294_?iSelectBuffer@", "local_5308_?iSelectBuffer@")):
             assert section.name == ".bss" and section.size == 4096 and not rest
             assert not section.relocations and key not in symbols
             continue

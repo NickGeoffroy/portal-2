@@ -13,10 +13,21 @@ QVector3D GetCenterOnPlane( const IntVector3D &, Orientation_t ) { return QVecto
 float CalcFovXFromFovY( float, float ) { UnexpectedViewportCall(); }
 
 // Simulate a model, a closer surface and a higher-priority handle, in that order.
+static int moves;
+void CVoxelTestChamber::MoveCarat( const IntVector3D &start, Orientation_t a, const IntVector3D &end, Orientation_t b )
+{
+	++moves;
+	m_carat.SetStartCarat( { start, a } );
+	m_carat.SetCurrentCarat( { end, b } );
+}
+bool CVoxelTestChamber::IsSolid( const IntVector3D & ) { UnexpectedViewportCall(); }
+const IntVector3D &CEditorItemBase::GetVoxelPos() const { UnexpectedViewportCall(); }
+const IntVector3D &CEditorItemBase::GetUp() const { UnexpectedViewportCall(); }
+Orientation_t NormalSurface( const IntVector3D & ) { UnexpectedViewportCall(); }
 static int stage, hits;
 static bool valid = true;
 static unsigned *out;
-static unsigned words[] = { 2, 0x80000000, 0, 9, 55, 1, 0x40000000, 0, 2, 1, 0xc0000000, 0, 7 };
+static unsigned words[16] = { 2, 0x80000000, 0, 9, 55, 1, 0x40000000, 0, 2, 1, 0xc0000000, 0, 7 };
 CEditorItemFactory g_ItemManager;
 static unsigned pickedItem;
 CEditorItemBase *CEditorItemFactory::GetItemByID( unsigned id ) { pickedItem = id; return nullptr; }
@@ -70,7 +81,7 @@ struct EditorServiceProbe
 		view.m_currentCamera = nullptr;
 		auto *table = new( view.pickingDetails ) CUtlVector<PickingInfo_t>();
 		table->SetCount( 15 );
-		for ( int i = 0; i < 15; ++i ) ( *table )[i].priority = i == 7;
+		for ( int i = 0; i < 15; ++i ) { ( *table )[i].priority = i == 7; ( *table )[i].updatesCarat = i == 2; }
 		const QPoint center( 320, 240 );
 		hits = 0;
 		valid &= int( view.GetFaceIDAtPosition( center ) ) == 1;
@@ -80,6 +91,25 @@ struct EditorServiceProbe
 		valid &= p.x() == 1 && p.y() == 2.25f && p.z() == 1;
 		hits = 2;
 		valid &= int( view.GetFaceIDAtPosition( center ) ) == 2;
+		// Seven names encode the surface, handle config, cell, offset and side override.
+		const unsigned face[] = { 7, 42, 0, RENDER_NAME_SURFACE, 1, 2, 3, 4, 64, ORIENTATION_Z_POS };
+		memcpy( words, face, sizeof( face ) );
+		hits = 1;
+		view.m_pickedConfig = 99;
+		valid &= view.GetFaceIDAtPosition( center ) == RENDER_NAME_SURFACE && view.m_pickedConfig == 99;
+		valid &= view.GetFaceIDAtPositionUpdateCarat( center, false, false ) == RENDER_NAME_SURFACE &&
+			view.m_pickedConfig == 1 && !moves;
+		auto &carat = g_TestChamber.m_carat;
+		view.GetFaceIDAtPositionUpdateCarat( center, true, true );
+		valid &= moves == 1 && view.m_surfaceOffset == .5f && carat.GetStartCarat().m_planeSide == ORIENTATION_Z_POS;
+		words[5] = 5;
+		words[9] = 0xffffffffu;
+		view.GetFaceIDAtPositionUpdateCarat( center, false, true );
+		valid &= moves == 2 && carat.GetStartCarat().m_ivVoxelPos == IntVector3D( 2, 3, 4 ) &&
+			carat.GetCurrentCarat().m_ivVoxelPos == IntVector3D( 5, 3, 4 ) && carat.GetCurrentCarat().m_planeSide == 1;
+		words[3] = RENDER_NAME_ITEM_HANDLE;
+		view.GetFaceIDAtPositionUpdateCarat( center, true, true );
+		valid &= moves == 2;
 		words[0] = 0xffffffffu;
 		valid &= int( view.GetFaceIDAtPosition( center ) ) == 0;
 		valid &= view.ProjectMousePointToWorld( center, 0, true ).x() == -1;
