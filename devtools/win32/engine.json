@@ -79,7 +79,7 @@
     "@tier1.lib",
     "@tier2.lib",
     "@tier3.lib",
-    "lib/public/vgui_controls.lib",
+    "@vgui_controls.lib",
     "lib/public/videocfg.lib",
     "lib/public/vstdlib.lib",
     "lib/public/vtf.lib"
