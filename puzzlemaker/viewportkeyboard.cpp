@@ -240,3 +240,53 @@ void CQP2EditorViewport::DeleteItemsInSelection()
 	else g_TestChamber.DeleteSelection( true );
 	g_ItemManager.ItemsNeedUpdating();
 }
+
+void CQP2EditorViewport::PlaceItemDuplicateSelected()
+{
+	if ( m_duplicatePending ) return;
+	m_duplicatePending = true;
+	const auto *item = g_ItemManager.GetSelectedItem();
+	if ( !item ) return;
+	auto *copy = g_ItemManager.CopyItem( item );
+	if ( !copy ) return;
+	g_ItemManager.SetSelectedItem( copy );
+	copy->OnMoveStart();
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( 3 ).shape() );
+	g_nOpState = VWPT_PRESS_PIECE_LOCK;
+	Hover( float( m_freeMouseX ), float( m_freeMouseY ), m_controlHeld );
+}
+
+void CQP2EditorViewport::ReviseItemCopyInProgressToStampCopy()
+{
+	const auto *item = g_ItemManager.GetSelectedItem();
+	if ( !item ) return;
+	auto *copy = g_ItemManager.CopyItem( item );
+	if ( !copy ) return;
+	g_ItemManager.SetSelectedItem( copy );
+	copy->OnMoveStart();
+	m_stampCopy = true;
+}
+
+void CQP2EditorViewport::ReviseItemMoveInProgressToCopy()
+{
+	auto *item = g_ItemManager.GetSelectedItem();
+	if ( !item || !item->m_droppedIn || !item->m_pItemData->m_canCopy ) return;
+
+	// Aborting the pending move restores the original. Keep its destination for the copy.
+	const auto target = g_TestChamber.m_carat.GetCurrentCarat();
+	const auto side = Orientation_t( target.m_planeSide );
+	const auto angles = item->GetAngles();
+	auto *actions = CActionFactory::Get();
+	actions->AbortPending();
+	auto *copy = g_ItemManager.CopyItem( item );
+	if ( !copy ) return;
+	copy->OnMoveStart();
+	auto *move = new CMoveObject( copy, true );
+	copy->SetGroupValidPos( target.m_ivVoxelPos, FaceNormal( side ) );
+	copy->SetAngles( angles );
+	move->SetEndData();
+	actions->AddAction( move );
+	g_TestChamber.MoveCarat( target.m_ivVoxelPos, side, target.m_ivVoxelPos, side );
+	g_ItemManager.SetSelectedItem( copy );
+	m_moveCopy = true;
+}

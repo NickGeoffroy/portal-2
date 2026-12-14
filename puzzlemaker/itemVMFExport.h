@@ -358,6 +358,7 @@ public:
 	void RedoActions();
 	void SelectAllVolume();
 	void DeleteItemsInSelection();
+	void PlaceItemDuplicateSelected();
 	void ConnectSelectedTo();
 	bool IsItemBeingCreated() const;
 	void ReviseItemMoveInProgressToCopy();

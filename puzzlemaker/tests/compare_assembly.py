@@ -9,7 +9,7 @@ import struct
 import sys
 from typing import NamedTuple
 
-from iced_x86 import Decoder, Mnemonic, OpKind
+from iced_x86 import Decoder, OpKind
 
 
 class Section(NamedTuple):
@@ -88,26 +88,11 @@ class Object:
                 if s.storage == 2 and s.section in self.sections}
 
 
-# Zero-based instruction indices in the reference viewport. Each pair identifies
-# the CopyItem call and the original cleanup/continuation on a failed copy.
-COPY_GUARDS = {
-    "?ReviseItemCopyInProgressToStampCopy@CQP2EditorViewport@@QAEXXZ": (9, 19),
-    "?ReviseItemMoveInProgressToCopy@CQP2EditorViewport@@QAEXXZ": (55, 112),
-    "?PlaceItemDuplicateSelected@CQP2EditorViewport@@QAEXXZ": (12, 38),
-}
-
-
-def decode(section, start, end=None, count=None, guard=None):
+def decode(section, start, end=None, count=None):
     """Compare operands by instruction index, independent of branch relaxation."""
     decoder = Decoder(32, section.data[start:end], ip=start)
     instructions = []
     offsets = []
-    extra = 0
-    if guard:
-        call, cleanup = guard
-        # The move-to-copy handler has a local QString to release on failure.
-        extra = 4 if call == 55 else 2
-        count += extra
     for ins in decoder:
         assert not ins.is_invalid
         fields = decoder.get_constant_offsets(ins)
@@ -128,19 +113,6 @@ def decode(section, start, end=None, count=None, guard=None):
         instructions.append((ins, refs))
         if len(instructions) == count:
             break
-
-    if guard:
-        at = call + 1
-        check = [i for i, refs in instructions[at:at + extra] if not refs]
-        assert len(check) == extra and str(check[0]) == "test eax,eax", guard
-        if extra == 4:
-            assert check[1].mnemonic == Mnemonic.JNE
-            assert check[1].near_branch_target == instructions[at + extra][0].ip
-            assert str(check[2]) == "lea ecx,[ebp-4Ch]" and check[3].mnemonic == Mnemonic.JMP
-        else:
-            assert check[1].mnemonic == Mnemonic.JE
-        del instructions[at:at + extra]
-        assert check[-1].near_branch_target == instructions[cleanup][0].ip, guard
 
     indices = {ins.ip: i for i, (ins, _) in enumerate(instructions)}
     result = []
@@ -390,6 +362,7 @@ def compare(name):
             "KeyAction_FileSave", "KeyAction_FileSaveAs", "KeyAction_FileOpen", "KeyAction_FileNew",
             "KeyAction_FilePreview", "KeyAction_FileExport", "KeyAction_GameView", "KeyAction_Quit", "FilePublish",
             "UndoActions", "RedoActions", "SelectAllVolume", "DeleteItemsInSelection",
+            "PlaceItemDuplicateSelected", "ReviseItemMoveInProgressToCopy", "ReviseItemCopyInProgressToStampCopy",
         }
         keyboard = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                     and k[1:].split("@", 1)[0] in keyboard_methods}
@@ -411,7 +384,6 @@ def compare(name):
     moved_refs = 0
     symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
                for i in sec.symbols}
-    guards = COPY_GUARDS.copy() if name == "viewport" else {}
     addresses = {}
     pairs = []
     instructions = tables = 0
@@ -457,12 +429,7 @@ def compare(name):
         end = min((old.symbols[i].offset for i in rest if old.symbols[i].storage == 3),
                   default=section.size)
         before, src, _, left = decode(section, 0, end)
-        guard = guards.pop(key, None)
-        if guard:
-            call = list(src)[guard[0]]
-            symbol, kind = section.relocations[call + 1]
-            assert kind == 20 and old.source_name(symbol).startswith("?CopyItem@CEditorItemFactory@@")
-        after, dst, stop, right = decode(rebuilt, start, count=len(before), guard=guard)
+        after, dst, stop, right = decode(rebuilt, start, count=len(before))
         assert before == after and len(left) == len(right), key
         instructions += len(before)
         for a, b in zip(src, dst):
@@ -480,7 +447,6 @@ def compare(name):
                 contents[off - end:off - end + 4] = bytes(4)
         assert section.data[end:] == contents, key
 
-    assert not guards, guards
     # Every reference must point to the same named symbol and addend, or to the
     # corresponding local instruction/table byte when assemblers use section offsets.
     assert len(pairs) + moved_refs == sum(len(s.relocations) for s in old.sections.values())
