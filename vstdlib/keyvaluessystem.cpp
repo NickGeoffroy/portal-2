@@ -550,6 +550,10 @@ bool CKeyValuesSystem::GetKeyValuesExpressionSymbol( const char *name )
 	// Fallback conditionals
 	//
 
+	// Use desktop UI resources unless the host explicitly registered the Deck layout.
+	if ( !V_stricmp( name, "DECK" ) )
+		return false;
+
 	if ( !V_stricmp( name, "GAMECONSOLESPLITSCREEN" ) )
 	{
 #if defined( _GAMECONSOLE )
