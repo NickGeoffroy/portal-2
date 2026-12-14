@@ -16,18 +16,23 @@ budget bar, UI callbacks, editor actions, undo history, brush creation,
 geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
-The factory and main window each span two objects. The library contains 74
-objects from 71 C++ and three assembly sources. The C++ sources include the
-complete item factory and item base.
+The factory, main window and editor service each span two objects. The
+library contains 75 objects from 72 C++ and three assembly sources. The C++
+sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
 and implements the puzzle metadata setters, viewport preferences, file path
 handling and Win32 tool launch, polling, pipe reads and cleanup. The chamber
 constructor and shared file operations still live in `datamodel.s`. The
-editor service in `puzzlemaker_internal.s` advances the compiler stages.
-The viewport constructor comes from `viewport.s`.
+viewport constructor comes from `viewport.s`.
 The chamber owns the per-cell collision lists. Headless unit tests use
 `tests/chamber_fixture.h` to supply their own chamber without game services.
+
+`editorservice.cpp` polls compiler and publishing processes, translates keys
+and mouse buttons, and drains the event queue. A newly started tool can
+finish in the same frame. Events that are still waiting go back into the
+queue in order after the pass. The Win32 service constructor, input callbacks,
+event constructors and viewport dispatch remain in `puzzlemaker_internal.s`.
 
 `mainwindow_state.cpp` implements all 58 named, non-inline main-window
 methods. These cover timers, preferences, chamber creation and loading, manual
@@ -80,10 +85,11 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 72,138 original instructions, 10,068 references
-and 33 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 71,530 original instructions, 9,911 references
+and 31 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
+It also requires all six transferred service methods in `editorservice.obj`.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -571,6 +577,14 @@ with the editor active. Compare all four `LINKED_SERVICE` lines. The probe
 simulates a running tool, separate and merged output streams, completion
 during a poll and cancellation. It also checks metadata, viewport preferences
 and file names with multiple dots or no extension.
+
+Include `tests/editorservice_probe.h` and call `EditorServiceProbe::Check()`
+after `WindowServicesProbe::Check()` on the editor thread with an empty
+event queue. This tests same-frame compiler transitions, a simulated VRAD
+failure, publisher cleanup, event ordering, key releases and mouse payloads.
+Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
+named `reference.log` and `candidate.log`. It checks all eight service and
+event results against the expected values, including the 94 mapped keys.
 
 Include `tests/window_file_probe.h` and call `WindowFileProbe::Check(scratch)`
 after the other probes, just before deactivating the disposable test session.
