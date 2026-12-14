@@ -475,6 +475,62 @@ struct EditorServiceProbe
 		Msg( "LINKED_FLOW planar=%d vectors=%d\n", planar, vectors );
 	}
 
+	static void CheckTransforms( CPuzzleMaker &service )
+	{
+		QMatrix4x4 matrix;
+		matrix.translate( QVector3D( 2, 3, 5 ) );
+		matrix.rotate( 90, QVector3D( 0, 0, 1 ) );
+		bool ok = false;
+		const auto inverse = matrix.inverted( &ok );
+		const auto translation = matrix.column( 3 ).toVector3D();
+		const bool transform = ok && Near( matrix.row( 0 ).v[1], -1 ) && Near( matrix.constData()[4], 1 ) &&
+			( translation - QVector3D( 2, 3, 5 ) ).lengthSquared() == 0 &&
+			Near( inverse.m[0][3], -3 ) && Near( inverse.m[1][3], 2 ) && Near( inverse.m[2][3], -5 );
+		matrix.setToIdentity();
+		matrix.m[2][2] = 0;
+		matrix.inverted( &ok );
+
+		Camera_t camera;
+		camera.Update( QVector3D( 2, 3, 5 ), 10, 0, 0, 90, 90, 2, 150, 1000, 1000 );
+		const float expected[5][4] = {
+			{ 0, 1, 0, -5 }, { 0, 2, -2, -24 }, { 2, 2, 0, -10 },
+			{ 0, 2, 2, -4 }, { -2, 2, 0, -18 }
+		};
+		bool planes = Near( camera.pixelScale, 0.002f );
+		for ( int i = 0; i < 5; ++i )
+		{
+			const auto &plane = camera.clipPlanes[i];
+			for ( int j = 0; j < 3; ++j ) planes &= Near( plane.normal.v[j], expected[i][j] );
+			planes &= Near( plane.distance, expected[i][3] );
+		}
+		camera.Update( QVector3D( 2, -3, 5 ), 17, 26, -38, 65, 40, 1, 150, 800, 500 );
+		Msg( "LINKED_FLOW matrix=%d singular=%d planes=%d eye=%.3f,%.3f,%.3f sides=%.3f,%.3f,%.3f,%.3f\n",
+			transform, !ok, planes, camera.position.x(), camera.position.y(), camera.position.z(),
+			camera.clipPlanes[1].distance, camera.clipPlanes[2].distance,
+			camera.clipPlanes[3].distance, camera.clipPlanes[4].distance );
+
+		Viewport view( *service.m_window->m_pViewport );
+		view.m_camera.pivot = camera.pivot;
+		view.cameraDistance = 20;
+		view.SetZoomScale( 1.5f );
+		view.m_cameraPitch = 30;
+		view.m_cameraYaw = -40;
+		auto &shadow = view.m_shadowCamera;
+		shadow.width = 512;
+		shadow.height = 256;
+		QVector3D eye, right, up, forward;
+		float fov = 0, nearClip = 0, farClip = 0;
+		QColor color( 0 );
+		bool valid = view.GetShadowMapParams( matrix, eye, right, up, forward, fov, nearClip, farClip, color );
+		valid &= shadow.width == 512 && shadow.height == 512 && color.rgba == 0xffffffffu &&
+			fov == shadow.fovX && fov == shadow.fovY && nearClip == shadow.nearPlane && farClip == shadow.farPlane &&
+			!memcmp( matrix.m, shadow.viewMatrix.m, sizeof( matrix.m ) ) &&
+			( eye - shadow.position ).lengthSquared() == 0 && ( right - shadow.cameraRight ).lengthSquared() == 0 &&
+			( up - shadow.cameraUp ).lengthSquared() == 0 && ( forward - shadow.clipPlanes[0].normal ).lengthSquared() == 0;
+		Msg( "LINKED_FLOW shadow=%d eye=%.3f,%.3f,%.3f fov=%.3f clip=%.3f,%.3f\n",
+			valid, eye.x(), eye.y(), eye.z(), fov, nearClip, farClip );
+	}
+
 	static void CheckCamera( CPuzzleMaker &service )
 	{
 		extern double g_flDeltaTime;
@@ -596,6 +652,7 @@ struct EditorServiceProbe
 		CheckViewportStartup( service );
 		CheckColors();
 		CheckVectors();
+		CheckTransforms( service );
 		CheckCamera( service );
 		CheckDispatch( service );
 		service.m_inputEnabled = enabled;

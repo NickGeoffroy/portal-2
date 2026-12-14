@@ -17,6 +17,8 @@ $expected = @(
     'FLOW ui=1 resize=1 grids=1 grips=12 models=91/91 reuse=1'
     'FLOW channels=1 lighter=1 alpha=1'
     'FLOW planar=1 vectors=1'
+    'FLOW matrix=1 singular=1 planes=1 eye=11.407,-15.040,12.452 sides=-14.117,-10.596,-6.681,-10.202'
+    'FLOW shadow=1 eye=-6.965,5.965,32.189 fov=31.000 clip=15.000,60.000'
     'FLOW reset=1 zoom=1 drag=1 nudge=1'
     'FLOW frame=1 angles=28.728,27.185 distance=40.084 pivot=3.645,3.051,1.768 limits=9.983,8.808'
     'FLOW gated=1 routes=EKkMWWPDRCL payload=1 moves=1 wheels=2 closes=1 empty=1'
@@ -30,4 +32,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched sixteen editor service results including viewport startup, camera motion and input dispatch.'
+Write-Host 'Matched eighteen editor service results including camera transforms, shadows, motion and input dispatch.'
