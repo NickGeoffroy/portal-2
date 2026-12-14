@@ -1,13 +1,46 @@
-"""Test compression, PNG, matchmaking and the Game Coordinator locally."""
+"""Test compression, PNG, DLL imports, matchmaking and the Game Coordinator locally."""
 import argparse
+import csv
+import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess as sp
 import sys
 from uuid import uuid4
 
-from build import HERE, OUT, ROOT, VC, WIN, find_tools, run
+from build import HERE, OUT, ROOT, VC, WIN, find_tools, import_names, run
+import inventory
+
+
+def check_imports(out, tools):
+    # A successful link can still leave x86 name decoration wrong at load time.
+    with (out / inventory.REPORT).open(encoding="utf-8-sig", newline="") as stream:
+        products = {r["Targets"]: out / r["Path"] for r in csv.DictReader(stream)
+                    if r["Kind"].startswith("Built ")}
+    manifests = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in HERE.glob("*.json")}
+    for name, spec in manifests.items():
+        if "imports" not in spec:
+            continue
+        dll = name + ".dll"
+        expected = {s.split()[0] for s in import_names(spec)[0]}
+        consumers = {target for target, manifest in manifests.items()
+                     if f"@{name}.lib" in manifest.get("libraries", [])}
+        found = set()
+        checked = consumers.intersection(products)
+        for target in sorted(checked):
+            product = products[target]
+            text = sp.check_output([tools / "dumpbin.exe", "/nologo", "/imports:" + dll, product],
+                                   encoding="mbcs", errors="replace")
+            names = set(re.findall(r"^[ \t]*[A-F0-9]+[ \t]+([\w@]+)[ \t\r]*$", text, re.M))
+            if not names or names - expected:
+                raise RuntimeError(f"Unexpected {dll} imports in {target}: {sorted(names)}")
+            found.update(names)
+        if checked == consumers and found != expected:
+            raise RuntimeError(f"Unused {dll} imports: {sorted(expected - found)}")
+        if checked:
+            print(f"Checked {len(found)} names from {dll} in {len(checked)} products")
 
 
 def check(out, steam_api, codecs_only=False):
@@ -29,6 +62,7 @@ def check(out, steam_api, codecs_only=False):
     if codecs_only:
         return
 
+    check_imports(out, tools)
     for dll in ("tier0.dll", "vstdlib.dll"):
         shutil.copyfile(out / "bin" / dll, work / dll)
     shutil.copyfile(steam_api, work / "steam_api.dll")
