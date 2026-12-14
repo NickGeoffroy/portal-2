@@ -45,7 +45,7 @@
     "winmm.lib"
   ],
   "libraries": [
-    "lib/public/appframework.lib",
+    "@appframework.lib",
     "lib/public/dmxloader.lib",
     "@interfaces.lib",
     "lib/public/mathlib.lib",

@@ -64,7 +64,7 @@
     "ws2_32.lib"
   ],
   "libraries": [
-    "lib/public/appframework.lib",
+    "@appframework.lib",
     "@gcsdk_gc.lib",
     "@interfaces.lib",
     "lib/public/libprotobuf.lib",

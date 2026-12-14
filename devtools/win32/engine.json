@@ -63,7 +63,7 @@
     "iphlpapi.lib"
   ],
   "libraries": [
-    "lib/public/appframework.lib",
+    "@appframework.lib",
     "lib/common/binkw32.lib",
     "@bitmap.lib",
     "@bzip2.lib",
