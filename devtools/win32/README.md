@@ -190,10 +190,35 @@ length and code page limits. The tested setup uses
 
 You can set `PORTAL2_SDK` to the directory containing `vc_stdx86` and
 `WinSDKBuild`, and `PORTAL2_ZIG` to the full path of `zig.exe`. The tool
-distributions are local and excluded from Git. The build uses the repository's
-`gcsdk\bin\protoc.exe` to generate the message sources. It embeds each
-selected VScript file as bytes with a terminating zero. For `gc` it also uses
-`gcsdk\bin\SchemaCompiler.exe` to generate the Portal 2 schema in the run folder.
+distributions are local and excluded from Git.
+
+## Generating messages and the Game Coordinator schema
+
+The Win32 build generates these sources in the run's `generated` directory.
+It no longer invokes either executable in `gcsdk\bin`. Existing VPC projects
+and their binaries remain available.
+
+- The client, server, matchmaking DLLs and Game Coordinator build
+  `tools\protoc.exe` from the included Protobuf 2.3.0 sources. It links
+  against the same run's `libprotobuf.lib`. Matchmaking needs two message
+  definitions. The client, server and coordinator also use
+  `base_gcmessages.proto`. The Win32 manifest sets
+  `PORTAL2_PROTOC_LEGACY_WARNINGS` to preserve the bundled compiler's warning
+  directives and generated line numbers. All six C++ outputs match the
+  bundled compiler byte for byte. Use `build_all.bat --target protoc` to
+  build just the compiler and its library.
+- For `gc`, `gc_schema.py` reads `portal2_gcschema.sch` and its shared economy
+  and base includes in declaration order. It implements the directives used
+  by these files. Unsupported directives fail during generation or
+  `--check --target gc`. This generator is specific to the Portal 2 Game
+  Coordinator. Other schema formats, including `.schproj2`, are outside
+  its scope.
+- Each selected VScript file is embedded as bytes with a terminating zero.
+
+The schema regression test compares generated code against hashes of the
+legacy compiler's output after removing comments, blank lines and outer
+whitespace. Review changes to table and field IDs before updating these
+hashes, since the ordering affects compatibility.
 
 ## Options and outputs
 
@@ -294,6 +319,8 @@ python -B devtools\win32\test_modules.py
 ```
 
 The module tests compile seven small programs in the latest full build directory.
+They also use the rebuilt compiler to generate a fixed Protobuf message and
+compare both output hashes with the bundled compiler's results.
 Use `--codecs-only` to check streaming compression, CRC-32 and an RGBA PNG
 round trip without the game or Steam. This also works with a partial client build.
 Use `--run <directory>` to select another full build. The tests copy
@@ -315,8 +342,9 @@ These checks run locally without joining a match or contacting a live coordinato
 ## Checking the inventory
 
 Every successful run writes `Build inventory.csv` in its output directory.
-Filter **Kind** for built DLLs, EXEs, import libraries, static libraries or precompiled
-inputs. Output paths are relative to the run. Precompiled paths are relative
+Filter **Kind** for built DLLs, EXEs, build tools, import libraries, static
+libraries or precompiled inputs. The installed comparison skips build tools.
+Output paths are relative to the run. Precompiled paths are relative
 to the checkout and cover explicit repository libraries in the manifests.
 The list excludes system and compiler libraries.
 

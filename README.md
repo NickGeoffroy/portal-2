@@ -7,8 +7,9 @@
 
 See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
 and `build_all.bat`. The default build produces 41 DLLs, seven executables
-and 38 static libraries. With the sibling Source Engine checkout and
-MFC installed, `build_all.bat --with-physics --with-mfc` also builds
+and 38 static libraries. It also compiles `protoc.exe` as a build tool and
+generates the Game Coordinator schema with Python. With the sibling Source
+Engine checkout and MFC installed, `build_all.bat --with-physics --with-mfc` also builds
 VPhysics, the file dialog and six more static libraries.
 Each run lists its outputs and hashes in `Build inventory.csv`. The Win32
 manifests no longer link any precompiled repository libraries. The
