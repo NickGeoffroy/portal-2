@@ -17,10 +17,10 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Eleven more objects implement widgets, vectors, viewport cursors,
+three. Twelve more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
-keyboard commands and rendering. The library contains 87 objects from 84 C++ and
-three assembly sources.
+keyboard commands, render passes and drawing. The library contains 88 objects
+from 85 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -153,6 +153,18 @@ shadow camera. The foreground draws the visible UI and clears the drag
 delta even when the UI is hidden. Fog uses separate settings for chamber
 surfaces and items.
 
+`viewportdrawing.cpp` converts top-left UI coordinates to bottom-left
+render coordinates. Thin lines and box outlines use a half-pixel translation.
+Thick axis-aligned lines use filled rectangles. The radial background uses
+36 triangles and temporarily disables depth writes.
+
+The handle selection regions carry the IDs used by the picking pass.
+The five-way handle has a separate center and a dead zone. The rotation
+handle uses 72 five-degree sectors, reduced to eight sectors with Shift.
+Resize grips appear outside opposite corners of volume selections. The
+backface outline checks adjacent cells and item embedding before drawing
+dotted edges.
+
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
 pressing Control converts a move into a copy. A second press after release
@@ -223,7 +235,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 52,745 original instructions, 7,206 references
+The remaining assembly has 51,068 original instructions, 6,953 references
 and 21 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
@@ -250,6 +262,9 @@ in `viewportkeyboard.obj`, including the voxel invalidation method previously
 emitted by both the viewport and the chamber. It also checks both copies
 of the geometry query against `viewportprojection.obj` and verifies the 18
 methods in `viewportrender.obj` and the five original geometry masks.
+It verifies the 15 drawing methods in `viewportdrawing.obj`. The client
+link map must resolve the public drawing calls and the private backdrop,
+handle, backface and resize routines to this object.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -772,6 +787,14 @@ cursor probe checks 1,800 combinations of cell, yaw, pitch, direction and
 selection extension, with history recording disabled and restored afterward.
 The standalone `picking_probe.cpp` supplies overlapping hits and an invalid
 record, checks selection matrix state and exercises both shadow cameras.
+The standalone `drawing_probe.cpp` records seven command traces for the
+2D primitives, backdrop, handle wedges, rotation, resize grips, backface
+picking and outlines. Expected hashes come from the same probe linked
+against the previous Win32 assembly routines. The probe quantizes floats
+to 1/4096 and checks matrix, selection name and draw batch balance.
+It covers all 512 occupancy patterns in a 3x3 neighbourhood on each of
+six faces, with eight camera positions for the chamber outline.
+
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
 deduplication, wheel direction and scale, right-click menu ordering, ignored
