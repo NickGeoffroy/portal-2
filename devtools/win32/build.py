@@ -25,13 +25,14 @@ TARGETS = (
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
     "materialsystem", "shaderapidx9", "stdshader_dbg", "stdshader_dx9",
-    "tier0",
+    "tier0", "vscript",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
     "responserules_runtime": "responserules/runtime/build_runtime.ps1",
 }
 SCRIPTS = {
+    "vscript": ["vscript/languages/squirrel/vsquirrel/init.nut"],
     "client": ["game/client/vscript_client.nut"],
     "server": ["game/server/vscript_server.nut", "game/server/spawn_helper.nut"],
 }
@@ -113,7 +114,7 @@ def build(name, spec, out, tools, jobs):
     flags = ("/c /Z7 /nologo /W4 /WX- /O2 /Ob2 /Oi /Ot /Oy- /GF /Gm- /MT /GS- /Gy "
              "/fp:fast /Zc:wchar_t /Zc:forScope /GR /Gd /analyze- /FC").split()
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
-              "/TC" if name == "bzip2" else "/TP", f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
+              f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
     if name == "client":
         flags.append(r"/FItier0\platform.h")
     flags += [f'/D"{d}"' for d in spec["defines"]]
@@ -132,15 +133,19 @@ def build(name, spec, out, tools, jobs):
     for i, mode in enumerate(sorted(groups, key=lambda m: not m.startswith("create:"))):
         batch = groups[mode]
         options = [f"/MP{jobs}"] if len(batch) > 1 else []
+        options.append("/TC" if name == "bzip2" or mode == "/TC" else "/TP")
         if mode.startswith(("create:", "use:")):
             action, header = mode.split(":")
             options += [f'/Y{action[0]}"{header}"', f'/Fp"{work / header}.pch"']
         elif mode == "windows-sdk":
             # DeviceTopology.h needs the matching Windows 7 ksmedia.h ahead of DirectX 9.
             options += [f'/I"{VC / "include"}"', f'/I"{WIN / "Include"}"']
-        elif mode == "/EHa":
-            options.append(mode)
-        elif mode:
+        elif mode in ("squirrel", "/EHa squirrel", "/EHa"):
+            if "squirrel" in mode:
+                options.append("/DPROTECTED_THINGS_DISABLE")
+            if "/EHa" in mode:
+                options.append("/EHa")
+        elif mode and mode != "/TC":
             raise RuntimeError(f"Unknown compilation mode {mode}")
         print(f"  Compiling {len(batch)} source(s) {mode}".rstrip())
         invoke(f"compile-{i}", VC / "bin/cl.exe", flags + options + includes + batch)
