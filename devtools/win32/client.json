@@ -92,7 +92,7 @@
     "lib/public/npsclient.lib",
     "@particles.lib",
     "@raytrace.lib",
-    "lib/public/steam_api.lib",
+    "@steam_api.lib",
     "@tier0.lib",
     "@tier1.lib",
     "@tier2.lib",

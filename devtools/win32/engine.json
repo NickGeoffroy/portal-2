@@ -70,7 +70,7 @@
     "@jpeglib.lib",
     "@mathlib.lib",
     "@matsys_controls.lib",
-    "lib/public/steam_api.lib",
+    "@steam_api.lib",
     "@tier0.lib",
     "@tier1.lib",
     "@tier2.lib",
