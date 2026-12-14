@@ -399,6 +399,7 @@ public:
 	};
 	static void						PushAllowBoneAccess( bool bAllowForNormalModels, bool bAllowForViewModels, char const *tagPush );
 	static void						PopBoneAccess( char const *tagPop );
+	bool							CanSampleAttachments() const { return IsBoneAccessAllowed(); }
 	static void						ThreadedBoneSetup();
 	static bool						InThreadedBoneSetup();
 	static void						InitBoneSetupThreadPool();

@@ -575,6 +575,12 @@ void CParticleProperty::UpdateControlPoint( ParticleEffectList_t *pEffect, int i
 			Assert( pAnimating );
 			if ( pAnimating )
 			{
+				// Network effects can arrive before bones are available. Follow
+				// points are sampled again before particle simulation, unlike
+				// one-shot PATTACH_POINT effects which need their initial pose.
+				if ( bInitializing && pPoint->iAttachType == PATTACH_POINT_FOLLOW && !pAnimating->CanSampleAttachments() )
+					return;
+
 				matrix3x4_t attachmentToWorld;
 
 				if ( pAnimating->IsViewModel() )
