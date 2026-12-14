@@ -640,6 +640,124 @@ struct EditorServiceProbe
 
 	// Run after the file probes. Only use a disposable new chamber since these
 	// checks exercise the actual action history and change a floor voxel.
+	struct MouseRoutes : Viewport
+	{
+		explicit MouseRoutes( const CQP2EditorViewport &source ) : Viewport( source ) {}
+		void MousePressLMB( QMouseEvent * ) override { routes += "L"; }
+		void MousePressRMB( QMouseEvent * ) override { routes += "R"; }
+		void MousePressMMB( QMouseEvent * ) override { routes += "M"; }
+		void MouseReleaseLMB( QMouseEvent * ) override { routes += "l"; }
+		void MouseReleaseRMB( QMouseEvent * ) override { routes += "r"; }
+		void MouseReleaseMMB( QMouseEvent * ) override { routes += "m"; }
+	};
+
+	static void CheckMouse()
+	{
+		auto &service = g_PuzzleMaker;
+		auto &source = *service.m_window->m_pViewport;
+		const auto state = g_nOpState, before = g_nOpState_BeforeView;
+		const auto cursor = service.m_frame->GetCursor();
+		auto &carat = g_TestChamber.m_carat;
+		const auto saved = carat;
+		double timer = -1;
+		g_nOpState = OPRT_READY;
+		MouseRoutes route( source );
+		route.m_pickTimer = &timer;
+		route.m_updateUI = false;
+		route.m_previewModel = { 7, 8, 9 };
+		g_nOpState = VWPT_PALETTE_SUPPRESSED;
+		route.CQP2EditorViewport::enterEvent( nullptr );
+		bool focus = route.m_previewModel.nRenderModel == 7;
+		g_nOpState = OPRT_READY;
+		route.CQP2EditorViewport::enterEvent( nullptr );
+		focus &= !route.m_previewModel.nSelectModel;
+		route.m_previewModel = { 7, 8, 9 };
+		route.m_nViewState = VIEW_PAN;
+		route.CQP2EditorViewport::leaveEvent( nullptr );
+		focus &= !route.m_previewModel.nTexture && route.m_nViewState == VIEW_READY;
+		const QPoint center( source.m_widgetWidth / 2, source.m_widgetHeight / 2 );
+		for ( int i = 1; i < 8; ++i )
+		{
+			QMouseEvent press( QEvent::MousePress, center, Qt::LeftButton, Qt::MouseButtons( i ), Qt::ShiftModifier );
+			route.CQP2EditorViewport::mousePressEvent( &press );
+			QMouseEvent release( QEvent::MouseRelease, center, Qt::MouseButtons( i ), Qt::LeftButton, Qt::ControlModifier );
+			route.CQP2EditorViewport::mouseReleaseEvent( &release );
+		}
+		Msg( "LINKED_FLOW mouse_routes=%s focus=%d press=%d\n", route.routes.Get(), focus,
+			timer >= 0 && route.m_pressX == center.x() && route.m_pressY == center.y() &&
+			route.m_controlHeld && !route.m_shiftHeld && !route.m_uiPressed );
+
+		CGLStateScope scope;
+		Viewport view( source );
+		view.m_updateUI = view.m_uiPressed = view.m_doubleClick = view.m_bExtrudeModifier = false;
+		view.m_pickTimer = &timer;
+		view.m_lastDragX = center.x();
+		view.m_lastDragY = center.y();
+		QMouseEvent middle( QEvent::MousePress, center, Qt::MiddleButton, Qt::MiddleButton, Qt::NoModifier );
+		view.CQP2EditorViewport::mousePressEvent( &middle );
+		bool orbit = g_nOpState == VWPT_PRESS_ORBIT && view.m_nViewState == VIEW_ORBIT_BACKGROUND;
+		view.m_backgroundOrbit = true;
+		const float yaw = view.m_cameraYaw;
+		QMouseEvent move( QEvent::MouseMove, QPoint( center.x() + 3, center.y() ), Qt::NoButton,
+			Qt::MiddleButton, Qt::NoModifier );
+		view.CQP2EditorViewport::mouseMoveEvent( &move );
+		orbit &= view.m_backgroundOrbit && view.m_dragDelta.x() == 3 && view.m_cameraYaw > yaw;
+		move.m_position = QPoint( center.x() + 4, center.y() + 2 );
+		view.CQP2EditorViewport::mouseMoveEvent( &move );
+		orbit &= !view.m_backgroundOrbit && view.m_dragDelta.x() == 1;
+		QMouseEvent up( QEvent::MouseRelease, center, Qt::MiddleButton, Qt::NoButton, Qt::NoModifier );
+		view.CQP2EditorViewport::mouseReleaseEvent( &up );
+		orbit &= g_nOpState == OPRT_READY && view.m_orbitVelocity.y() == 2;
+		middle.m_modifiers = Qt::ShiftModifier;
+		view.CQP2EditorViewport::mousePressEvent( &middle );
+		bool pan = g_nOpState == VWPT_PRESS_PAN && view.m_nViewState == VIEW_PAN;
+		view.CQP2EditorViewport::mouseReleaseEvent( &up );
+		QMouseEvent right( QEvent::MousePress, center, Qt::RightButton, Qt::RightButton, Qt::NoModifier );
+		view.CQP2EditorViewport::mousePressEvent( &right );
+		pan &= g_nOpState == VWPT_PRESS_PAN && view.m_backgroundOrbit;
+		view.DragPanEnd();
+		Msg( "LINKED_FLOW mouse_orbit=%d mouse_pan=%d\n", orbit, pan );
+
+		Viewport pick( source );
+		pick.m_updateUI = pick.m_uiPressed = pick.m_doubleClick = pick.m_bExtrudeModifier = false;
+		pick.m_pickTimer = &timer;
+		g_nOpState = OPRT_READY;
+		pick.ClearCarat();
+		const auto hit = pick.GetFaceIDAtPositionUpdateCarat( center, true, true );
+		const auto anchor = carat.GetStartCarat();
+		bool anchored = carat.IsValid();
+		g_nOpState = VWPT_EXTEND_SELECTION;
+		timer = Plat_FloatTime() + 60;
+		pick.CQP2EditorViewport::mouseMoveEvent( &move );
+		bool throttled = timer > Plat_FloatTime();
+		timer = -1;
+		pick.CQP2EditorViewport::mouseMoveEvent( &move );
+		throttled &= timer >= 0;
+		anchored &= carat.GetStartCarat().m_ivVoxelPos == anchor.m_ivVoxelPos;
+		const auto end = carat.GetCurrentCarat();
+		Msg( "LINKED_FLOW pick=%d anchored=%d throttle=%d cell=%d,%d,%d side=%d\n", int( hit ), anchored,
+			throttled, end.m_ivVoxelPos.x(), end.m_ivVoxelPos.y(), end.m_ivVoxelPos.z(), int( end.m_planeSide ) );
+
+		g_nOpState = OPRT_READY;
+		QMouseEvent twice( QEvent::MouseDoubleClick, center, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
+		pick.m_pressedFace = RENDER_NAME_BACKGROUND;
+		pick.CQP2EditorViewport::mouseDoubleClickEvent( &twice );
+		bool blocked = pick.m_doubleClick && g_nOpState == OPRT_READY;
+		timer = -1;
+		g_nOpState = VWPT_SELECT;
+		pick.CQP2EditorViewport::mouseMoveEvent( &move );
+		blocked &= timer == -1;
+		pick.m_doubleClick = false;
+		g_nOpState = OPRT_READY;
+		pick.m_pressedFace = hit;
+		pick.CQP2EditorViewport::mouseDoubleClickEvent( &twice );
+		Msg( "LINKED_FLOW double_click=%d suppress_move=%d\n", g_nOpState == VWPT_SELECT && pick.m_dragState == 2, blocked );
+		carat = saved;
+		g_nOpState = state;
+		g_nOpState_BeforeView = before;
+		service.m_frame->SetCursor( cursor );
+	}
+
 	static void CheckSelection()
 	{
 		auto &service = g_PuzzleMaker;
