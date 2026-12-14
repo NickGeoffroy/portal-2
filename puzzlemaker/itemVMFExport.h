@@ -177,6 +177,7 @@ class CQP2EditorViewport
 		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
 	}
 	void MoveSelectedPiece( const QPoint & );
+	void MoveSelectedPieceToCarat();
 	void MoveItemHandle( const QPoint & );
 	void CreateConnectionPickTargetEnd( const QPoint & );
 	void CommitItemDragCreation();

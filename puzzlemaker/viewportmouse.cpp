@@ -170,6 +170,11 @@ namespace
 void CQP2EditorViewport::MoveSelectedPiece( const QPoint &mouse )
 {
 	if ( GetFaceIDAtPositionUpdateCarat( mouse, true, true ) == RENDER_NAME_NONE ) return;
+	MoveSelectedPieceToCarat();
+}
+
+void CQP2EditorViewport::MoveSelectedPieceToCarat()
+{
 	auto *item = g_ItemManager.GetSelectedItem();
 	if ( !item ) return;
 
@@ -496,6 +501,22 @@ bool CQP2EditorViewport::PlacePaletteItem( int index, bool lock )
 	CActionFactory::Get()->AddAction( action );
 	g_nOpState = lock ? VWPT_PRESS_PIECE_LOCK : VWPT_PRESS_PIECE;
 	return true;
+}
+
+void CQP2EditorViewport::UpdateItemDragCreation( int x, int y )
+{
+	const QPoint mouse( x, y );
+	const auto face = GetFaceIDAtPositionUpdateCarat( mouse, true, true );
+	UpdateDragSpeed( mouse );
+	const bool dragging = g_nOpState == VWPT_PRESS_PIECE || g_nOpState == VWPT_PRESS_PIECE_LOCK;
+	if ( face == RENDER_NAME_BACKGROUND )
+	{
+		if ( !dragging ) m_previewModel = g_ItemManager.GetModelHandleFromIndex( m_previewIndex, m_previewSubType );
+	}
+	else if ( !dragging )
+		PlacePaletteItem( m_previewIndex, false );
+	else if ( face == RENDER_NAME_SURFACE )
+		MoveSelectedPieceToCarat();
 }
 
 void CQP2EditorViewport::StartItemDragCreation( int x, int y, int index, int subType )
