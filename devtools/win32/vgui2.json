@@ -46,7 +46,7 @@
     "@interfaces.lib",
     "lib/public/tier0.lib",
     "@tier1.lib",
-    "lib/public/tier2.lib",
+    "@tier2.lib",
     "lib/public/tier3.lib",
     "lib/public/vgui_surfacelib.lib",
     "lib/public/vstdlib.lib"

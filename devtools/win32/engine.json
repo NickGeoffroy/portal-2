@@ -77,7 +77,7 @@
     "lib/public/steam_api.lib",
     "lib/public/tier0.lib",
     "@tier1.lib",
-    "lib/public/tier2.lib",
+    "@tier2.lib",
     "lib/public/tier3.lib",
     "lib/public/vgui_controls.lib",
     "lib/public/videocfg.lib",
