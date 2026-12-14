@@ -394,6 +394,8 @@ public:
 	void TestDisplayListModel( ModelHandle_t, const QColor &, const QVector3D &, const IntVector3D &,
 		unsigned, unsigned, int, float );
 #endif
+	void DrawDisplayList( unsigned, unsigned, const QColor &, const QVector3D &, const IntVector3D &,
+		unsigned, unsigned, int, float, bool );
 	void DrawDisplayListModel( ModelHandle_t, const QColor &, const QVector3D &, const IntVector3D &,
 		unsigned, unsigned, int, float );
 	int m_widgetWidth, m_widgetHeight;
