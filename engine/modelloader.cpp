@@ -2613,10 +2613,14 @@ void Mod_LoadSimpleWorldModel( const char *pMapBaseName )
 	V_snprintf( modelPathWater, MAX_PATH, "models/maps/%s/simpleworldmodel_water.mdl", pMapBaseName );
 
 	IModelLoader::REFERENCETYPE referenceType = IModelLoader::FMODELLOADER_SIMPLEWORLD;
-	g_pSimpleWorldModel = g_ModelLoader.GetModelForName( modelPath, referenceType );
-	g_pSimpleWorldModelWater = g_ModelLoader.GetModelForName( modelPathWater, referenceType );
+	// PC maps can omit either baked model. Check the mounted map pack as well as loose files.
+	// Keep the console image checks and report failures for models that are present.
+	const bool loadWorld = IsGameConsole() || g_pFileSystem->FileExists( modelPath, "GAME" );
+	const bool loadWater = IsGameConsole() || g_pFileSystem->FileExists( modelPathWater, "GAME" );
+	g_pSimpleWorldModel = loadWorld ? g_ModelLoader.GetModelForName( modelPath, referenceType ) : NULL;
+	g_pSimpleWorldModelWater = loadWater ? g_ModelLoader.GetModelForName( modelPathWater, referenceType ) : NULL;
 
-	if ( !g_pSimpleWorldModel )
+	if ( loadWorld && !g_pSimpleWorldModel )
 	{
 		// This is BAD: it implies an image-building failure, and will cause huge perf regressions!
 		Warning("\n\n###########################################\n"
