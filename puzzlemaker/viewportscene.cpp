@@ -70,3 +70,21 @@ void CQP2EditorViewport::DrawDisplayListModel( ModelHandle_t model, const QColor
 		DrawDisplayList( model.nSelectModel, model.nTexture, QColor( 0xff0000ff ), pos, angles, name, id, sequence, cycle, true );
 	DrawDisplayList( model.nRenderModel, model.nTexture, color, pos, angles, name, id, sequence, cycle, false );
 }
+
+void CQP2EditorViewport::DrawDisplayListModelScreenSpace( unsigned list, unsigned texture, const QPoint &mouse )
+{
+	if ( !IsGeometryEnabled( GeometryTypeFlag_t( 1 ) ) || !m_previewModel.nRenderModel ) return;
+	glMatrixMode( MATERIAL_MODEL );
+	glPushMatrix();
+	const float zoom = ( cameraDistance - minCameraDistance ) / ( maxCameraDistance - minCameraDistance );
+	const auto point = ProjectMousePointToWorld( mouse, 15 + zoom * 50, true );
+	glTranslatef( point.x(), point.y(), point.z() + 0.5f );
+	glRotatef( -m_camera.yaw, 0, 0, 1 );
+	glRotatef( 45 - m_camera.pitch, 1, 0, 0 );
+	glRotatef( m_animationAngle, 0, 0, 1 );
+	qglColor( QColor( 255, 247, 219, int( 157 + 98 * m_pulse ) ) );
+	glEnable( texture2D );
+	glBindTexture( texture2D, texture );
+	glCallList( list, 0, 0, false );
+	EndModel();
+}
