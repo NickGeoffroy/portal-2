@@ -1,6 +1,7 @@
 #include "render_utils.h"
 #include "utils.h"
 #include "materialsystem/imaterialsystem.h"
+#include <stdlib.h>
 
 void qglColor( const QColor & );
 void glMatrixMode( MaterialMatrixMode_t );
@@ -87,4 +88,58 @@ void CQP2EditorViewport::DrawDisplayListModelScreenSpace( unsigned list, unsigne
 	glBindTexture( texture2D, texture );
 	glCallList( list, 0, 0, false );
 	EndModel();
+}
+
+namespace ShadowTweaks
+{
+	extern float flDimLight, flDimDark;
+}
+
+unsigned CQP2EditorViewport::RandMaterial( bool )
+{
+	const float roll = rand() * ( 1.0f / RAND_MAX );
+	return roll > 0.9 ? 2 : roll > 0.6 ? 1 : 0;
+}
+
+bool CQP2EditorViewport::RandDK()
+{
+	return rand() * ( 1.0f / RAND_MAX ) < 0.9;
+}
+
+QColor CQP2EditorViewport::SetSurfaceColor( const IntVector3D &cell, Orientation_t side,
+	const QColor &, const QColor &base, bool light )
+{
+	auto *item = g_ItemManager.GetSelectedItem();
+	const bool placing = g_nOpState == VWPT_PRESS_PIECE || g_nOpState == VWPT_PRESS_PIECE_LOCK;
+	const auto normal = FaceNormal( side );
+	if ( placing && item && item->ShouldHighlightValidPlacementSurface( cell, normal ) )
+		return QColor( 0xfff0fff0 );
+
+	auto &carat = g_TestChamber.m_carat;
+	const auto &start = carat.GetStartCarat();
+	const auto &current = carat.GetCurrentCarat();
+	// A volume can touch either side of the face. A surface selection has one orientation.
+	const bool selected = carat.IsSurfaceSelection() ?
+		side == start.m_planeSide && g_TestChamber.IsInSelectionBoundary( cell, side ) :
+		g_TestChamber.IsInSelection( cell ) || g_TestChamber.IsInSelection( cell - normal );
+
+	QColor color = base;
+	if ( selected && !g_PuzzleMaker.IsTakingScreenshotASyncNotAutoSave() )
+	{
+		const bool active = placing || g_nOpState == VWPT_SELECT || g_nOpState == VWPT_EXTEND_SELECTION ||
+			g_nOpState == VWPT_DRAG_EXTRUDE || g_nOpState == VWPT_CREATE_ITEM || g_nOpState == VWPT_PALETTE_SUPPRESSED;
+		const QColor endpoint( 0xff77bdd3 ), fill( 0xff94dfea );
+		if ( cell == current.m_ivVoxelPos && side == current.m_planeSide )
+			color = active ? endpoint : endpoint.lighter( 105 );
+		else if ( active && cell == start.m_ivVoxelPos && side == start.m_planeSide )
+			color = endpoint.lighter( 110 );
+		else if ( g_nOpState == VWPT_SELECT ) color = fill.lighter( 105 );
+		else if ( g_nOpState == VWPT_DRAG_EXTRUDE ) color = fill.lighter( 100 );
+		else color = fill.lighter( m_nHoverState == RENDER_NAME_HANDLE_EXTRUDE ? 115 : 110 );
+	}
+	if ( m_verticalCue )
+		color = color.lighter( int( 100 - 1.3 * g_TestChamber.m_ivChamberSize.z() + 2 * cell.z() ) );
+	if ( ShadowsEnabled() )
+		color = color.lighter( int( 100 * ( light ? ShadowTweaks::flDimLight : ShadowTweaks::flDimDark ) ) );
+	return color;
 }

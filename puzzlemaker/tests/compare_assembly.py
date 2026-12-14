@@ -396,6 +396,7 @@ def compare(name):
         scene_methods = {
             "DrawDisplayList", "DrawDisplayListModel",
             "DrawDisplayListModelScreenSpace",
+            "RandMaterial", "RandDK", "SetSurfaceColor",
         }
         scene = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in scene_methods}

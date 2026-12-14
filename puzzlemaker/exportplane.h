@@ -127,6 +127,8 @@ public:
 	void PieceAcrossFrom( const CEditorItemBase *, const IntVector3D &, const IntVector3D &, IntVector3D *, int, bool );
 	float SelectionPortalabilityFactor( bool );
 	void SetSelectionAllVolume();
+	bool IsInSelection( const IntVector3D & );
+	bool IsInSelectionBoundary( const IntVector3D &, Orientation_t );
 	bool IsSelectingEverything();
 	bool CanExtrudeSolid();
 	bool IsAtCurrentCarat( const IntVector3D & );
