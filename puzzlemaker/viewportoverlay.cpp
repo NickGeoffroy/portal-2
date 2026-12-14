@@ -1,6 +1,10 @@
 #include "render_utils.h"
 #include "batchgeometry.h"
 #include "utils.h"
+#include "mathlib/vector.h"
+#include <math.h>
+
+extern double g_flCurTime;
 
 Orientation_t NormalSurface( const IntVector3D & );
 void glPushMatrix();
@@ -237,6 +241,120 @@ void CQP2EditorViewport::DrawCaratVolume()
 			}
 		}
 		batch.Draw();
+	}
+	glDepthMask( true );
+}
+
+namespace
+{
+	void OutwardFace( IntVector3D &low, IntVector3D &high, const IntVector3D &normal )
+	{
+		const int a = IntVector3D::dotProduct( low, normal ), b = IntVector3D::dotProduct( high, normal );
+		auto delta = normal;
+		delta *= abs( a - b );
+		( b > a ? low : high ) += delta;
+	}
+}
+
+void CQP2EditorViewport::DrawExtrusionHintTrail( Orientation_t side, IntVector3D low, IntVector3D high,
+	const QColor &color, int steps )
+{
+	auto normal = FaceNormal( side );
+	OutwardFace( low, high, normal );
+	const bool positive = IsPositiveNormal( normal );
+	normal *= steps;
+	( positive ? high : low ) += normal;
+	DrawLineAABB( low.ToQVector3D(), high.ToQVector3D(), color, 0, 3, 10 );
+}
+
+void CQP2EditorViewport::DrawExtrusionHintSide( Orientation_t side, IntVector3D low, IntVector3D high,
+	const QColor &color )
+{
+	const auto normal = FaceNormal( side );
+	OutwardFace( low, high, normal );
+	IntVector3D x, y;
+	GetXYonPlane( side, x, y );
+	const auto span = high - low;
+	const auto u = x.ToQVector3D() * 0.5f * float( IntVector3D::dotProduct( x, span ) );
+	const auto v = y.ToQVector3D() * 0.5f * float( IntVector3D::dotProduct( y, span ) );
+	const auto center = ( low + high ).ToQVector3D() * 0.5f;
+	const QVector3D corners[] = { u + v, v - u, ( u + v ) * -1.f, u - v };
+
+	// Fade the far corners. A face seen straight on has no depth contrast.
+	float weight[4], nearest = 0, farthest = 1;
+	for ( int i = 0; i < 4; ++i )
+	{
+		const auto &p = corners[i];
+		Vector dir( p.x(), p.y(), p.z() );
+		VectorNormalize( dir );
+		const float depth = dir.x * m_camera.cameraX + dir.y * m_camera.cameraY + dir.z * m_camera.cameraVertical;
+		weight[i] = ( 1 - depth ) * 0.5f;
+		if ( weight[i] < farthest ) farthest = weight[i];
+		if ( weight[i] > nearest ) nearest = weight[i];
+	}
+	const auto direction = normal.ToQVector3D();
+	auto tint = [&]( float opacity ) {
+		auto shaded = color;
+		shaded.setAlphaF( opacity * color.alphaF() );
+		return shaded;
+	};
+	for ( int i = 0; i < 4; ++i )
+	{
+		const float scale = nearest == farthest ? 0 : ( weight[i] - farthest ) / ( nearest - farthest ) * 2;
+		weight[i] = scale > 1 ? 1 : scale;
+		const auto start = center + corners[i];
+		DrawDottedLine( start, start + direction * 3.f, tint( weight[i] ), tint( 0 ), 3, 10 );
+	}
+
+	glBeginLines( 32, 2 );
+	const float phase = float( fmod( g_flCurTime * 2, 1.0 ) );
+	for ( int step = 0; step < 8; ++step )
+	{
+		const auto offset = direction * ( ( step + phase ) * 0.14f );
+		const float fade = ( 1 - ( step + phase ) * 0.125f ) * 0.5f;
+		for ( int i = 0; i < 4; ++i )
+		{
+			const int next = ( i + 1 ) % 4;
+			DrawLine( center + corners[i] + offset, center + corners[next] + offset,
+				tint( fade * weight[i] ), tint( fade * weight[next] ), true );
+		}
+	}
+	glEnd();
+}
+
+void CQP2EditorViewport::DrawExtrusionHint()
+{
+	if ( !IsGeometryEnabled( mainPass ) || g_nOpState != VWPT_DRAG_EXTRUDE ) return;
+	glDepthMask( false );
+	auto &carat = g_TestChamber.m_carat;
+	auto low = carat.GetMins();
+	auto high = carat.GetMaxs() + IntVector3D( 1, 1, 1 );
+	const QColor color( 0xff00ffff );
+	const bool surface = carat.IsSurfaceSelection();
+	if ( surface ) CollapseSelection( low, high, FaceNormal( m_extrusionSide ) );
+	if ( !surface && m_chooseDragAxis )
+	{
+		auto origin = ProjectPointToScreen( m_dragOrigin, true );
+		origin.setZ( 0 );
+		QVector<QVector3D> axes;
+		const int shortest = GetProjectedExtrusionAxes( origin, axes );
+		const auto excluded = GetExcludedExtrusionSide( axes, shortest );
+		for ( int i = 0; i < ORIENTATION_COUNT; ++i )
+		{
+			if ( excluded != INVALID_ORIENTATION && ( i == excluded || i == excluded + 3 ) ) continue;
+			DrawExtrusionHintSide( Orientation_t( i ), low, high, color );
+		}
+	}
+	else if ( !m_extrusionSteps )
+	{
+		DrawExtrusionHintSide( m_extrusionSide, low, high, color );
+		DrawExtrusionHintSide( GetOppositeSide( m_extrusionSide ), low, high, color );
+	}
+	else
+	{
+		const auto side = m_extrusionSteps > 0 ? m_extrusionSide : GetOppositeSide( m_extrusionSide );
+		DrawExtrusionHintSide( side, low, high, color );
+		DrawExtrusionHintTrail( GetOppositeSide( side ), low, high, color, abs( m_extrusionSteps ) );
 	}
 	glDepthMask( true );
 }

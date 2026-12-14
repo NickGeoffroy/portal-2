@@ -410,6 +410,7 @@ def compare(name):
             "DrawVoxelDecorators", "DrawFrontFaceProfile",
             "DrawCaratSelectionMesh",
             "DrawCarat", "DrawCaratSurface", "DrawCaratVolume",
+            "DrawExtrusionHintTrail", "DrawExtrusionHintSide", "DrawExtrusionHint",
         }
         overlay = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in overlay_methods}
@@ -450,6 +451,11 @@ def compare(name):
         if name == "viewport" and "??wheelEvent@CQP2EditorViewport" in key:
             sizes = {4479: 1, 4482: 4, 4485: 8, 4488: 4, 4493: 4}
             assert section.name in (".data", ".bss") and section.size == sizes[int(key.split("_")[1])]
+            assert not rest and not section.relocations and key not in symbols
+            continue
+        # DrawExtrusionHintSide uses a three-cell guide in C++.
+        if name == "viewport" and key.startswith("local_2708_?LENGTH@"):
+            assert section.name == ".data" and section.data == struct.pack("<f", 3.0)
             assert not rest and not section.relocations and key not in symbols
             continue
         # StartRenderPass now owns the five pass masks in C++.
