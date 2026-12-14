@@ -404,17 +404,19 @@ Host_Quit_f
 void Host_Quit_f (void)
 {
 #if defined( PORTAL2_PUZZLEMAKER )
-	if ( g_ClientDLL->PuzzleMakerRequestQuitGame() )
-#endif
+	if ( !sv.IsDedicated() && g_ClientDLL && !g_ClientDLL->PuzzleMakerRequestQuitGame() )
 	{
-#if !defined(DEDICATED)
-		if ( !EngineTool_CheckQuitHandlers() )
-		{
-			return;
-		}
-#endif
-		HostState_Shutdown();
+		return;
 	}
+#endif
+
+#if !defined(DEDICATED)
+	if ( !EngineTool_CheckQuitHandlers() )
+	{
+		return;
+	}
+#endif
+	HostState_Shutdown();
 }
 
 //-----------------------------------------------------------------------------
