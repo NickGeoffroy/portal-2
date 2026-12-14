@@ -240,7 +240,11 @@ def widget_symbol(name, key):
     if name == "datamodel":
         return ("CursorShape@Qt@@" in key or "@QApplication@@" in key) and not key.startswith("?INVALID_INDEX")
     if name == "viewport":
-        return re.match(r"(?:\?\?[01]|\?\w+@)Q(Cursor|Pixmap|Widget|GLWidget|GLFormat|Timer|ElapsedTimer)@@", key)
+        if "VQCursor@@" in key:
+            # The viewport still owns the vector's construction and destruction.
+            return not key.startswith(("?INVALID_INDEX", "??0?$", "??1?$", "?ValidateGrowSize"))
+        return re.match(r"(?:\?\?[01]|\?\w+@)Q(Cursor|Pixmap|Widget|GLWidget|GLFormat|Timer|ElapsedTimer)@@"
+                        r"|\?(InitializeCursors|SetDirectionalCursor|SetExtrudeCursor)@CQP2EditorViewport@@", key)
 
 
 def cursor_statics(old, obj):
@@ -280,9 +284,13 @@ def compare(name):
     if methods:
         owners["editorevents.obj"] = methods | metadata
     widgets = {k for k in old.public() if widget_symbol(name, k)}
-    assert len(widgets) == {"puzzlemaker_internal": 5, "viewport": 29, "datamodel": 36}[name]
+    assert len(widgets) == {"puzzlemaker_internal": 5, "viewport": 52, "datamodel": 36}[name]
     statics = cursor_statics(old, Object("editorwidgets.obj")) if name == "datamodel" else set()
-    owners["editorwidgets.obj"] = widgets - statics
+    cursors = {k for k in widgets if "CQP2EditorViewport@@" in k or
+               ("VQCursor@@" in k and "@QWidget@@" not in k)}
+    if name == "viewport":
+        owners["viewportcursors.obj"] = cursors
+    owners["editorwidgets.obj"] = widgets - statics - cursors
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)

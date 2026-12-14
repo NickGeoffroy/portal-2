@@ -124,6 +124,7 @@ struct Camera_t
 };
 
 // Fields accessed by placement, movement and the editor UI in the Win32 viewport.
+class QCursor;
 class QWidget;
 class QEvent;
 class QMouseEvent;
@@ -132,6 +133,11 @@ class QContextMenuEvent;
 class CQP2EditorViewport
 {
 	friend class QEvent;
+	friend struct EditorServiceProbe;
+	bool InitializeCursors();
+	void SetDirectionalCursor( const IntVector3D & );
+	void SetExtrudeCursor();
+	QVector<QCursor> &Cursors();
 
 protected:
 	// Ordered as in the Win32 viewport vtable.
@@ -211,7 +217,9 @@ public:
 	float ComputePixelWidthAtPoint( const QVector3D &, bool );
 	unsigned m_iEnabledGeometryTypes;
 	ViewportViewState_t m_nViewState;
-	unsigned char controls[10];
+	unsigned char controls[4];
+	int m_nHoverState;
+	unsigned char hoverFlags[2];
 	bool m_bShowBackfaces, m_bExtrudeModifier;
 	unsigned char controlState[156];
 	int gratingTexture;
@@ -228,11 +236,15 @@ public:
 	unsigned char inputState[1513];
 	int GetTextureCount() const;
 	int m_nCurWidth, m_nCurHeight;
-	unsigned char pickingState[104];
+	unsigned char pickingState[24];
+	IntVector3D m_extrusionDirection;
+	unsigned char extrusionState[68];
 	CEditorItemBase *m_pHoveringItem;
 	unsigned char pickingDetails[40];
 	unsigned m_nForceBackfaceSurfaceRendering;
-	unsigned char cursor[32];
+	unsigned char cursorState[12];
+	// The Win32 viewport constructor and destructor own this QVector<QCursor>.
+	alignas(4) unsigned char cursorStorage[20];
 };
 CQP2EditorViewport *GetViewport();
 enum ViewportOperationState_t
