@@ -761,6 +761,13 @@ void C_GameInstructor::RestoreGameBlock( IRestore *pRestore, bool fCreatePlayers
 	}	
 }
 
+// This DLC lesson has no Steam stat. Store its packed counts locally, using
+// the player's ID so different users can share the same instructor file.
+static bool IsLocalInstructorLesson( const char *key )
+{
+	return IsPC() && !Q_stricmp( key, "GI.lesson.Swap_Split_Screen_Control" );
+}
+
 bool C_GameInstructor::ReadSaveData( void )
 {
 	// for external playtests, don't ever read in persisted instructor state, always start fresh
@@ -797,14 +804,23 @@ bool C_GameInstructor::ReadSaveData( void )
 		CFmtStr tdKey( "GI.lesson.%s", pLesson->GetName() );
 		FixGameInstructorLessonNameForTitleData( tdKey.Access() );
 		TitleDataFieldsDescription_t const *fdKey = TitleDataFieldsDescriptionFindByString( fields, tdKey );
-		if ( !fdKey )
+		TitleData1::GameInstructorData_t::LessonInfo_t li;
+		if ( fdKey )
+		{
+			li.u8dummy = TitleDataFieldsDescriptionGetValue<uint8>( fdKey, pPlayer );
+		}
+		else if ( IsLocalInstructorLesson( tdKey ) )
+		{
+			ACTIVE_SPLITSCREEN_PLAYER_GUARD( m_nSplitScreenSlot );
+			KeyValues *local = KeyValueSaver().GetKeyValues( GAMEINSTRUCTOR_SAVE_FILE, true );
+			const int counts = local ? local->GetInt( CFmtStr( "%llu/%s", pPlayer->GetXUID(), tdKey.Access() ), 0 ) : 0;
+			li.u8dummy = ( counts >= 0 && counts <= 255 ) ? (uint8)counts : 0;
+		}
+		else
 		{
 			Warning( "C_GameInstructor::ReadSaveData failed to read %s\n", tdKey.Access() );
 			continue;
 		}
-
-		TitleData1::GameInstructorData_t::LessonInfo_t li;
-		li.u8dummy = TitleDataFieldsDescriptionGetValue<uint8>( fdKey, pPlayer );
 		
 		pLesson->SetDisplayCount( li.display );
 		pLesson->SetSuccessCount( li.success );
@@ -843,6 +859,10 @@ bool C_GameInstructor::WriteSaveData( void )
 
 void C_GameInstructor::KeyValueBuilder( KeyValues *pKeyValues )
 {
+	// KeyValueSaver supplies a fresh tree. Preserve other users' entries.
+	if ( IsPC() && filesystem->FileExists( "save/" GAMEINSTRUCTOR_SAVE_FILE, MOD_DIR ) )
+		pKeyValues->LoadFromFile( filesystem, "save/" GAMEINSTRUCTOR_SAVE_FILE, MOD_DIR );
+
 	if ( m_nSplitScreenSlot < 0 || m_nSplitScreenSlot >= (int) XBX_GetNumGameUsers() )
 		return;
 	
@@ -867,6 +887,11 @@ void C_GameInstructor::KeyValueBuilder( KeyValues *pKeyValues )
 		if ( fdKey )
 		{
 			TitleDataFieldsDescriptionSetValue<uint8>( fdKey, pPlayer, li.u8dummy );
+		}
+		else if ( IsLocalInstructorLesson( tdKey ) )
+		{
+			if ( m_bHasLoadedSaveData && !CommandLine()->FindParm( "-playtest" ) )
+				pKeyValues->SetInt( CFmtStr( "%llu/%s", pPlayer->GetXUID(), tdKey.Access() ), li.u8dummy );
 		}
 		else
 		{
