@@ -2235,13 +2235,6 @@ L455_2b:
     xorl %eax, %eax
     retl
 
-.section .text,"xr",one_only,"?paintGL@CQP2EditorViewport@@MAEXXZ"
-.p2align 4
-.def "?paintGL@CQP2EditorViewport@@MAEXXZ"; .scl 2; .type 32; .endef
-.globl "?paintGL@CQP2EditorViewport@@MAEXXZ"
-"?paintGL@CQP2EditorViewport@@MAEXXZ":
-    retl
-
 .section .text,"xr",one_only,"?VertexShading@CQP2EditorViewport@@QAEXABVIntVector3D@@W4Orientation_t@@AAH222@Z"
 .p2align 4
 .def "?VertexShading@CQP2EditorViewport@@QAEXABVIntVector3D@@W4Orientation_t@@AAH222@Z"; .scl 2; .type 32; .endef
@@ -3580,36 +3573,6 @@ L496_1c5:
 "__real@40000000":
     .byte 0x00, 0x00, 0x00, 0x40
 
-.section .text,"xr",one_only,"?ScreenCapture@CQP2EditorViewport@@QAE_NABVQString@@@Z"
-.p2align 4
-.def "?ScreenCapture@CQP2EditorViewport@@QAE_NABVQString@@@Z"; .scl 2; .type 32; .endef
-.globl "?ScreenCapture@CQP2EditorViewport@@QAE_NABVQString@@@Z"
-"?ScreenCapture@CQP2EditorViewport@@QAE_NABVQString@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    popl %ebp
-    jmp "?TakeScreenshotSync@CPuzzleMaker@@QAE_NABVQString@@@Z"
-
-.section .text,"xr",one_only,"?SetAutoSaving@CQP2EditorViewport@@QAEX_N@Z"
-.p2align 4
-.def "?SetAutoSaving@CQP2EditorViewport@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?SetAutoSaving@CQP2EditorViewport@@QAEX_N@Z"
-"?SetAutoSaving@CQP2EditorViewport@@QAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 8(%ebp), %al
-    movb %al, 0x3e9(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?DrawAutoSaveText@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DrawAutoSaveText@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DrawAutoSaveText@CQP2EditorViewport@@AAEXXZ"
-"?DrawAutoSaveText@CQP2EditorViewport@@AAEXXZ":
-    retl
-
 .section .text,"xr",one_only,"?Draw2DTexturedQuad@CQP2EditorViewport@@QAEXHHHHIVQColor@@@Z"
 .p2align 4
 .def "?Draw2DTexturedQuad@CQP2EditorViewport@@QAEXHHHHIVQColor@@@Z"; .scl 2; .type 32; .endef
@@ -4019,29 +3982,6 @@ L496_1c5:
     popl %esi
     popl %ebp
     retl $0x1c
-
-.section .text,"xr",one_only,"?ShowInGameUI@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ShowInGameUI@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ShowInGameUI@CQP2EditorViewport@@QAEXXZ"
-"?ShowInGameUI@CQP2EditorViewport@@QAEXXZ":
-    movb $1, 0x9b5(%ecx)
-    retl
-
-.section .text,"xr",one_only,"?HideInGameUI@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?HideInGameUI@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?HideInGameUI@CQP2EditorViewport@@QAEXXZ"
-"?HideInGameUI@CQP2EditorViewport@@QAEXXZ":
-    movb $0, 0x9b5(%ecx)
-    retl
-
-.section .text,"xr",one_only,"?DrawUIText@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?DrawUIText@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DrawUIText@CQP2EditorViewport@@QAEXXZ"
-"?DrawUIText@CQP2EditorViewport@@QAEXXZ":
-    retl
 
 .section .text,"xr",discard,"??C?$CBatchGeometrySubmitter@VCBatchGeometryQuadPrivate@@@@QAEPAVCBatchGeometryQuadPrivate@@XZ"
 .p2align 4
@@ -9498,54 +9438,6 @@ L994_83d:
 "__real@42200000":
     .byte 0x00, 0x00, 0x20, 0x42
 
-.section .text,"xr",one_only,"?DrawUI@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DrawUI@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DrawUI@CQP2EditorViewport@@AAEXXZ"
-"?DrawUI@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    pushl $1
-    movl %ecx, %esi
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    calll "?glPushMatrix@@YAXXZ"
-    calll "?glLoadIdentity@@YAXXZ"
-    movsd "__real@3ff0000000000000", %xmm0
-    movd 0x9ac(%esi), %xmm1
-    subl $0x2c, %esp
-    movsd %xmm0, 0x28(%esp)
-    movsd "__real@bff0000000000000", %xmm0
-    movsd %xmm0, 0x20(%esp)
-    movd 0x9b0(%esi), %xmm0
-    cvtdq2pd %xmm0, %xmm0
-    movsd %xmm0, 0x18(%esp)
-    xorps %xmm0, %xmm0
-    movsd %xmm0, 0x10(%esp)
-    cvtdq2pd %xmm1, %xmm1
-    movsd %xmm1, 8(%esp)
-    movsd %xmm0, (%esp)
-    calll "?glOrtho@@YAXNNNNNN@Z"
-    pushl $0
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    calll "?glPushMatrix@@YAXXZ"
-    calll "?glLoadIdentity@@YAXXZ"
-    pushl $0x59574c41
-    calll "?glDepthFunc@@YAXH@Z"
-    pushl $0x444e4c42
-    calll "?glEnable@@YAXH@Z"
-    addl $0x3c, %esp
-    leal 0x3ec(%esi), %ecx
-    calll "?Render@CEditorUIManager@@QAEXXZ"
-    pushl $0x444e4c42
-    calll "?glDisable@@YAXH@Z"
-    pushl $0x5353454c
-    calll "?glDepthFunc@@YAXH@Z"
-    calll "?glPopMatrix@@YAXXZ"
-    pushl $1
-    calll "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z"
-    addl $0xc, %esp
-    popl %esi
-    jmp "?glPopMatrix@@YAXXZ"
-
 .section .text,"xr",one_only,"?Draw2DLineThickAxisAligned@CQP2EditorViewport@@QAEXHHHHHABVQColor@@@Z"
 .p2align 4
 .def "?Draw2DLineThickAxisAligned@CQP2EditorViewport@@QAEXHHHHHABVQColor@@@Z"; .scl 2; .type 32; .endef
@@ -10970,55 +10862,6 @@ L1245_2c:
 L1249_25:
     movl $0, 4(%esi)
 L1249_2c:
-    popl %esi
-    retl
-
-.section .text,"xr",one_only,"?DrawBackground@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DrawBackground@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DrawBackground@CQP2EditorViewport@@AAEXXZ"
-"?DrawBackground@CQP2EditorViewport@@AAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    pushl %esi
-    leal -4(%ebp), %eax
-    pushl %eax
-    movl %ecx, %esi
-    movl $0xffced0cd, -4(%ebp)
-    calll "?qglClearColor@@YAXABVQColor@@@Z"
-    pushl $0x4100
-    calll "?glClear@@YAXI@Z"
-    addl $8, %esp
-    movl %esi, %ecx
-    calll "?Draw2DBackdropRadial@CQP2EditorViewport@@AAEXXZ"
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
-.section .text,"xr",one_only,"?DrawForeground@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DrawForeground@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DrawForeground@CQP2EditorViewport@@AAEXXZ"
-"?DrawForeground@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpb $0, 0x9b5(%esi)
-    je L1261_11
-    calll "?DrawUI@CQP2EditorViewport@@AAEXXZ"
-L1261_11:
-    movl 0x238(%esi), %eax
-    xorps %xmm0, %xmm0
-    movss %xmm0, 0x244(%esi)
-    subl %eax, %eax
-    xorps %xmm1, %xmm1
-    cvtsi2ssl %eax, %xmm1
-    movss %xmm1, 0x248(%esi)
-    movl 0x234(%esi), %ecx
-    movl %ecx, 0x234(%esi)
-    movl 0x238(%esi), %edx
-    movl %edx, 0x238(%esi)
     popl %esi
     retl
 

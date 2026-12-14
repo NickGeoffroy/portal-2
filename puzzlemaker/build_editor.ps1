@@ -473,7 +473,7 @@ try {
             }
         }
         $renderMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportrender\.obj$'
-        foreach ($method in 'StartRenderPass') {
+        foreach ($method in 'StartRenderPass','EnableFog','DrawBackground','DrawForeground') {
             if (!($renderMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport render method $method"
             }

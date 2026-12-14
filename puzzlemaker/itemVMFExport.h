@@ -212,6 +212,11 @@ class CQP2EditorViewport
 	QVector3D GetDraggingPosition( const QPoint &, const QVector3D &, const IntVector3D & );
 	float GetMouseDistanceRelativeToPoint( const QPoint &, const QVector3D &, const QVector3D &, const IntVector3D & );
 	void Draw3DScene( RenderPass_t );
+	void Draw2DBackdropRadial();
+	void DrawBackground();
+	void DrawForeground();
+	void DrawUI();
+	void DrawAutoSaveText();
 	int GetPickingInfo( const QPoint &, unsigned *, int );
 	RenderName_t GetFaceIDAtPosition( const QPoint & );
 	RenderName_t PickFace( const QPoint &, bool update, bool start, bool extend );
@@ -316,6 +321,10 @@ public:
 	bool CancelPendingActions();
 	bool CancelCurrentAction();
 	bool ScreenCapture( const QString & );
+	void ShowInGameUI();
+	void HideInGameUI();
+	void SetAutoSaving( bool );
+	void DrawUIText();
 	void SetZoomToMouseMode( int );
 	void SetDiagonalNudgingEnabled( bool );
 	void SetNudgeScreenSpaceEnabled( bool );
@@ -449,7 +458,8 @@ public:
 	int m_previewIndex;
 	float m_animationAngle, m_pulse;
 	bool m_pulseFalling;
-	unsigned char animationState[3];
+	bool m_autoSaving;
+	unsigned char animationState[2];
 	alignas(4) unsigned char uiStorage[0x5b8];
 	int m_lastWidth, m_lastHeight;
 	int GetTextureCount() const;
@@ -805,6 +815,7 @@ public:
 	bool IsOverLimits() override;
 	bool IsSaving() override;
 	bool IsTakingScreenshotASyncNotAutoSave() const;
+	bool TakeScreenshotSync( const QString & );
 	void TakeScreenshotAsync( ScreenshotCallback_t, bool, bool ) override;
 	const PuzzleFilesInfo_t & GetPuzzleInfo() const override;
 	void SetPuzzleInfo( const PuzzleFilesInfo_t & ) override;

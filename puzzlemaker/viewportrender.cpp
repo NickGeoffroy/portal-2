@@ -1,4 +1,5 @@
 #include "itemVMFExport.h"
+#include "editoruimanager.h"
 #include "materialsystem/imaterialsystem.h"
 
 void glMatrixMode( MaterialMatrixMode_t );
@@ -130,4 +131,59 @@ void CQP2EditorViewport::EnableFog( bool items )
 		return;
 	}
 	glEnable( fog );
+}
+
+void qglClearColor( const QColor & );
+void glClear( unsigned );
+void glOrtho( double, double, double, double, double, double );
+void glDepthFunc( int );
+
+static_assert( offsetof( CQP2EditorViewport, m_autoSaving ) == 0x3e9 &&
+	offsetof( CQP2EditorViewport, m_updateUI ) == 0x9b5, "Win32 overlay state" );
+
+bool CQP2EditorViewport::ScreenCapture( const QString &path )
+{
+	return g_PuzzleMaker.TakeScreenshotSync( path );
+}
+
+void CQP2EditorViewport::SetAutoSaving( bool saving ) { m_autoSaving = saving; }
+void CQP2EditorViewport::ShowInGameUI() { m_updateUI = true; }
+void CQP2EditorViewport::HideInGameUI() { m_updateUI = false; }
+
+// Empty hooks in the Win32 client. The game drives the passes directly.
+void CQP2EditorViewport::DrawAutoSaveText() {}
+void CQP2EditorViewport::DrawUIText() {}
+void CQP2EditorViewport::paintGL() {}
+
+void CQP2EditorViewport::DrawBackground()
+{
+	qglClearColor( QColor( 205, 208, 206, 255 ) );
+	glClear( 0x4100 ); // Color and depth
+	Draw2DBackdropRadial();
+}
+
+void CQP2EditorViewport::DrawForeground()
+{
+	if ( m_updateUI ) DrawUI();
+	ZeroDragSpeed();
+}
+
+void CQP2EditorViewport::DrawUI()
+{
+	const int blend = 0x444e4c42, always = 0x59574c41, less = 0x5353454c;
+	glMatrixMode( MATERIAL_PROJECTION );
+	glPushMatrix();
+	glLoadIdentity();
+	glOrtho( 0, m_nCurWidth, 0, m_nCurHeight, -1, 1 );
+	glMatrixMode( MATERIAL_VIEW );
+	glPushMatrix();
+	glLoadIdentity();
+	glDepthFunc( always );
+	glEnable( blend );
+	reinterpret_cast<CEditorUIManager *>( uiStorage )->Render();
+	glDisable( blend );
+	glDepthFunc( less );
+	glPopMatrix();
+	glMatrixMode( MATERIAL_PROJECTION );
+	glPopMatrix();
 }

@@ -375,6 +375,7 @@ def compare(name):
         render_methods = {
             "EnableGeometry", "DisableGeometry", "ShouldDrawObscured", "StartRenderPass", "EndRenderPass",
             "ShadowsEnabled", "EnableShadowMap", "EnableFog",
+            "ScreenCapture", "SetAutoSaving", "DrawAutoSaveText", "ShowInGameUI", "HideInGameUI", "DrawUIText", "paintGL", "DrawBackground", "DrawForeground", "DrawUI",
         }
         render = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                     and k[1:].split("@", 1)[0] in render_methods}
