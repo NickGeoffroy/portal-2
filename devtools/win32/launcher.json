@@ -42,8 +42,6 @@
     "odbccp32.lib"
   ],
   "libraries": [
-    "dx9sdk/lib/dinput8.lib",
-    "dx9sdk/lib/ddraw.lib",
     "@appframework.lib",
     "@interfaces.lib",
     "lib/public/steam_api.lib",
