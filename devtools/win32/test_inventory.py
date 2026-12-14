@@ -64,6 +64,21 @@ class InventoryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             inventory.compare(self.out, self.game, self.game)
 
+    def test_server_launcher_and_dialog(self):
+        put(self.out / "srcds.exe", b"launcher")
+        put(self.game / "srcds.exe", b"launcher")
+        put(self.out / "lib/jpeglib.lib", b"jpeg")
+        put(self.game / "lib/common/jpeglib.lib", b"jpeg")
+        specs = {"srcds": {"executable": True, "output_dir": "."}}
+        inventory.write_build(self.out, ["srcds"], specs, ["jpeglib.lib"])
+        rows = read_rows(self.out / inventory.REPORT)
+        self.assertEqual(rows["srcds.exe"]["Kind"], "Built EXE")
+        self.assertNotIn("lib/srcds.lib", rows)
+        inventory.compare(self.out, self.game, self.steam)
+        rows = read_rows(self.out / "Installed binaries.csv")
+        self.assertEqual(rows["srcds.exe"]["Matches build"], "Yes")
+        self.assertEqual(rows["lib/common/jpeglib.lib"]["Matches build"], "Yes")
+
     def test_map_tools_and_physics(self):
         for name in ("vbsp", "vrad"):
             put(self.out / f"bin/{name}.exe", b"exe")

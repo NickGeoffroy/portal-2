@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "out/win32"
 REPORT = "Build inventory.csv"
-COMMON_LIBS = {"bzip2.lib", "ivp_physics.lib", "ivp_compactbuilder.lib",
+COMMON_LIBS = {"bzip2.lib", "jpeglib.lib", "ivp_physics.lib", "ivp_compactbuilder.lib",
                "havana_constraints.lib", "hk_math.lib", "hk_base.lib"}
 
 
