@@ -6,12 +6,14 @@ param(
     [switch]$BuildOnly,
     [switch]$CheckAssembly,
     [string]$Zig = "$env:TEMP\pm-compiler\ziglang\zig.exe",
-    [string]$BitmapLibrary = "$env:TEMP\portal2-extra-build\bitmap-safeseh\bin\bitmap.lib"
+    [string]$BitmapLibrary = "$env:TEMP\portal2-extra-build\bitmap-safeseh\bin\bitmap.lib",
+    [string]$BuildDirectory
 )
 $ErrorActionPreference = 'Stop'
 if ($BuildOnly -and $CheckAssembly) { throw 'Assembly comparison requires a reference build' }
 $root = (Resolve-Path "$PSScriptRoot\..").Path
-$work = Join-Path $env:TEMP ("portal2-pm-" + [guid]::NewGuid().ToString("N"))
+$work = if ($BuildDirectory) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDirectory) }
+        else { Join-Path $env:TEMP ("portal2-pm-" + [guid]::NewGuid().ToString("N")) }
 New-Item -ItemType Directory -Path $work | Out-Null
 Write-Host "Build directory $work"
 function Assert-BuildStep([string]$step) {
