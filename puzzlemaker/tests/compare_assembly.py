@@ -349,8 +349,9 @@ def compare(name):
             "?GetShadowMapParams@CQP2EditorViewport@@AAE_NAAVQMatrix4x4@@AAVQVector3D@@111AAM22AAVQColor@@@Z")
         projection = {k for k in old.public() if re.match(
             r"\?(ProjectPointToScreen|ComputePixelWidthAtPoint|GetMouseOnPlaneModelSpace|GetDraggingPosition|"
-            r"GetMouseDistanceRelativeToPoint|ProjectMousePointToWorld|GetPickingInfo|GetFaceIDAtPosition)@CQP2EditorViewport@@", k)}
-        assert len(projection) == 8
+            r"GetMouseDistanceRelativeToPoint|ProjectMousePointToWorld|GetPickingInfo|GetFaceIDAtPosition|"
+            r"IsSurfaceVisible)@CQP2EditorViewport@@", k)}
+        assert len(projection) == 9
         owners["viewportprojection.obj"] = projection
     moved = statics.copy()
     for owner, keys in owners.items():

@@ -466,7 +466,7 @@ try {
         }
         $projectionMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportprojection\.obj$'
         foreach ($method in 'ProjectPointToScreen','ComputePixelWidthAtPoint','GetMouseOnPlaneModelSpace',
-            'ProjectMousePointToWorld','GetPickingInfo','GetFaceIDAtPosition') {
+            'ProjectMousePointToWorld','GetPickingInfo','GetFaceIDAtPosition','IsSurfaceVisible') {
             if (!($projectionMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport projection method $method"
             }

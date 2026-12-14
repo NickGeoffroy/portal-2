@@ -179,3 +179,34 @@ RenderName_t CQP2EditorViewport::GetFaceIDAtPosition( const QPoint &mouse )
 	}
 	return RenderName_t( selected );
 }
+
+namespace ShadowTweaks
+{
+	extern bool bTwoSidedVoxels, bMainCamCulling;
+}
+
+bool CQP2EditorViewport::IsSurfaceVisible( const IntVector3D &cell, Orientation_t side, float *opacity )
+{
+	if ( unsigned( side ) >= ORIENTATION_COUNT || !g_TestChamber.HasSurface( cell, side ) ) return false;
+	const Camera_t *camera = &m_camera;
+	if ( IsGeometryEnabled( GeometryTypeFlag_t( 0x40 ) ) )
+	{
+		if ( side == ORIENTATION_Z_NEG ) return false;
+		if ( ShadowTweaks::bTwoSidedVoxels ) return true;
+		if ( !ShadowTweaks::bMainCamCulling ) camera = &m_shadowCamera;
+	}
+
+	const auto offset = GetCenterOnPlane( cell, side ) - camera->position;
+	const float facing = side < 3 ? offset.v[side] : -offset.v[side - 3];
+	float value = facing > 0 ? -1.0f : 1.0f;
+	if ( m_outlineWipeSpeed > 0 )
+	{
+		const float x = offset.x(), y = offset.y(), z = offset.z();
+		const float distance = float( sqrt( double( y * y + z * z + x * x ) ) );
+		value = 1 - facing / ( distance / m_outlineWipeSpeed * 0.15f );
+		if ( value < 0 ) value = 0;
+		if ( value > 1 ) value = 1;
+	}
+	if ( opacity ) *opacity = value;
+	return value > 0;
+}

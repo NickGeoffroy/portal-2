@@ -152,6 +152,7 @@ public:
 	unsigned GetNextExportID();
 	unsigned GetExportIDForVoxelSurface( int x, int y, int z, Orientation_t side );
 	unsigned AddAdditionalFace( const IntVector3D &, Orientation_t );
+	bool HasSurface( const IntVector3D &, Orientation_t );
 	bool HasSmallGridItem( const IntVector3D &, Orientation_t );
 	bool IsPortalableSide( const IntVector3D &voxel, Orientation_t side );
 	QString GetSurfaceMaterial( Orientation_t, bool, MaterialGridType_t );
