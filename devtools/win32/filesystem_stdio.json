@@ -1,0 +1,62 @@
+{
+  "project": "filesystem",
+  "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_WINDOWS",
+    "_USRDLL",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "DLLNAME=filesystem_stdio",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "MEMOVERRIDE_MODULE=filesystem_stdio",
+    "_DLL_EXT=.dll",
+    "BINK_VIDEO",
+    "AVI_VIDEO",
+    "WMV_VIDEO",
+    "FILESYSTEM_STDIO_EXPORTS",
+    "DONT_PROTECT_FILEIO_FUNCTIONS",
+    "PROTECTED_THINGS_ENABLE",
+    "_USE_32BIT_TIME_T",
+    "_EXTERNAL_DLL_EXT=.dll",
+    "VPCGAMECAPS=PORTAL2",
+    "VPCGAME=portal2",
+    "SOURCE1=1"
+  ],
+  "system_libraries": [
+    "shell32.lib",
+    "user32.lib",
+    "advapi32.lib",
+    "gdi32.lib",
+    "comdlg32.lib",
+    "ole32.lib"
+  ],
+  "libraries": [
+    "lib/public/interfaces.lib",
+    "lib/public/tier0.lib",
+    "lib/public/tier1.lib",
+    "lib/public/tier2.lib",
+    "lib/public/vpklib.lib",
+    "lib/public/vstdlib.lib"
+  ],
+  "sources": [
+    "filesystem/basefilesystem.cpp",
+    "filesystem/basefilesystemasync.cpp",
+    "common/debug_dll_check.cpp",
+    "filesystem/filesystem_stdio.cpp",
+    "filesystem/filesystemasync.cpp",
+    "filesystem/filetracker.cpp",
+    "public/kevvaluescompiler.cpp",
+    "public/tier0/memoverride.cpp",
+    "filesystem/queuedloader.cpp",
+    "public/zip_utils.cpp"
+  ]
+}
