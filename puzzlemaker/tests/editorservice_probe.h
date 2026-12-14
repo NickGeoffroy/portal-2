@@ -359,6 +359,94 @@ struct EditorServiceProbe
 			mapped, nested, helpers, loaded, directions, extrude );
 	}
 
+	static void CheckViewportStartup( CPuzzleMaker &service )
+	{
+		auto *live = service.m_window->m_pViewport;
+		Viewport viewport( *live );
+		const bool ui = g_pUIManager == reinterpret_cast<CEditorUIManager *>( live->uiStorage ) &&
+			live->m_lastWidth > 0 && live->m_lastHeight > 0;
+		const int width = viewport.m_nCurWidth, height = viewport.m_nCurHeight;
+		viewport.CQP2EditorViewport::resizeGL( 0, -4 );
+		bool resize = viewport.m_widgetWidth == 0 && viewport.m_widgetHeight == 1;
+		viewport.CQP2EditorViewport::resizeGL( 321, 240 );
+		resize &= viewport.m_widgetWidth == 321 && viewport.m_widgetHeight == 240 &&
+			viewport.m_nCurWidth == width && viewport.m_nCurHeight == height;
+
+		using Map = CQP2EditorViewport::ResourceMap;
+		const auto &textures = *reinterpret_cast<const Map *>( live->textureStorage );
+		const auto &models = *reinterpret_cast<const Map *>( live->modelStorage );
+		const unsigned textureCount = textures.Count(), modelCount = models.Count();
+		auto cached = []( const Map &map, const QString &name, unsigned handle ) {
+			const auto i = map.Find( name );
+			return i != map.InvalidIndex() && map[i] == handle;
+		};
+		bool grids = cached( textures, QString( "grate_surface.png" ), live->gratingTexture ) &&
+			cached( textures, QString( "aperturelogo.png" ), live->logoTexture );
+		for ( int i = 0; i < 2; ++i )
+		{
+			const auto &grid = *reinterpret_cast<const QVector<unsigned> *>( live->gridStorage[i] );
+			grids &= grid.Count() == 4;
+			for ( int j = 0; j < grid.Count() && j < 4; ++j )
+			{
+				char name[16];
+				V_snprintf( name, sizeof( name ), "grid%d%s.png", j, i ? "b" : "" );
+				grids &= cached( textures, QString( name ), grid[j] );
+			}
+		}
+
+		auto pair = [&]( const QString &name, const ModelHandle_t &handle ) {
+			QString selection( "selection_" );
+			selection += name;
+			return !handle.nTexture && cached( models, name, handle.nRenderModel ) &&
+				cached( models, selection, handle.nSelectModel );
+		};
+		const struct { const char *name; ModelHandle_t handle; } handles[] = {
+			{ "handle_grip_sphere.3ds", live->gripSphere }, { "handle_grip_diamond.3ds", live->gripDiamond },
+			{ "handle_grip_square.3ds", live->gripSquare }, { "handle_grip_arrow.3ds", live->gripArrow },
+			{ "rotationgrip.3ds", live->rotationGrip }, { "rotation.3ds", live->rotation },
+			{ "rotation45.3ds", live->rotation45 }, { "handle_pos_4way.3ds", live->position4Way },
+			{ "handle5way.3ds", live->handle5Way }, { "handle6way.3ds", live->handle6Way },
+			{ "handle6waygrip.3ds", live->grip6Way }, { "handle_grip_resize.3ds", live->gripResize }
+		};
+		int grips = 0, items = 0, matches = 0;
+		for ( const auto &entry : handles ) grips += pair( QString( entry.name ), entry.handle );
+		for ( unsigned i = 0; i < g_ItemManager.GetItemDataCount(); ++i )
+		{
+			const auto &data = g_ItemManager.GetItemDataFromIndex( i );
+			for ( int j = 0; j < data.subtypes.Count(); ++j )
+			{
+				const auto &list = data.subtypes[j].models;
+				for ( int k = 0; k < list.Count(); ++k )
+				{
+					++items;
+					matches += pair( list[k].m_strModelName, list[k].m_modelHandle );
+				}
+			}
+		}
+		const auto grip = live->LoadOpenGLModel( QString( handles[0].name ), QString( "buttonweight.png" ) );
+		const bool reuse = grip.nRenderModel == live->gripSphere.nRenderModel &&
+			grip.nSelectModel == live->gripSphere.nSelectModel && !grip.nTexture &&
+			live->LoadOpenGLTexture( QString( "aperturelogo.png" ) ) == live->logoTexture &&
+			textureCount == textures.Count() && modelCount == models.Count() && live->GetTextureCount() == textureCount;
+		Msg( "LINKED_FLOW ui=%d resize=%d grids=%d grips=%d models=%d/%d reuse=%d\n",
+			ui, resize, grids, grips, matches, items, reuse );
+	}
+
+	static void CheckColors()
+	{
+		QColor color( 257, 99, -1, 200 );
+		bool channels = color.red() == 1 && color.green() == 99 && color.blue() == 255 && color.alpha() == 200;
+		const float unit = 1.0f / 255;
+		channels &= color.redF() == unit && color.greenF() == 99 * unit &&
+			color.blueF() == 1.0f && color.alphaF() == 200 * unit;
+		const bool lighter = color.lighter( 150 ).rgba == 0xc8ff9502 && color.lighter( -50 ).rgba == 0xc8000000;
+		color.setAlphaF( 0.5f );
+		bool alpha = color.rgba == 0x7fff6301;
+		color.setAlphaF( 1.0f );
+		alpha &= color.rgba == 0xffff6301;
+		Msg( "LINKED_FLOW channels=%d lighter=%d alpha=%d\n", channels, lighter, alpha );
+	}
+
 	static void Check()
 	{
 		auto &service = g_PuzzleMaker;
@@ -374,6 +462,8 @@ struct EditorServiceProbe
 		CheckMouse( service );
 		CheckPayloads();
 		CheckCursors( service );
+		CheckViewportStartup( service );
+		CheckColors();
 		CheckDispatch( service );
 		service.m_inputEnabled = enabled;
 	}

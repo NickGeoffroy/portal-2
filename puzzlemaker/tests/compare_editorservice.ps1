@@ -14,6 +14,8 @@ $expected = @(
     'FLOW mouse=4 payload=1'
     'FLOW points=1 ready=1 key=1 buttons=1 wheel=1 menu=1'
     'FLOW mapped=1 nested=1 helpers=1 loaded=31 directions=40 extrude=1'
+    'FLOW ui=1 resize=1 grids=1 grips=12 models=91/91 reuse=1'
+    'FLOW channels=1 lighter=1 alpha=1'
     'FLOW gated=1 routes=EKkMWWPDRCL payload=1 moves=1 wheels=2 closes=1 empty=1'
 )
 foreach ($variant in 'reference','candidate') {
@@ -25,4 +27,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched eleven editor service results including cursor handling and viewport dispatch.'
+Write-Host 'Matched thirteen editor service results including viewport startup, colors and input dispatch.'
