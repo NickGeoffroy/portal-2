@@ -48,7 +48,7 @@
     "dx9sdk/lib/d3dx9.lib",
     "@interfaces.lib",
     "@mathlib.lib",
-    "lib/public/shaderlib.lib",
+    "@shaderlib.lib",
     "lib/public/tier0.lib",
     "@tier1.lib",
     "lib/public/vstdlib.lib"
