@@ -1,0 +1,60 @@
+"""Check both matchmaking DLLs and the Game Coordinator without a live session."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess as sp
+import sys
+from uuid import uuid4
+
+from build import HERE, OUT, ROOT, VC, WIN, find_tools, run
+
+
+def check(out, steam_api):
+    work = out / ("module-tests-" + uuid4().hex[:8])
+    work.mkdir()
+    print(f"Test directory {work}")
+    for dll in ("tier0.dll", "vstdlib.dll"):
+        shutil.copyfile(out / "bin" / dll, work / dll)
+    shutil.copyfile(steam_api, work / "steam_api.dll")
+
+    tools = find_tools()
+    env = os.environ.copy()
+    env["INCLUDE"] = f"{VC / 'include'};{WIN / 'Include'}"
+    env["LIB"] = f"{VC / 'lib'};{WIN / 'Lib'}"
+    env["PATH"] = f"{VC / 'bin'};{VC.parent / 'Common7/IDE'};{env['PATH']}"
+    includes = [ROOT / p for p in ("public", "public/tier0", "public/tier1", "common",
+                                   "gcsdk/steamextra", "thirdparty/protobuf-2.3.0/src", ".")]
+    for name, modules in (("matchmaking", ["matchmaking.dll", "matchmaking_ds.dll"]),
+                          ("coordinator", ["gc/gc.dll"])):
+        flags = ["/nologo", "/c", "/MT", "/O2", "/Gy", "/DNDEBUG", "/DWIN32",
+                 "/DCOMPILER_MSVC", "/DCOMPILER_MSVC32", "/D_CRT_SECURE_NO_DEPRECATE"]
+        libs = []
+        if name == "coordinator":
+            flags += ["/DGC", "/DRELEASE_ASSERTS"]
+            libs += [out / "lib/gcsdk_gc.lib", ROOT / "lib/public/libprotobuf.lib"]
+        flags += [f"/I{p}" for p in [out / "generated", *includes]]
+        run([VC / "bin/cl.exe", *flags, HERE / "tests" / f"{name}.cpp",
+             ROOT / "public/tier0/memoverride.cpp"], work / f"{name}-compile.log", work, env)
+        exe = work / f"{name}.exe"
+        run([tools / "link.exe", "/nologo", "/SAFESEH", "/MACHINE:X86", "/OPT:REF",
+             "/SUBSYSTEM:CONSOLE", f"/OUT:{exe}", f"{name}.obj", "memoverride.obj", *libs,
+             f"/LIBPATH:{ROOT / 'lib/public'}", "tier1.lib", "tier0.lib", "vstdlib.lib",
+             "interfaces.lib", "mathlib.lib", "user32.lib", "advapi32.lib", "ws2_32.lib"],
+            work / f"{name}-link.log", work, env)
+        for module in modules:
+            path = out / "portal2/bin" / module
+            print(f"Checking {module}")
+            sp.run([exe, path], cwd=work, check=True, timeout=30)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, help="build directory, defaults to the last full build")
+    parser.add_argument("--steam-api", type=Path, default=Path(r"C:\Portal2\bin\steam_api.dll"))
+    args = parser.parse_args()
+    try:
+        folder = args.run or OUT / (OUT / "latest.txt").read_text(encoding="ascii").strip()
+        check(folder.resolve(), args.steam_api)
+    except (OSError, RuntimeError, sp.SubprocessError) as error:
+        sys.exit(f"Module check failed: {error}")
