@@ -93,7 +93,11 @@ struct VoxelData_t
 {
 	bool m_bSolid;
 	VoxelGooState_t m_gooState;
-	unsigned char surfaces[40];
+	unsigned char surfaceFlags[3];
+	bool dark[3];
+	unsigned char material[3];
+	bool drawDecorators;
+	unsigned char surfaceData[30];
 };
 static_assert( sizeof( VoxelData_t ) == 48, "Unexpected Win32 voxel layout" );
 struct ExportLimitData_t
@@ -160,6 +164,7 @@ public:
 	bool IsPositionInBound( const IntVector3D & );
 	void SetSolid( const IntVector3D &, bool );
 	void SetPortalable( const IntVector3D &, Orientation_t, bool );
+	void NewChamber();
 	void SetChamberSize( const IntVector3D & );
 	void FrameUpdate();
 	bool CanUpdateAntLine();

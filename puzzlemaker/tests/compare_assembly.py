@@ -405,6 +405,13 @@ def compare(name):
                  and k[1:].split("@", 1)[0] in scene_methods}
         assert len(scene) == len(scene_methods)
         owners["viewportscene.obj"] = scene
+        overlay_methods = {
+            "Reset", "ResetTestChamber",
+        }
+        overlay = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                 and k[1:].split("@", 1)[0] in overlay_methods}
+        assert len(overlay) == len(overlay_methods)
+        owners["viewportoverlay.obj"] = overlay
     elif name == "datamodel":
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
