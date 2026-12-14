@@ -5,7 +5,10 @@ param(
     [switch]$PortalCollision,
     [switch]$PortalDynamics,
     [switch]$PortalPrediction,
-    [string]$ReferenceDll
+    [string]$ReferenceDll,
+    [string]$BuildDirectory,
+    [string]$LibraryDirectory,
+    [switch]$BuildOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -13,9 +16,14 @@ if ($PortalPrediction) { $PortalDynamics = $true }
 if ($PortalDynamics) { $PortalCollision = $true }
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $donor = (Resolve-Path -LiteralPath $SourceEngineRoot).Path
-$install = (Resolve-Path -LiteralPath $PortalInstall).Path
+if ($BuildOnly) {
+    if (!$LibraryDirectory) { throw 'BuildOnly requires a directory containing the five physics libraries.' }
+    $LibraryDirectory = (Resolve-Path -LiteralPath $LibraryDirectory).Path
+} else {
+    $install = (Resolve-Path -LiteralPath $PortalInstall).Path
+}
 $programFiles = ${env:ProgramFiles(x86)}
-if ($PortalCollision) {
+if ($PortalCollision -and !$BuildOnly) {
     # Keep the comparison independent after the custom DLL is installed.
     if (!$ReferenceDll) {
         $ReferenceDll = Join-Path $programFiles 'Steam\steamapps\common\Portal 2\bin\vphysics.dll'
@@ -38,7 +46,8 @@ $linker = Join-Path $vc 'bin\Hostx64\x86\link.exe'
 
 # The donor exposes older interfaces under the same version names.
 # Keep the DLL and test executable together in a fresh directory outside the game.
-$lab = Join-Path ([System.IO.Path]::GetTempPath()) "portal2-legacy-vphysics-$([guid]::NewGuid().ToString('N'))"
+$lab = if ($BuildDirectory) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BuildDirectory) }
+       else { Join-Path ([System.IO.Path]::GetTempPath()) "portal2-legacy-vphysics-$([guid]::NewGuid().ToString('N'))" }
 New-Item -ItemType Directory -Path $lab,"$lab\bin","$lab\obj","$lab\patched" | Out-Null
 
 function Edit-DonorSource([string]$RelativePath, [string[]]$Before, [string[]]$After, [string]$InputFile) {
@@ -109,10 +118,12 @@ $supportFlags = @(
     '/Gy', '/DTIER1_STATIC_LIB=1', '/DMATHLIB_LIB=1', "/I$donor",
     "/I$donor\public\mathlib", "/I$donor\tier1", "/I$donor\mathlib"
 )
+$commonLib = if ($BuildOnly) { $LibraryDirectory } else { "$install\lib\common" }
+$publicLib = if ($BuildOnly) { "$repo\lib\public" } else { "$install\lib\public" }
 $libraries = @(
     'ivp_physics', 'ivp_compactbuilder', 'havana_constraints', 'hk_math', 'hk_base'
-) | ForEach-Object { "$install\lib\common\$_.lib" }
-$libraries += "$install\lib\public\tier0.lib", "$install\lib\public\vstdlib.lib"
+) | ForEach-Object { "$commonLib\$_.lib" }
+$libraries += "$publicLib\tier0.lib", "$publicLib\vstdlib.lib"
 
 $wrapperFlags = @('/GR-')
 if ($PortalCollision) {
@@ -231,6 +242,7 @@ try {
     $objects = @(Get-ChildItem -LiteralPath "$lab\obj" -Filter '*.obj' | ForEach-Object FullName)
     & $linker /nologo /dll /MACHINE:X86 /SAFESEH /OPT:REF "/OUT:$lab\bin\vphysics.dll" @objects @libraries
     if ($LASTEXITCODE -ne 0) { throw 'Legacy VPhysics linking failed.' }
+    if ($BuildOnly) { return }
     if ($PortalCollision) {
         $probeFlags = @(
             '/nologo', '/MT', '/EHsc', '/DNDEBUG', '/DWIN32',
