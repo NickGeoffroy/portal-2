@@ -266,6 +266,14 @@ class CQP2EditorViewport
 
 protected:
 	void KeyAction_OpenContextMenu();
+	void KeyAction_FileSave();
+	void KeyAction_FileSaveAs();
+	void KeyAction_FileOpen();
+	void KeyAction_FileNew();
+	void KeyAction_FilePreview();
+	void KeyAction_FileExport();
+	void KeyAction_GameView();
+	void KeyAction_Quit( PuzzleMakerQuitReason_t );
 	void UpdateModifiers( QInputEvent * );
 	void UpdateModifiers_KeyEvent( QKeyEvent *, bool );
 	// Ordered as in the Win32 viewport vtable.

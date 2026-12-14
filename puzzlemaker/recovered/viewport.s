@@ -9877,68 +9877,11 @@ L994_83d:
 "__real@3f7851ec":
     .byte 0xec, 0x51, 0x78, 0x3f
 
-.section .text,"xr",one_only,"?KeyAction_FileSave@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_FileSave@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_FileSave@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_FileSave@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $0
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SavePuzzle@CPuzzleMaker@@UAEX_N@Z"
-    popl %esi
-    retl
-
-.section .text,"xr",one_only,"?KeyAction_FileSaveAs@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_FileSaveAs@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_FileSaveAs@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_FileSaveAs@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0BJ@HNPHKMDI@puzzlemaker_save_chamber?$AA@"
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    popl %esi
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BJ@HNPHKMDI@puzzlemaker_save_chamber?$AA@"
 .p2align 2
 .globl "??_C@_0BJ@HNPHKMDI@puzzlemaker_save_chamber?$AA@"
 "??_C@_0BJ@HNPHKMDI@puzzlemaker_save_chamber?$AA@":
     .asciz "puzzlemaker_save_chamber"
-
-.section .text,"xr",one_only,"?KeyAction_FileOpen@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_FileOpen@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_FileOpen@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_FileOpen@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0BJ@LADELLH@puzzlemaker_open_chamber?$AA@"
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    popl %esi
-    retl
 
 .section .rdata,"dr",discard,"??_C@_0BJ@LADELLH@puzzlemaker_open_chamber?$AA@"
 .p2align 2
@@ -9946,49 +9889,11 @@ L994_83d:
 "??_C@_0BJ@LADELLH@puzzlemaker_open_chamber?$AA@":
     .asciz "puzzlemaker_open_chamber"
 
-.section .text,"xr",one_only,"?KeyAction_FileNew@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_FileNew@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_FileNew@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_FileNew@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0BI@FCLPALDJ@puzzlemaker_new_chamber?$AA@"
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    popl %esi
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BI@FCLPALDJ@puzzlemaker_new_chamber?$AA@"
 .p2align 2
 .globl "??_C@_0BI@FCLPALDJ@puzzlemaker_new_chamber?$AA@"
 "??_C@_0BI@FCLPALDJ@puzzlemaker_new_chamber?$AA@":
     .asciz "puzzlemaker_new_chamber"
-
-.section .text,"xr",one_only,"?KeyAction_FilePreview@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_FilePreview@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_FilePreview@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_FilePreview@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0CA@GMGLADCN@puzzlemaker_compile_and_preview?$AA@"
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    popl %esi
-    retl
 
 .section .rdata,"dr",discard,"??_C@_0CA@GMGLADCN@puzzlemaker_compile_and_preview?$AA@"
 .p2align 2
@@ -9996,49 +9901,11 @@ L994_83d:
 "??_C@_0CA@GMGLADCN@puzzlemaker_compile_and_preview?$AA@":
     .asciz "puzzlemaker_compile_and_preview"
 
-.section .text,"xr",one_only,"?FilePublish@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?FilePublish@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?FilePublish@CQP2EditorViewport@@QAEXXZ"
-"?FilePublish@CQP2EditorViewport@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0CA@ELGIFDGE@puzzlemaker_compile_and_publish?$AA@"
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    popl %esi
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0CA@ELGIFDGE@puzzlemaker_compile_and_publish?$AA@"
 .p2align 2
 .globl "??_C@_0CA@ELGIFDGE@puzzlemaker_compile_and_publish?$AA@"
 "??_C@_0CA@ELGIFDGE@puzzlemaker_compile_and_publish?$AA@":
     .asciz "puzzlemaker_compile_and_publish"
-
-.section .text,"xr",one_only,"?KeyAction_FileExport@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_FileExport@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_FileExport@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_FileExport@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0DL@GDABFKNN@TODO?9WIP?3?5UI?5?$CIneed?5to?5launch?5the@"
-    calll *"__imp__Warning"
-    addl $4, %esp
-    popl %esi
-    retl
 
 .section .rdata,"dr",discard,"??_C@_0DL@GDABFKNN@TODO?9WIP?3?5UI?5?$CIneed?5to?5launch?5the@"
 .p2align 2
@@ -10046,72 +9913,11 @@ L994_83d:
 "??_C@_0DL@GDABFKNN@TODO?9WIP?3?5UI?5?$CIneed?5to?5launch?5the@":
     .asciz "TODO-WIP: UI (need to launch the appropriate VGui screen)\n"
 
-.section .text,"xr",one_only,"?KeyAction_GameView@CQP2EditorViewport@@IAEXXZ"
-.p2align 4
-.def "?KeyAction_GameView@CQP2EditorViewport@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?KeyAction_GameView@CQP2EditorViewport@@IAEXXZ"
-"?KeyAction_GameView@CQP2EditorViewport@@IAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    pushl $"??_C@_0BD@NNLFHGEI@puzzlemaker_show?50?$AA@"
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    xorps %xmm0, %xmm0
-    pushl %ecx
-    leal 0x3ec(%esi), %ecx
-    movss %xmm0, (%esp)
-    calll "?SetBorderAlphaScale@CEditorUIManager@@QAEXM@Z"
-    popl %esi
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BD@NNLFHGEI@puzzlemaker_show?50?$AA@"
 .p2align 2
 .globl "??_C@_0BD@NNLFHGEI@puzzlemaker_show?50?$AA@"
 "??_C@_0BD@NNLFHGEI@puzzlemaker_show?50?$AA@":
     .asciz "puzzlemaker_show 0"
-
-.section .text,"xr",one_only,"?KeyAction_Quit@CQP2EditorViewport@@IAEXW4PuzzleMakerQuitReason_t@@@Z"
-.p2align 4
-.def "?KeyAction_Quit@CQP2EditorViewport@@IAEXW4PuzzleMakerQuitReason_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?KeyAction_Quit@CQP2EditorViewport@@IAEXW4PuzzleMakerQuitReason_t@@@Z"
-"?KeyAction_Quit@CQP2EditorViewport@@IAEXW4PuzzleMakerQuitReason_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x104, %esp
-    pushl %esi
-    movl %ecx, %esi
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    calll "?GetMainWindow@@YAPAVCQP2EditorMainWindow@@XZ"
-    movl %eax, %ecx
-    calll "?ClearAutoSaveFlag@CQP2EditorMainWindow@@QAEXXZ"
-    movl 8(%ebp), %eax
-    pushl %eax
-    pushl $"??_C@_0BB@HLFJLDJM@puzzlemaker_quit?$AA@"
-    pushl $"??_C@_05DIALNFFA@?$CFs?5?$CFd?$AA@"
-    leal -0x104(%ebp), %ecx
-    pushl $0x104
-    pushl %ecx
-    calll "?V_snprintf@@YAHPADHPBDZZ"
-    addl $0x14, %esp
-    leal -0x104(%ebp), %edx
-    pushl %edx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
 
 .section .rdata,"dr",discard,"??_C@_05DIALNFFA@?$CFs?5?$CFd?$AA@"
 .p2align 2

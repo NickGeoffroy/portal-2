@@ -146,3 +146,64 @@ void CQP2EditorViewport::NudgeCaratBottom( bool extend, bool moveStart )
 {
 	NudgeCarat( -TopStep( m_cameraYaw, m_cameraPitch, m_diagonalNudge ), extend, moveStart );
 }
+
+void CQP2EditorViewport::KeyAction_FileSave()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.SavePuzzle( false );
+}
+
+void CQP2EditorViewport::KeyAction_FileSaveAs()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.ClientCmd( "puzzlemaker_save_chamber" );
+}
+
+void CQP2EditorViewport::KeyAction_FileOpen()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.ClientCmd( "puzzlemaker_open_chamber" );
+}
+
+void CQP2EditorViewport::KeyAction_FileNew()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.ClientCmd( "puzzlemaker_new_chamber" );
+}
+
+void CQP2EditorViewport::KeyAction_FilePreview()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.ClientCmd( "puzzlemaker_compile_and_preview" );
+}
+
+void CQP2EditorViewport::FilePublish()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.ClientCmd( "puzzlemaker_compile_and_publish" );
+}
+
+void CQP2EditorViewport::KeyAction_FileExport()
+{
+	CancelCurrentAction();
+	// The Win32 shortcut has no export dialog. Keep the existing diagnostic.
+	Warning( "TODO-WIP: UI (need to launch the appropriate VGui screen)\n" );
+}
+
+void CQP2EditorViewport::KeyAction_GameView()
+{
+	CancelCurrentAction();
+	g_PuzzleMaker.ClientCmd( "puzzlemaker_show 0" );
+	reinterpret_cast<CEditorUIManager *>( uiStorage )->SetBorderAlphaScale( 0 );
+}
+
+CQP2EditorMainWindow *GetMainWindow();
+
+void CQP2EditorViewport::KeyAction_Quit( PuzzleMakerQuitReason_t reason )
+{
+	CancelCurrentAction();
+	GetMainWindow()->ClearAutoSaveFlag();
+	char command[260];
+	V_snprintf( command, sizeof( command ), "puzzlemaker_quit %d", int( reason ) );
+	g_PuzzleMaker.ClientCmd( command );
+}
