@@ -15,3 +15,9 @@ The stock version uses standard Source entities for the timed electrical hazard.
 Run `map ep3_physics_bay` in the compiled Half-Life 2 build. Pick up the gravity gun on the plinth. Place the steel drum on the yellow pad to open the gate, launch a crate at the wooden panel, then drop the spare drum and crate into the tank to compare how they float. Use `restart` to reset the test.
 
 `maps/ep3_physics_bay.bsp` is the compiled level and `mapsrc/ep3_physics_bay.vmf` is the Hammer source. It uses standard Half-Life 2 entities. The map compiled through VBSP, VVIS, and VRAD and was installed in `build-hl2-2024`. Its three interactions still need an in-game test.
+
+## Episode Three variant
+
+`mapsrc/ep3_waterline_native.vmf` and `maps/ep3_waterline_native.bsp` add `func_weaponizer_water`, `func_electricity`, and `env_dustcloud` using the entity names, keyvalues, and inputs in the Episode Three source. The map calls `StartWaterShock` at startup and when the channel powers back up. The standard damage trigger remains responsible for the gameplay hazard because damage application in the archived `WaterShock` implementation is disabled.
+
+This variant requires compatible Episode Three client and server DLLs and the content those entities reference, including the `water_volume_electrified` particle effect. The archived projects target different engine interfaces from the installed Half-Life 2 binaries. The Episode Three server project also references a missing `game/server/hl2/weapon_stunstick.h`. The native variant is a compiled map for a future runtime, and its Episode Three behavior remains untested.
