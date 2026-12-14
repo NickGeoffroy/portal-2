@@ -290,3 +290,76 @@ void CQP2EditorViewport::ReviseItemMoveInProgressToCopy()
 	g_ItemManager.SetSelectedItem( copy );
 	m_moveCopy = true;
 }
+
+void CQP2EditorViewport::ExecuteKeyAction( KeyAction_t action )
+{
+	if ( !IsItemBeingCreated() )
+	{
+		auto *actions = CActionFactory::Get();
+		actions->MarkUndoPointNow();
+		actions->m_bMarkUndoAtFrameEnd = true;
+	}
+
+	switch ( action )
+	{
+	case KEYACTION_FILE_SAVE: KeyAction_FileSave(); break;
+	case KEYACTION_FILE_SAVE_AS: KeyAction_FileSaveAs(); break;
+	case KEYACTION_FILE_OPEN: KeyAction_FileOpen(); break;
+	case KEYACTION_FILE_NEW: KeyAction_FileNew(); break;
+	case KEYACTION_PREVIEW: KeyAction_FilePreview(); break;
+	case KEYACTION_EXPORT_AGAIN: KeyAction_FileExport(); break;
+	case KEYACTION_QUIT: KeyAction_Quit( PUZZLEMAKER_QUIT_TO_MAINMENU ); break;
+	case KEYACTION_UNDO: UndoActions(); break;
+	case KEYACTION_REDO: RedoActions(); break;
+	case KEYACTION_SELECT_ALL: SelectAllVolume(); break;
+	case KEYACTION_CANCEL_CURRENT_ACTION: CancelCurrentAction(); break;
+	case KEYACTION_GAME_VIEW: KeyAction_GameView(); break;
+	case KEYACTION_CONTEXT_MENU: KeyAction_OpenContextMenu(); break;
+	case KEYACTION_MAKE_SOLID: SelectionSolid(); break;
+	case KEYACTION_MAKE_VOID: SelectionVoid(); break;
+	case KEYACTION_PORTALABLE_TOGGLE: SetSelectionPortalableToggle( m_bShowBackfaces ); break;
+	case KEYACTION_PORTALABLE_INVERT: SetSelectionPortalableToggle( true ); break;
+	case KEYACTION_PORTALABLE_TRUE: SetSelectionPortalable( true ); break;
+	case KEYACTION_PORTALABLE_FALSE: SetSelectionPortalable( false ); break;
+	case KEYACTION_DELETE_SELECTED_ITEMS: DeleteItemsInSelection(); break;
+	case KEYACTION_CONNECT_SELECTED_TO: ConnectSelectedTo(); break;
+	case KEYACTION_CURSOR_LEFT: NudgeCaratLeft( m_shiftHeld, m_bShowBackfaces ); break;
+	case KEYACTION_CURSOR_RIGHT: NudgeCaratRight( m_shiftHeld, m_bShowBackfaces ); break;
+	case KEYACTION_CURSOR_UP:
+		if ( m_screenSpaceNudge ) NudgeCaratTop( m_shiftHeld, m_bShowBackfaces );
+		else NudgeCursorUpAlongFloor( m_shiftHeld );
+		break;
+	case KEYACTION_CURSOR_DOWN:
+		if ( m_screenSpaceNudge ) NudgeCaratBottom( m_shiftHeld, m_bShowBackfaces );
+		else NudgeCursorDownAlongFloor( m_shiftHeld );
+		break;
+	case KEYACTION_CURSOR_IN:
+		if ( m_screenSpaceNudge ) NudgeCursorIn( m_shiftHeld );
+		else NudgeCursorZPos( m_shiftHeld );
+		break;
+	case KEYACTION_CURSOR_OUT:
+		if ( m_screenSpaceNudge ) NudgeCursorOut( m_shiftHeld );
+		else NudgeCursorZNeg( m_shiftHeld );
+		break;
+	case KEYACTION_VIEW_RESET: ViewReset(); break;
+	case KEYACTION_VIEW_UP: m_shiftHeld ? NudgeViewUp() : NudgeViewIn(); break;
+	case KEYACTION_VIEW_DOWN: m_shiftHeld ? NudgeViewDown() : NudgeViewOut(); break;
+	case KEYACTION_VIEW_LEFT: m_shiftHeld ? NudgeViewOrbitLeft() : NudgeViewLeft(); break;
+	case KEYACTION_VIEW_RIGHT: m_shiftHeld ? NudgeViewOrbitRight() : NudgeViewRight(); break;
+	case KEYACTION_VIEW_ORBIT_UP: NudgeViewOrbitUp(); break;
+	case KEYACTION_VIEW_ORBIT_DOWN: NudgeViewOrbitDown(); break;
+	case KEYACTION_VIEW_ORBIT_LEFT: NudgeViewOrbitLeft(); break;
+	case KEYACTION_VIEW_ORBIT_RIGHT: NudgeViewOrbitRight(); break;
+	case KEYACTION_ITEM_DUPLICATE: PlaceItemDuplicateSelected(); break;
+	case KEYACTION_TOGGLE_VERTICAL_CUE: ToggleVerticalCue(); break;
+	case KEYACTION_TOGGLE_DROP_SHADOWS: ToggleDropShadows(); break;
+	case KEYACTION_TOGGLE_PROFILE_LINES: ToggleProfileLines(); break;
+	case KEYACTION_TOGGLE_AMBIENT_FLOOR: ToggleAmbientShadingFloor(); break;
+	case KEYACTION_TOGGLE_AMBIENT_WALLS: ToggleAmbientShadingWalls(); break;
+	case KEYACTION_TOGGLE_FOG: m_controlHeld ? ToggleItemFog() : ToggleFog(); break;
+	case KEYACTION_TOGGLE_DEBUG_INFO: ToggleDrawItemsDebugInfo(); break;
+	case KEYACTION_TOGGLE_VISIBLE_SELECTION: ToggleVisibleSelection(); break;
+	// The Win32 editor binds the ten numbered slots but dispatches no placement for them.
+	default: break;
+	}
+}

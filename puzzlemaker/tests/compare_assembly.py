@@ -363,6 +363,7 @@ def compare(name):
             "KeyAction_FilePreview", "KeyAction_FileExport", "KeyAction_GameView", "KeyAction_Quit", "FilePublish",
             "UndoActions", "RedoActions", "SelectAllVolume", "DeleteItemsInSelection",
             "PlaceItemDuplicateSelected", "ReviseItemMoveInProgressToCopy", "ReviseItemCopyInProgressToStampCopy",
+            "ExecuteKeyAction",
         }
         keyboard = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                     and k[1:].split("@", 1)[0] in keyboard_methods}

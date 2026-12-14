@@ -473,7 +473,7 @@ try {
             }
         }
         $keyboardMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportkeyboard\.obj$'
-        foreach ($method in 'keyPressEvent','keyReleaseEvent') {
+        foreach ($method in 'keyPressEvent','keyReleaseEvent','ExecuteKeyAction') {
             if (!($keyboardMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport keyboard method $method"
             }
