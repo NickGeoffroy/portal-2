@@ -94,7 +94,6 @@ COPY_GUARDS = {
     "?ReviseItemCopyInProgressToStampCopy@CQP2EditorViewport@@QAEXXZ": (9, 19),
     "?ReviseItemMoveInProgressToCopy@CQP2EditorViewport@@QAEXXZ": (55, 112),
     "?PlaceItemDuplicateSelected@CQP2EditorViewport@@QAEXXZ": (12, 38),
-    "?MousePressLMB@CQP2EditorViewport@@MAEXPAVQMouseEvent@@@Z": (96, 106),
 }
 
 
@@ -376,6 +375,7 @@ def compare(name):
             "wheelEvent",
             "CloseMenus", "CancelPendingActions", "CancelCurrentAction", "KeyAction_OpenContextMenu", "MouseReleaseRMB",
             "ConnectSelectedTo", "CreateConnectionPickTargetEnd", "IsItemBeingCreated", "StartItemDragCreation", "CommitItemDragCreation",
+            "MousePressLMB",
         }
         mouse = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in mouse_methods}

@@ -75,7 +75,7 @@ enum EditorSoundEvent_t
 	SOUND_MENU_FOCUS = 6, SOUND_MENU_SELECT, SOUND_TIMER_UP, SOUND_TIMER_DOWN,
 	SOUND_PANEL_LOWER, SOUND_PANEL_RAISE,
 	SOUND_HANDLE_4_WAY, SOUND_HANDLE_5_WAY, SOUND_HANDLE_POSITION, SOUND_HANDLE_ROTATE,
-	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_DOUBLE_CLICK = 19, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
+	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_SELECT = 18, SOUND_DOUBLE_CLICK = 19, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
 	EDITOR_SOUND_COUNT
 };
 enum ItemSoundEvent_t { ITEM_SOUND_EDITING_DEACTIVATE = 2 };
@@ -370,7 +370,10 @@ public:
 	int m_pickedConfig;
 	unsigned char motionState[4];
 	double *m_pickTimer;
-	unsigned char timerState[28];
+	unsigned char timerState[4];
+	// Owned by the Win32 viewport constructor and destructor.
+	alignas(4) unsigned char m_faceHistory[sizeof( QVector<int> )];
+	unsigned char historyPadding[4];
 	// The Win32 constructor owns the two grid vectors, resource maps and UI.
 	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;
@@ -392,8 +395,8 @@ public:
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
 	unsigned char inputState[5];
-	bool m_stampCopy;
-	unsigned char copyState[3];
+	bool m_stampCopy, m_duplicatePending;
+	unsigned char copyState[2];
 	int m_previewSubType;
 	ModelHandle_t m_previewModel;
 	int m_previewIndex;

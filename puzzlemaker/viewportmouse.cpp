@@ -1,5 +1,6 @@
 #include "itemVMFExport.h"
 #include "editoractions.h"
+#include "itemcatapulttarget.h"
 #include "editorevents.h"
 #include "editoruimanager.h"
 #include "editoruibordercontrols.h"
@@ -473,4 +474,87 @@ void CQP2EditorViewport::CommitItemDragCreation()
 		g_nOpState = OPRT_READY;
 		if ( auto *item = g_ItemManager.GetSelectedItem() ) item->OnMoveEnd();
 	}
+}
+
+static_assert( offsetof( CQP2EditorViewport, m_faceHistory ) == 0x284 &&
+	offsetof( CQP2EditorViewport, m_duplicatePending ) == 0x3c9 &&
+	offsetof( CActionFactory, m_bMarkUndoAtFrameEnd ) == 0x8d, "Win32 left mouse state" );
+
+void CQP2EditorViewport::MousePressLMB( QMouseEvent *event )
+{
+	m_doubleClick = false;
+	auto &ui = *reinterpret_cast<CEditorUIManager *>( uiStorage );
+	switch ( ui.GetActiveBorderControl( m_pressX, m_pressY ) )
+	{
+	case BORD_ORBIT: DragOrbitStart( false ); return;
+	case BORD_PAN: DragPanStart(); return;
+	case BORD_ZOOM: DragZoomStart(); return;
+	}
+
+	const auto &mouse = event->pos();
+	if ( g_nOpState == VWPT_CONNECT ) { CreateConnectionPickTargetEnd( mouse ); return; }
+	if ( g_nOpState == VWPT_PRESS_PIECE_LOCK ) return;
+
+	const bool copy = m_controlHeld;
+	auto face = GetFaceIDAtPosition( mouse );
+	auto &history = *reinterpret_cast<QVector<int> *>( m_faceHistory );
+	if ( ( m_bExtrudeModifier || face == RENDER_NAME_HANDLE_EXTRUDE ) && CanDragExtrude() )
+		DragExtrudeHandleStart( mouse );
+	else if ( face == RENDER_NAME_NO_MOVE_MODEL )
+	{
+		face = GetFaceIDAtPositionUpdateCarat( mouse, true, true );
+		g_ItemManager.SetSelectedItem( m_pHoveringItem );
+		g_nOpState = OPRT_READY;
+	}
+	else if ( !m_shiftHeld && ( face == RENDER_NAME_MODEL || face == RENDER_NAME_GHOST_MODEL ) )
+	{
+		face = GetFaceIDAtPositionUpdateCarat( mouse, true, true );
+		g_ItemManager.SetSelectedItem( m_pHoveringItem );
+		if ( m_pHoveringItem )
+		{
+			// A rejected copy leaves the original selected for the drag.
+			if ( copy && m_pHoveringItem->m_pItemData->m_canCopy )
+			{
+				if ( auto *duplicate = g_ItemManager.CopyItem( m_pHoveringItem ) )
+				{
+					g_ItemManager.SetSelectedItem( duplicate );
+					duplicate->OnMoveStart();
+					m_moveCopy = true;
+				}
+			}
+			g_PuzzleMaker.SetMouseCursor( Cursors().at( 2 ).shape() );
+			m_pHoveringItem->OnMoveStart();
+			g_nOpState = VWPT_PRESS_PIECE;
+		}
+	}
+	else if ( face == RENDER_NAME_HANDLE_CARAT_MINS || face == RENDER_NAME_HANDLE_CARAT_MAXS )
+		DragResizeHandleStart( face );
+	else if ( face == RENDER_NAME_ITEM_HANDLE || face == RENDER_NAME_HANDLE_DIR )
+	{
+		m_dragState = 2;
+		g_nOpState = VWPT_DRAG_ITEM_HANDLE;
+		history.clear();
+		history.append( face );
+		if ( auto *item = g_ItemManager.GetSelectedItem() )
+		{
+			if ( !g_TestChamber.IsSolid( item->GetVoxelPos() - item->GetUp() ) ) ClearCarat();
+			item->OnMoveStart();
+			CEditorItemBase *sender = nullptr;
+			if ( GetConnectionTypeItems( item, &sender, nullptr, CONNECTION_CATAPULT_TARGET ) && sender )
+				m_dragOrigin = static_cast<CItemCatapult *>( sender )->GetCatapultHandlePosition();
+		}
+	}
+	else if ( face == RENDER_NAME_BACKGROUND || g_nOpState == VWPT_PALETTE_SUPPRESSED )
+		BeginDragOrOrbit();
+	else if ( face != RENDER_NAME_UI )
+	{
+		face = GetFaceIDAtPositionUpdateCarat( mouse, !m_shiftHeld, true );
+		g_ItemManager.SelectItemsInCarat();
+		g_nOpState = VWPT_SELECT;
+		g_PuzzleMaker.SetMouseCursor( Cursors().at( 4 ).shape() );
+		if ( !m_shiftHeld ) history.clear();
+		history.append( face );
+		g_ItemManager.EmitSound( SOUND_SELECT );
+	}
+	m_pressedFace = face;
 }
