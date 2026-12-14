@@ -234,6 +234,38 @@ def event_data(obj, key):
              for offset, (index, kind) in section.relocations.items()})
 
 
+def widget_symbol(name, key):
+    if name == "puzzlemaker_internal":
+        return re.match(r"\?(LoadCustomCursor|SetMouseCursor)@CPuzzleMaker@@", key)
+    if name == "datamodel":
+        return ("CursorShape@Qt@@" in key or "@QApplication@@" in key) and not key.startswith("?INVALID_INDEX")
+    if name == "viewport":
+        return re.match(r"(?:\?\?[01]|\?\w+@)Q(Cursor|Pixmap)@@", key)
+
+
+def cursor_statics(old, obj):
+    # MSVC now makes the local static, its guard and its cleanup function private.
+    # No remaining method may access this storage except through Stack().
+    keys = {k for k in old.public() if "??Stack@QApplication@@" in k}
+    assert len(keys) == 3
+    for section in old.sections.values():
+        if any(old.symbols[i].name in keys for i, _ in section.relocations.values()):
+            owner = old.source_name(section.symbols[0])
+            assert owner in keys or owner.startswith("?Stack@QApplication@@"), owner
+    local = [s for s in obj.symbols.values() if s.storage == 3 and s.section > 0
+             and "??Stack@QApplication@@" in s.name]
+    assert len(local) == 3
+    assert {s.name for s in local if not s.name.startswith("?$S")} == {
+        k for k in keys if not k.startswith("??_B")}
+    for symbol in local:
+        section = obj.sections[symbol.section]
+        if symbol.name.startswith("??__F"):
+            assert section.name.startswith(".text")
+        else:
+            assert section.name == ".bss" and section.size == (4 if symbol.name.startswith("?$S") else 20)
+    return keys
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -247,7 +279,11 @@ def compare(name):
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
-    moved = set()
+    widgets = {k for k in old.public() if widget_symbol(name, k)}
+    assert len(widgets) == {"puzzlemaker_internal": 2, "viewport": 5, "datamodel": 36}[name]
+    statics = cursor_statics(old, Object("editorwidgets.obj")) if name == "datamodel" else set()
+    owners["editorwidgets.obj"] = widgets - statics
+    moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)
         missing = keys - obj.public()
@@ -270,7 +306,7 @@ def compare(name):
         first, *rest = section.symbols
         key = old.source_name(first)
         if key in moved:
-            assert section.name.startswith(".text") or key in metadata, key
+            assert section.name.startswith(".text") or key in metadata or key in statics, key
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)

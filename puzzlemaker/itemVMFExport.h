@@ -6,7 +6,17 @@
 #include "tier0/tslist.h"
 #include "editorclient.h"
 
-template <typename T> class QVector : public CUtlVector<T> {};
+template <typename T> class QVector : public CUtlVector<T>
+{
+public:
+	int size() const { return this->Count(); }
+	T &at( int i ) { return this->Element( i ); }
+	T &last() { return at( size() - 1 ); }
+	void pop_back() { this->RemoveMultipleFromTail( 1 ); }
+	void push_back( const T &value ) { this->AddToTail( value ); }
+	void clear() { this->Purge(); }
+	void append( const T &value ) { this->AddToTail( value ); }
+};
 
 enum ItemPropertyType_t
 {
@@ -582,6 +592,7 @@ public:
 	void ClientCmd( const char * );
 	void PrecacheSounds();
 	void PlaySound( const char * );
+	unsigned LoadCustomCursor( const char * );
 	void SetMouseCursor( unsigned );
 	void GetAnimationInfo( unsigned model, int sequence, float *rate, bool *looping );
 	void GetTextSize( unsigned long font, const wchar_t *text, int &width, int &height );
@@ -600,7 +611,9 @@ private:
 	bool m_inputEnabled;
 	unsigned char inputState[15];
 	CQP2EditorMainWindow *m_window;
-	unsigned char frameState[12];
+	unsigned char renderContext[4];
+	CPuzzleMakerFrame *m_frame;
+	unsigned char frameState[4];
 	CTSQueue<IQEvent *> m_events;
 	unsigned char renderState[64];
 	int m_cursorX, m_cursorY;

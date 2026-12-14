@@ -2320,27 +2320,6 @@ L175_1e:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"??0QCursor@@QAE@W4CursorShape@Qt@@@Z"
-.p2align 4
-.def "??0QCursor@@QAE@W4CursorShape@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "??0QCursor@@QAE@W4CursorShape@Qt@@@Z"
-"??0QCursor@@QAE@W4CursorShape@Qt@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    movl %ecx, (%eax)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?shape@QCursor@@QBEIXZ"
-.p2align 4
-.def "?shape@QCursor@@QBEIXZ"; .scl 2; .type 32; .endef
-.globl "?shape@QCursor@@QBEIXZ"
-"?shape@QCursor@@QBEIXZ":
-    movl (%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"??0QWidget@@QAE@XZ"
 .p2align 4
 .def "??0QWidget@@QAE@XZ"; .scl 2; .type 32; .endef
@@ -25554,122 +25533,6 @@ L1522_33:
     popl %ebp
     retl
 
-.section .text,"xr",discard,"??0QPixmap@@QAE@ABVQString@@@Z"
-.p2align 4
-.def "??0QPixmap@@QAE@ABVQString@@@Z"; .scl 2; .type 32; .endef
-.globl "??0QPixmap@@QAE@ABVQString@@@Z"
-"??0QPixmap@@QAE@ABVQString@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    pushl %esi
-    pushl %eax
-    movl %ecx, %esi
-    calll "??0CUtlString@@QAE@ABV0@@Z"
-    movl %esi, %eax
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"??0QCursor@@QAE@ABVQPixmap@@HH@Z"
-.p2align 4
-.def "??0QCursor@@QAE@ABVQPixmap@@HH@Z"; .scl 2; .type 32; .endef
-.globl "??0QCursor@@QAE@ABVQPixmap@@HH@Z"
-"??0QCursor@@QAE@ABVQPixmap@@HH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    subl $0x30, %esp
-    pushl %esi
-    pushl %edi
-    movl %ecx, %edi
-    pushl %eax
-    leal -0x10(%ebp), %ecx
-    calll "??0CUtlString@@QAE@ABV0@@Z"
-    pushl $"??_C@_04CBIMHAKF@?4cur?$AA@"
-    leal -0x30(%ebp), %ecx
-    calll "??0CUtlString@@QAE@PBD@Z"
-    pushl $"??_C@_04EEOGCCFB@?4png?$AA@"
-    leal -0x20(%ebp), %ecx
-    calll "??0CUtlString@@QAE@PBD@Z"
-    leal -0x10(%ebp), %ecx
-    calll "?Length@CUtlString@@QBEHXZ"
-    xorl %esi, %esi
-    testl %eax, %eax
-    je L1530_79
-    pushl %esi
-    pushl $0x1000
-    pushl $"?buf@?1??replace@QString@@QAEAAV2@ABV2@0W4CaseSensitivity@Qt@@@Z@4PADA"
-    leal -0x30(%ebp), %ecx
-    calll "??BCUtlString@@QBEPBDXZ"
-    pushl %eax
-    leal -0x20(%ebp), %ecx
-    calll "??BCUtlString@@QBEPBDXZ"
-    pushl %eax
-    leal -0x10(%ebp), %ecx
-    calll "?Get@CUtlString@@QAEPADXZ"
-    pushl %eax
-    calll "?V_StrSubst@@YA_NPBD00PADH_N@Z"
-    addl $0x18, %esp
-    pushl $"?buf@?1??replace@QString@@QAEAAV2@ABV2@0W4CaseSensitivity@Qt@@@Z@4PADA"
-    leal -0x10(%ebp), %ecx
-    calll "?Set@CUtlString@@QAEXPBD@Z"
-L1530_79:
-    movl %esi, -0x14(%ebp)
-    cmpl %esi, -0x18(%ebp)
-    jl L1530_9e
-    movl -0x20(%ebp), %eax
-    cmpl %esi, %eax
-    je L1530_9b
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl %esi, -0x20(%ebp)
-L1530_9b:
-    movl %esi, -0x1c(%ebp)
-L1530_9e:
-    movl %esi, -0x24(%ebp)
-    cmpl %esi, -0x28(%ebp)
-    jl L1530_bd
-    movl -0x30(%ebp), %eax
-    cmpl %esi, %eax
-    je L1530_bd
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-L1530_bd:
-    leal -0x10(%ebp), %ecx
-    calll "?Get@CUtlString@@QAEPADXZ"
-    pushl %eax
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?LoadCustomCursor@CPuzzleMaker@@QAEIPBD@Z"
-    movl %eax, (%edi)
-    movl %esi, -4(%ebp)
-    cmpl %esi, -8(%ebp)
-    jl L1530_f1
-    movl -0x10(%ebp), %eax
-    cmpl %esi, %eax
-    je L1530_f1
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-L1530_f1:
-    movl %edi, %eax
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $0xc
-
 .section .rdata,"dr",discard,"??_C@_04EEOGCCFB@?4png?$AA@"
 .p2align 2
 .globl "??_C@_04EEOGCCFB@?4png?$AA@"
@@ -25857,32 +25720,6 @@ L1544_bc:
 .globl "??1?$QVector@VIntVector3D@@@@QAE@XZ"
 "??1?$QVector@VIntVector3D@@@@QAE@XZ":
     jmp "??1?$CUtlVector@VIntVector3D@@V?$CUtlMemory@VIntVector3D@@H@@@@QAE@XZ"
-
-.section .text,"xr",discard,"??1QPixmap@@QAE@XZ"
-.p2align 4
-.def "??1QPixmap@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1QPixmap@@QAE@XZ"
-"??1QPixmap@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    movl $0, 0xc(%esi)
-    jl L1551_33
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L1551_2c
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L1551_2c:
-    movl $0, 4(%esi)
-L1551_33:
-    popl %esi
-    retl
 
 .section .text,"xr",one_only,"?SetExtrudeCursor@CQP2EditorViewport@@AAEXXZ"
 .p2align 4

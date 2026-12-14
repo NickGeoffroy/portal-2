@@ -49,12 +49,15 @@ public:
 private:
 	QString name;
 };
-namespace Qt { enum CursorShape { WaitCursor = 2 }; }
+template <typename T> class QVector;
+namespace Qt { enum CursorShape { ArrowCursor, CrossCursor, WaitCursor, DefaultCursor }; }
 class QApplication
 {
 public:
 	static void setOverrideCursor( Qt::CursorShape );
 	static void restoreOverrideCursor();
+private:
+	static QVector<Qt::CursorShape> &Stack();
 };
 class QMessageBox
 {

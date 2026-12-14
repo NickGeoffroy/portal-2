@@ -6240,14 +6240,6 @@ L375_6c:
     movl 0xc(%ecx), %eax
     retl
 
-.section .text,"xr",discard,"?Count@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QBEHXZ"
-.p2align 4
-.def "?Count@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?Count@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QBEHXZ"
-"?Count@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QBEHXZ":
-    movl 0xc(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"??$qAbs@M@@YAMABM@Z"
 .p2align 4
 .def "??$qAbs@M@@YAMABM@Z"; .scl 2; .type 32; .endef
@@ -6361,34 +6353,6 @@ L400_19:
     negl %eax
 L422_e:
     popl %ebp
-    retl
-
-.section .text,"xr",discard,"??A?$CUtlMemory@W4CursorShape@Qt@@H@@QAEAAW4CursorShape@Qt@@H@Z"
-.p2align 4
-.def "??A?$CUtlMemory@W4CursorShape@Qt@@H@@QAEAAW4CursorShape@Qt@@H@Z"; .scl 2; .type 32; .endef
-.globl "??A?$CUtlMemory@W4CursorShape@Qt@@H@@QAEAAW4CursorShape@Qt@@H@Z"
-"??A?$CUtlMemory@W4CursorShape@Qt@@H@@QAEAAW4CursorShape@Qt@@H@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl (%ecx), %eax
-    movl 8(%ebp), %ecx
-    leal (%eax,%ecx,4), %eax
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?Base@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEPAW4CursorShape@Qt@@XZ"
-.p2align 4
-.def "?Base@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEPAW4CursorShape@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?Base@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEPAW4CursorShape@Qt@@XZ"
-"?Base@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEPAW4CursorShape@Qt@@XZ":
-    movl (%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"??$Destruct@W4CursorShape@Qt@@@@YAXPAW4CursorShape@Qt@@@Z"
-.p2align 4
-.def "??$Destruct@W4CursorShape@Qt@@@@YAXPAW4CursorShape@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "??$Destruct@W4CursorShape@Qt@@@@YAXPAW4CursorShape@Qt@@@Z"
-"??$Destruct@W4CursorShape@Qt@@@@YAXPAW4CursorShape@Qt@@@Z":
     retl
 
 .section .text,"xr",discard,"??A?$CUtlMemory@UExportLimitData_t@@H@@QAEAAUExportLimitData_t@@H@Z"
@@ -6594,13 +6558,6 @@ L422_e:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"?ValidateGrowSize@?$CUtlMemory@W4CursorShape@Qt@@H@@IAEXXZ"
-.p2align 4
-.def "?ValidateGrowSize@?$CUtlMemory@W4CursorShape@Qt@@H@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ValidateGrowSize@?$CUtlMemory@W4CursorShape@Qt@@H@@IAEXXZ"
-"?ValidateGrowSize@?$CUtlMemory@W4CursorShape@Qt@@H@@IAEXXZ":
-    retl
-
 .section .text,"xr",discard,"?ValidateGrowSize@?$CUtlMemory@PAVCEditorItemBase@@H@@IAEXXZ"
 .p2align 4
 .def "?ValidateGrowSize@?$CUtlMemory@PAVCEditorItemBase@@H@@IAEXXZ"; .scl 2; .type 32; .endef
@@ -6691,26 +6648,6 @@ L478_13:
     calll "?SetInt@KeyValues@@QAEXPBDH@Z"
     popl %ebp
     retl $8
-
-.section .text,"xr",discard,"??$CopyConstruct@W4CursorShape@Qt@@@@YAPAW4CursorShape@Qt@@PAW401@ABW401@@Z"
-.p2align 4
-.def "??$CopyConstruct@W4CursorShape@Qt@@@@YAPAW4CursorShape@Qt@@PAW401@ABW401@@Z"; .scl 2; .type 32; .endef
-.globl "??$CopyConstruct@W4CursorShape@Qt@@@@YAPAW4CursorShape@Qt@@PAW401@ABW401@@Z"
-"??$CopyConstruct@W4CursorShape@Qt@@@@YAPAW4CursorShape@Qt@@PAW401@ABW401@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    testl %eax, %eax
-    je L484_13
-    movl 0xc(%ebp), %ecx
-    movl (%ecx), %edx
-    movl %edx, (%eax)
-    popl %ebp
-    retl
-L484_13:
-    xorl %eax, %eax
-    popl %ebp
-    retl
 
 .section .text,"xr",discard,"?Element@?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAEAAPAVCEditorItemBase@@H@Z"
 .p2align 4
@@ -6926,24 +6863,6 @@ L518_13:
 .globl "?NumAllocated@?$CUtlMemory@HH@@QBEHXZ"
 "?NumAllocated@?$CUtlMemory@HH@@QBEHXZ":
     movl 4(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?NumAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBEHXZ"
-.p2align 4
-.def "?NumAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?NumAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBEHXZ"
-"?NumAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBEHXZ":
-    movl 4(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?IsExternallyAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBE_NXZ"
-.p2align 4
-.def "?IsExternallyAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsExternallyAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBE_NXZ"
-"?IsExternallyAllocated@?$CUtlMemory@W4CursorShape@Qt@@H@@QBE_NXZ":
-    xorl %eax, %eax
-    cmpl %eax, 8(%ecx)
-    setlb %al
     retl
 
 .section .text,"xr",discard,"??A?$CUtlMemory@UCollisionEntry_t@@H@@QAEAAUCollisionEntry_t@@H@Z"
@@ -8657,14 +8576,6 @@ L641_281:
     popl %ebp
     retl $0x14
 
-.section .text,"xr",discard,"?size@?$QVector@W4CursorShape@Qt@@@@QBEHXZ"
-.p2align 4
-.def "?size@?$QVector@W4CursorShape@Qt@@@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?size@?$QVector@W4CursorShape@Qt@@@@QBEHXZ"
-"?size@?$QVector@W4CursorShape@Qt@@@@QBEHXZ":
-    movl 0xc(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"??0?$CFmtStrN@$0BAA@@@QAA@PBDZZ"
 .p2align 4
 .def "??0?$CFmtStrN@$0BAA@@@QAA@PBDZZ"; .scl 2; .type 32; .endef
@@ -8865,31 +8776,6 @@ L645_55:
     movl 0xc(%ecx), %eax
     retl
 
-.section .text,"xr",discard,"?Element@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEAAW4CursorShape@Qt@@H@Z"
-.p2align 4
-.def "?Element@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEAAW4CursorShape@Qt@@H@Z"; .scl 2; .type 32; .endef
-.globl "?Element@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEAAW4CursorShape@Qt@@H@Z"
-"?Element@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEAAW4CursorShape@Qt@@H@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl (%ecx), %eax
-    movl 8(%ebp), %ecx
-    leal (%eax,%ecx,4), %eax
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?RemoveMultipleFromTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXH@Z"
-.p2align 4
-.def "?RemoveMultipleFromTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?RemoveMultipleFromTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXH@Z"
-"?RemoveMultipleFromTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    subl %eax, 0xc(%ecx)
-    popl %ebp
-    retl $4
-
 .section .text,"xr",discard,"??A?$CUtlVector@UExportLimitData_t@@V?$CUtlMemory@UExportLimitData_t@@H@@@@QAEAAUExportLimitData_t@@H@Z"
 .p2align 4
 .def "??A?$CUtlVector@UExportLimitData_t@@V?$CUtlMemory@UExportLimitData_t@@H@@@@QAEAAUExportLimitData_t@@H@Z"; .scl 2; .type 32; .endef
@@ -9078,14 +8964,6 @@ L645_55:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"?Base@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEPAW4CursorShape@Qt@@XZ"
-.p2align 4
-.def "?Base@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEPAW4CursorShape@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?Base@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEPAW4CursorShape@Qt@@XZ"
-"?Base@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEPAW4CursorShape@Qt@@XZ":
-    movl (%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?Base@?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAEPAPAVCEditorItemBase@@XZ"
 .p2align 4
 .def "?Base@?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAEPAPAVCEditorItemBase@@XZ"; .scl 2; .type 32; .endef
@@ -9133,37 +9011,6 @@ L645_55:
 "?Base@?$CUtlVector@V?$QVector@UGeometry_t@CBatchGeometry@@@@V?$CUtlMemory@V?$QVector@UGeometry_t@CBatchGeometry@@@@H@@@@QAEPAV?$QVector@UGeometry_t@CBatchGeometry@@@@XZ":
     movl (%ecx), %eax
     retl
-
-.section .text,"xr",discard,"??0?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@HH@Z"
-.p2align 4
-.def "??0?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@HH@Z"; .scl 2; .type 32; .endef
-.globl "??0?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@HH@Z"
-"??0?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@HH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %eax
-    pushl %esi
-    movl %ecx, %esi
-    movl 8(%ebp), %ecx
-    movl $0, (%esi)
-    movl %eax, 4(%esi)
-    movl %ecx, 8(%esi)
-    testl %eax, %eax
-    je L726_32
-    movl "__imp__g_pMemAlloc", %edx
-    movl (%edx), %ecx
-    movl (%ecx), %edx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    movl 4(%edx), %eax
-    calll *%eax
-    movl %eax, (%esi)
-L726_32:
-    movl %esi, %eax
-    popl %esi
-    popl %ebp
-    retl $8
 
 .section .text,"xr",discard,"?RemoveAll@?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAEXXZ"
 .p2align 4
@@ -9556,72 +9403,6 @@ L762_32:
     popl %ebp
     retl $8
 
-.section .text,"xr",discard,"?RemoveAll@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ"
-.p2align 4
-.def "?RemoveAll@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?RemoveAll@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ"
-"?RemoveAll@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ":
-    movl $0, 0xc(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ShiftElementsRight@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXHH@Z"
-.p2align 4
-.def "?ShiftElementsRight@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXHH@Z"; .scl 2; .type 32; .endef
-.globl "?ShiftElementsRight@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXHH@Z"
-"?ShiftElementsRight@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ecx), %eax
-    movl 8(%ebp), %edx
-    pushl %esi
-    movl 0xc(%ebp), %esi
-    subl %edx, %eax
-    subl %esi, %eax
-    testl %eax, %eax
-    jle L766_32
-    testl %esi, %esi
-    jle L766_32
-    movl (%ecx), %ecx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    leal (%ecx,%edx,4), %eax
-    addl %esi, %edx
-    pushl %eax
-    leal (%ecx,%edx,4), %ecx
-    pushl %ecx
-    calll "?_V_memmove@@YAXPAXPBXH@Z"
-    addl $0xc, %esp
-L766_32:
-    popl %esi
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"?Purge@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXXZ"
-.p2align 4
-.def "?Purge@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?Purge@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXXZ"
-"?Purge@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    jl L768_2c
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L768_25
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L768_25:
-    movl $0, 4(%esi)
-L768_2c:
-    popl %esi
-    retl
-
 .section .text,"xr",discard,"?Element@?$CUtlVector@UCollisionEntry_t@@V?$CUtlMemory@UCollisionEntry_t@@H@@@@QAEAAUCollisionEntry_t@@H@Z"
 .p2align 4
 .def "?Element@?$CUtlVector@UCollisionEntry_t@@V?$CUtlMemory@UCollisionEntry_t@@H@@@@QAEAAUCollisionEntry_t@@H@Z"; .scl 2; .type 32; .endef
@@ -9870,89 +9651,6 @@ L786_81:
     calll *%eax
     movl %eax, (%edi)
 L786_8a:
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"
-.p2align 4
-.def "?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"
-"?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    pushl %edi
-    movl %ecx, %edi
-    movl 8(%edi), %esi
-    testl %esi, %esi
-    js L788_8a
-    movl 4(%edi), %eax
-    movl 8(%ebp), %ecx
-    addl %eax, %ecx
-    testl %esi, %esi
-    je L788_26
-    leal -1(%ecx), %eax
-    cltd
-    idivl %esi
-    incl %eax
-    imull %esi, %eax
-    jmp L788_39
-L788_26:
-    testl %eax, %eax
-    jne L788_2f
-    movl $8, %eax
-L788_2f:
-    cmpl %ecx, %eax
-    jge L788_5b
-L788_33:
-    addl %eax, %eax
-    cmpl %ecx, %eax
-    jl L788_33
-L788_39:
-    cmpl %ecx, %eax
-    jge L788_5b
-    testl %eax, %eax
-    jne L788_50
-    cmpl $0xffffffff, %ecx
-    jg L788_50
-    orl $0xffffffff, %eax
-    jmp L788_5b
-    jmp L788_50
-    leal (%ecx), %ecx
-L788_50:
-    addl %ecx, %eax
-    cltd
-    subl %edx, %eax
-    sarl $1, %eax
-    cmpl %ecx, %eax
-    jl L788_50
-L788_5b:
-    movl (%edi), %edx
-    movl %eax, 4(%edi)
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    testl %edx, %edx
-    je L788_81
-    movl (%ecx), %esi
-    pushl %edx
-    movl 0xc(%esi), %edx
-    calll *%edx
-    movl %eax, (%edi)
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $4
-L788_81:
-    movl (%ecx), %edx
-    movl 4(%edx), %eax
-    calll *%eax
-    movl %eax, (%edi)
-L788_8a:
     popl %edi
     popl %esi
     popl %ebp
@@ -10991,24 +10689,6 @@ L845_bb:
 "??_C@_0BE@MGNPAIID@ITEM_BARRIER_HAZARD?$AA@":
     .asciz "ITEM_BARRIER_HAZARD"
 
-.section .text,"xr",discard,"?last@?$QVector@W4CursorShape@Qt@@@@QAEAAW4CursorShape@Qt@@XZ"
-.p2align 4
-.def "?last@?$QVector@W4CursorShape@Qt@@@@QAEAAW4CursorShape@Qt@@XZ"; .scl 2; .type 32; .endef
-.globl "?last@?$QVector@W4CursorShape@Qt@@@@QAEAAW4CursorShape@Qt@@XZ"
-"?last@?$QVector@W4CursorShape@Qt@@@@QAEAAW4CursorShape@Qt@@XZ":
-    movl 0xc(%ecx), %eax
-    movl (%ecx), %ecx
-    leal -4(%ecx,%eax,4), %eax
-    retl
-
-.section .text,"xr",discard,"?pop_back@?$QVector@W4CursorShape@Qt@@@@QAEXXZ"
-.p2align 4
-.def "?pop_back@?$QVector@W4CursorShape@Qt@@@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?pop_back@?$QVector@W4CursorShape@Qt@@@@QAEXXZ"
-"?pop_back@?$QVector@W4CursorShape@Qt@@@@QAEXXZ":
-    decl 0xc(%ecx)
-    retl
-
 .section .text,"xr",discard,"?count@?$QVector@UExportLimitData_t@@@@QBEHXZ"
 .p2align 4
 .def "?count@?$QVector@UExportLimitData_t@@@@QBEHXZ"; .scl 2; .type 32; .endef
@@ -11182,15 +10862,6 @@ L880_35:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"?ResetDbgInfo@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXXZ"
-.p2align 4
-.def "?ResetDbgInfo@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ResetDbgInfo@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXXZ"
-"?ResetDbgInfo@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXXZ":
-    movl (%ecx), %eax
-    movl %eax, 0x10(%ecx)
-    retl
-
 .section .text,"xr",discard,"?ResetDbgInfo@?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@IAEXXZ"
 .p2align 4
 .def "?ResetDbgInfo@?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@IAEXXZ"; .scl 2; .type 32; .endef
@@ -11243,63 +10914,6 @@ L880_35:
 "?ResetDbgInfo@?$CUtlVector@V?$QVector@UGeometry_t@CBatchGeometry@@@@V?$CUtlMemory@V?$QVector@UGeometry_t@CBatchGeometry@@@@H@@@@IAEXXZ":
     movl (%ecx), %eax
     movl %eax, 0x10(%ecx)
-    retl
-
-.section .text,"xr",discard,"?Purge@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ"
-.p2align 4
-.def "?Purge@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?Purge@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ"
-"?Purge@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    movl $0, 0xc(%esi)
-    jl L896_3a
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L896_2c
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L896_2c:
-    movl (%esi), %ecx
-    movl $0, 4(%esi)
-    movl %ecx, 0x10(%esi)
-    popl %esi
-    retl
-L896_3a:
-    movl (%esi), %edx
-    movl %edx, 0x10(%esi)
-    popl %esi
-    retl
-
-.section .text,"xr",discard,"??1?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@XZ"
-.p2align 4
-.def "??1?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@XZ"
-"??1?$CUtlMemory@W4CursorShape@Qt@@H@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    jl L898_2c
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L898_25
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L898_25:
-    movl $0, 4(%esi)
-L898_2c:
-    popl %esi
     retl
 
 .section .text,"xr",discard,"??1?$CUtlMemory@PAVCEditorItemBase@@H@@QAE@XZ"
@@ -11483,36 +11097,6 @@ L912_25:
 L912_2c:
     popl %esi
     retl
-
-.section .text,"xr",discard,"?GrowVector@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXH@Z"
-.p2align 4
-.def "?GrowVector@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?GrowVector@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXH@Z"
-"?GrowVector@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@IAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xc(%esi), %eax
-    movl 4(%esi), %ecx
-    pushl %edi
-    movl 8(%ebp), %edi
-    leal (%eax,%edi), %edx
-    cmpl %ecx, %edx
-    jle L914_23
-    subl %ecx, %eax
-    addl %edi, %eax
-    pushl %eax
-    movl %esi, %ecx
-    calll "?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"
-L914_23:
-    addl %edi, 0xc(%esi)
-    movl (%esi), %eax
-    popl %edi
-    movl %eax, 0x10(%esi)
-    popl %esi
-    popl %ebp
-    retl $4
 
 .section .text,"xr",discard,"?GrowVector@?$CUtlVector@UCollisionEntry_t@@V?$CUtlMemory@UCollisionEntry_t@@H@@@@IAEXH@Z"
 .p2align 4
@@ -13728,82 +13312,6 @@ L982_33:
     popl %esi
     retl
 
-.section .text,"xr",discard,"??0?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@HH@Z"
-.p2align 4
-.def "??0?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@HH@Z"; .scl 2; .type 32; .endef
-.globl "??0?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@HH@Z"
-"??0?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@HH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %eax
-    pushl %esi
-    movl %ecx, %esi
-    movl 8(%ebp), %ecx
-    movl $0, (%esi)
-    movl %eax, 4(%esi)
-    movl %ecx, 8(%esi)
-    testl %eax, %eax
-    je L984_32
-    movl "__imp__g_pMemAlloc", %edx
-    movl (%edx), %ecx
-    movl (%ecx), %edx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    movl 4(%edx), %eax
-    calll *%eax
-    movl %eax, (%esi)
-L984_32:
-    movl (%esi), %ecx
-    movl $0, 0xc(%esi)
-    movl %ecx, 0x10(%esi)
-    movl %esi, %eax
-    popl %esi
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"??1?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@XZ"
-.p2align 4
-.def "??1?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@XZ"
-"??1?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    movl $0, 0xc(%esi)
-    jl L986_33
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L986_2c
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L986_2c:
-    movl $0, 4(%esi)
-L986_33:
-    cmpl $0, 8(%esi)
-    movl (%esi), %eax
-    movl %eax, 0x10(%esi)
-    jl L986_5f
-    testl %eax, %eax
-    je L986_58
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L986_58:
-    movl $0, 4(%esi)
-L986_5f:
-    popl %esi
-    retl
-
 .section .text,"xr",discard,"??0?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAE@HH@Z"
 .p2align 4
 .def "??0?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAE@HH@Z"; .scl 2; .type 32; .endef
@@ -14115,60 +13623,6 @@ L1004_3a:
     movl %edx, 0x10(%esi)
     popl %esi
     retl
-
-.section .text,"xr",discard,"?InsertBefore@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHHABW4CursorShape@Qt@@@Z"
-.p2align 4
-.def "?InsertBefore@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHHABW4CursorShape@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "?InsertBefore@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHHABW4CursorShape@Qt@@@Z"
-"?InsertBefore@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHHABW4CursorShape@Qt@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xc(%esi), %eax
-    movl 4(%esi), %ecx
-    leal 1(%eax), %edx
-    pushl %edi
-    cmpl %ecx, %edx
-    jle L1006_1f
-    subl %ecx, %eax
-    incl %eax
-    pushl %eax
-    movl %esi, %ecx
-    calll "?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"
-L1006_1f:
-    incl 0xc(%esi)
-    movl 0xc(%esi), %eax
-    movl 8(%ebp), %edi
-    movl (%esi), %ecx
-    subl %edi, %eax
-    decl %eax
-    movl %ecx, 0x10(%esi)
-    testl %eax, %eax
-    jle L1006_49
-    addl %eax, %eax
-    addl %eax, %eax
-    leal (%ecx,%edi,4), %ecx
-    pushl %eax
-    pushl %ecx
-    addl $4, %ecx
-    pushl %ecx
-    calll "?_V_memmove@@YAXPAXPBXH@Z"
-    addl $0xc, %esp
-L1006_49:
-    movl (%esi), %ecx
-    leal (%ecx,%edi,4), %eax
-    testl %eax, %eax
-    je L1006_59
-    movl 0xc(%ebp), %edx
-    movl (%edx), %ecx
-    movl %ecx, (%eax)
-L1006_59:
-    movl %edi, %eax
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $8
 
 .section .text,"xr",discard,"?InsertBefore@?$CUtlVector@UCollisionEntry_t@@V?$CUtlMemory@UCollisionEntry_t@@H@@@@QAEHHABUCollisionEntry_t@@@Z"
 .p2align 4
@@ -14986,13 +14440,6 @@ L1050_a5:
     popl %ebx
     popl %ebp
     retl $4
-
-.section .text,"xr",discard,"??1?$QVector@W4CursorShape@Qt@@@@QAE@XZ"
-.p2align 4
-.def "??1?$QVector@W4CursorShape@Qt@@@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1?$QVector@W4CursorShape@Qt@@@@QAE@XZ"
-"??1?$QVector@W4CursorShape@Qt@@@@QAE@XZ":
-    jmp "??1?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@XZ"
 
 .section .text,"xr",discard,"??0QDebug@@QAE@XZ"
 .p2align 4
@@ -16499,20 +15946,6 @@ L1109_f1:
 "??1?$QVector@H@@QAE@XZ":
     jmp "??1?$CUtlVector@HV?$CUtlMemory@HH@@@@QAE@XZ"
 
-.section .text,"xr",discard,"??0?$QVector@W4CursorShape@Qt@@@@QAE@XZ"
-.p2align 4
-.def "??0?$QVector@W4CursorShape@Qt@@@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0?$QVector@W4CursorShape@Qt@@@@QAE@XZ"
-"??0?$QVector@W4CursorShape@Qt@@@@QAE@XZ":
-    movl %ecx, %eax
-    xorl %ecx, %ecx
-    movl %ecx, (%eax)
-    movl %ecx, 4(%eax)
-    movl %ecx, 8(%eax)
-    movl %ecx, 0xc(%eax)
-    movl %ecx, 0x10(%eax)
-    retl
-
 .section .text,"xr",discard,"?clear@?$QVector@PAVCEditorItemBase@@@@QAEXXZ"
 .p2align 4
 .def "?clear@?$QVector@PAVCEditorItemBase@@@@QAEXXZ"; .scl 2; .type 32; .endef
@@ -16636,21 +16069,6 @@ L1121_3a:
     movl %ecx, 0xc(%eax)
     movl %ecx, 0x10(%eax)
     retl
-
-.section .text,"xr",discard,"?AddToTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHABW4CursorShape@Qt@@@Z"
-.p2align 4
-.def "?AddToTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHABW4CursorShape@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "?AddToTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHABW4CursorShape@Qt@@@Z"
-"?AddToTail@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHABW4CursorShape@Qt@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl 0xc(%ecx), %edx
-    pushl %eax
-    pushl %edx
-    calll "?InsertBefore@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHHABW4CursorShape@Qt@@@Z"
-    popl %ebp
-    retl $4
 
 .section .text,"xr",discard,"??1?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAE@XZ"
 .p2align 4
@@ -20076,21 +19494,6 @@ L1210_2f:
 "local_3317_?$S8@?1??VMFFooter@CVoxelTestChamber@@AAEABVQString@@XZ@4IA":
     .zero 4
 
-.section .text,"xr",discard,"?push_back@?$QVector@W4CursorShape@Qt@@@@QAEXABW4CursorShape@Qt@@@Z"
-.p2align 4
-.def "?push_back@?$QVector@W4CursorShape@Qt@@@@QAEXABW4CursorShape@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "?push_back@?$QVector@W4CursorShape@Qt@@@@QAEXABW4CursorShape@Qt@@@Z"
-"?push_back@?$QVector@W4CursorShape@Qt@@@@QAEXABW4CursorShape@Qt@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl 0xc(%ecx), %edx
-    pushl %eax
-    pushl %edx
-    calll "?InsertBefore@?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAEHHABW4CursorShape@Qt@@@Z"
-    popl %ebp
-    retl $4
-
 .section .text,"xr",discard,"??0?$QVector@PAVCEditorItemBase@@@@QAE@XZ"
 .p2align 4
 .def "??0?$QVector@PAVCEditorItemBase@@@@QAE@XZ"; .scl 2; .type 32; .endef
@@ -20313,73 +19716,6 @@ L1241_1c:
     xorl %eax, %eax
     popl %ebp
     retl
-
-.section .text,"xr",discard,"?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"
-.p2align 4
-.def "?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"; .scl 2; .type 32; .endef
-.globl "?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"
-"?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ":
-    pushl %esi
-    xorl %esi, %esi
-    testb $1, "??_B?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@51"
-    jne L1243_3e
-    orl $1, "??_B?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@51"
-    pushl $"??__Fs_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@YAXXZ"
-    movl %esi, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"
-    movl %esi, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+4
-    movl %esi, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+8
-    movl %esi, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+12
-    movl %esi, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+16
-    calll "_atexit"
-    addl $4, %esp
-L1243_3e:
-    cmpl %esi, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+12
-    jne L1243_9e
-    movl "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+4, %eax
-    cmpl $1, %eax
-    jge L1243_62
-    movl $1, %ecx
-    subl %eax, %ecx
-    pushl %ecx
-    movl $"?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A", %ecx
-    calll "?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"
-L1243_62:
-    movl "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+12, %ecx
-    movl "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A", %eax
-    incl %ecx
-    movl %ecx, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+12
-    decl %ecx
-    movl %eax, "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"+16
-    cmpl %esi, %ecx
-    jle L1243_98
-    leal (,%ecx,4), %edx
-    pushl %edx
-    pushl %eax
-    addl $4, %eax
-    pushl %eax
-    calll "?_V_memmove@@YAXPAXPBXH@Z"
-    movl "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A", %eax
-    addl $0xc, %esp
-L1243_98:
-    cmpl %esi, %eax
-    je L1243_9e
-    movl %esi, (%eax)
-L1243_9e:
-    movl $"?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A", %eax
-    popl %esi
-    retl
-
-.section .bss,"bw",discard,"?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"
-.p2align 2
-.globl "?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A"
-"?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A":
-    .zero 20
-
-.section .bss,"bw",discard,"??_B?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@51"
-.p2align 2
-.globl "??_B?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@51"
-"??_B?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@51":
-    .zero 4
 
 .section .text,"xr",discard,"??1ExtraVoxelData_t@@QAE@XZ"
 .p2align 4
@@ -23777,82 +23113,6 @@ L1306_9a:
     movl 8(%ebp), %ecx
     popl %ebp
     jmp "??1?$CUtlVector@UGeometry_t@CBatchGeometry@@V?$CUtlMemory@UGeometry_t@CBatchGeometry@@H@@@@QAE@XZ"
-
-.section .text,"xr",discard,"?setOverrideCursor@QApplication@@SAXW4CursorShape@Qt@@@Z"
-.p2align 4
-.def "?setOverrideCursor@QApplication@@SAXW4CursorShape@Qt@@@Z"; .scl 2; .type 32; .endef
-.globl "?setOverrideCursor@QApplication@@SAXW4CursorShape@Qt@@@Z"
-"?setOverrideCursor@QApplication@@SAXW4CursorShape@Qt@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    pushl %edi
-    calll "?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"
-    movl %eax, %esi
-    movl 0xc(%esi), %edi
-    movl 4(%esi), %eax
-    leal 1(%edi), %ecx
-    cmpl %eax, %ecx
-    jle L1312_26
-    movl %edi, %edx
-    subl %eax, %edx
-    incl %edx
-    pushl %edx
-    movl %esi, %ecx
-    calll "?Grow@?$CUtlMemory@W4CursorShape@Qt@@H@@QAEXH@Z"
-L1312_26:
-    incl 0xc(%esi)
-    movl 0xc(%esi), %eax
-    movl (%esi), %ecx
-    subl %edi, %eax
-    decl %eax
-    movl %ecx, 0x10(%esi)
-    testl %eax, %eax
-    jle L1312_4d
-    addl %eax, %eax
-    addl %eax, %eax
-    leal (%ecx,%edi,4), %ecx
-    pushl %eax
-    pushl %ecx
-    addl $4, %ecx
-    pushl %ecx
-    calll "?_V_memmove@@YAXPAXPBXH@Z"
-    addl $0xc, %esp
-L1312_4d:
-    movl (%esi), %ecx
-    leal (%ecx,%edi,4), %eax
-    movl 8(%ebp), %ecx
-    popl %edi
-    popl %esi
-    testl %eax, %eax
-    je L1312_5d
-    movl %ecx, (%eax)
-L1312_5d:
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    popl %ebp
-    retl
-
-.section .text,"xr",discard,"?restoreOverrideCursor@QApplication@@SAXXZ"
-.p2align 4
-.def "?restoreOverrideCursor@QApplication@@SAXXZ"; .scl 2; .type 32; .endef
-.globl "?restoreOverrideCursor@QApplication@@SAXXZ"
-"?restoreOverrideCursor@QApplication@@SAXXZ":
-    calll "?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"
-    cmpl $1, 0xc(%eax)
-    jle L1314_13
-    calll "?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"
-    decl 0xc(%eax)
-L1314_13:
-    calll "?Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ"
-    movl 0xc(%eax), %ecx
-    movl (%eax), %edx
-    movl -4(%edx,%ecx,4), %eax
-    pushl %eax
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    retl
 
 .section .text,"xr",one_only,"?InitializeEmpty@CVoxelTestChamber@@QAEXXZ"
 .p2align 4
@@ -32076,14 +31336,6 @@ L1543_36:
     movl $0, "local_3311_?out@?1??VMFFooter@CVoxelTestChamber@@AAEABVQString@@XZ@4V3@A"+4
 L1543_40:
     retl
-
-.section .text$yd,"xr",discard,"??__Fs_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@YAXXZ"
-.p2align 4
-.def "??__Fs_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@YAXXZ"; .scl 2; .type 32; .endef
-.globl "??__Fs_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@YAXXZ"
-"??__Fs_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@YAXXZ":
-    movl $"?s_CursorStack@?1??Stack@QApplication@@CAAAV?$QVector@W4CursorShape@Qt@@@@XZ@4V3@A", %ecx
-    jmp "??1?$CUtlVector@W4CursorShape@Qt@@V?$CUtlMemory@W4CursorShape@Qt@@H@@@@QAE@XZ"
 
 .section .CRT$XCU,"dr"
 .p2align 2
