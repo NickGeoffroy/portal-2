@@ -20,6 +20,8 @@ ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).res
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
 PROTOC = ROOT / "gcsdk/bin/protoc.exe"
+SCHEMA_COMPILER = ROOT / "gcsdk/bin/SchemaCompiler.exe"
+GC_SCHEMA = ROOT / "game/gc/portal2/portal2_gcschema.sch"
 DONOR = Path(os.environ.get("PORTAL2_SOURCE_ENGINE", ROOT.parent / "source-engine")).resolve()
 SDK10 = "10.0.19041.0"
 KITS = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10"
@@ -33,7 +35,7 @@ TARGETS = (
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
     "mdllib", "bsppack", "vtex_dll", "texturecompile_dll",
     "bugreporter_public", "bugreporter_filequeue", "unitlib", "traceperf", "simdtest",
-    "portal2", "matchmaking", "matchmaking_ds",
+    "portal2", "matchmaking", "matchmaking_ds", "gc",
 )
 OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 HELPERS = {
@@ -84,10 +86,10 @@ def run(args, log, cwd=ROOT, env=None):
 
 
 def message_sources(targets):
-    if not {"client", "server", "matchmaking", "matchmaking_ds"}.intersection(targets):
+    if not {"client", "server", "gc", "matchmaking", "matchmaking_ds"}.intersection(targets):
         return []
     messages = ["gcsdk/steammessages.proto", "gcsdk/gcsdk_gcmessages.proto"]
-    if {"client", "server"}.intersection(targets):
+    if {"client", "server", "gc"}.intersection(targets):
         messages.append("game/shared/base_gcmessages.proto")
     return messages
 
@@ -103,6 +105,9 @@ def generate(folder, targets):
         run([PROTOC, "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
              f"--cpp_out={folder}", *messages],
             folder / "protoc.log")
+    if "gc" in targets:
+        run([SCHEMA_COMPILER, GC_SCHEMA, folder / "portal2_gcschema.cpp",
+             folder / "portal2_gcschema.h"], folder / "schema.log", GC_SCHEMA.parent)
     for src in scripts:
         data = src.read_bytes() + b"\0"
         with (folder / f"{src.stem}_nut.h").open("w", encoding="ascii") as f:
@@ -172,9 +177,9 @@ def build(name, spec, out, tools, jobs):
         flags.append("/EHsc")
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
-    if name == "client":
+    if name in ("client", "gc"):
         flags.append(r"/FItier0\platform.h")
-    if name == "gcsdk":
+    if name in ("gcsdk", "gcsdk_gc"):
         flags.append("/YlGCSDK_PCH_Symbol")
     flags += [f'/D"{d}"' for d in spec["defines"]]
     includes = [f'/I"{out / "generated"}"'] + [f'/I"{ROOT / inc}"' for inc in spec["includes"]]
@@ -273,6 +278,9 @@ def main():
                    DONOR / "mathlib/mathlib_base.cpp"]
     if "tier0" in targets:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
+    if "gc" in targets:
+        needed += [SCHEMA_COMPILER, GC_SCHEMA, ROOT / "game/gc/base_gcschema.sch",
+                   ROOT / "game/gc/econ/econ_gcschema.sch"]
     messages = message_sources(targets)
     if messages:
         needed += [PROTOC, ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto"]
