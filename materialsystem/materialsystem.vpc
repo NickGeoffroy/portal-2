@@ -39,6 +39,7 @@ $Configuration
 	}
 	$Linker
 	{
+		$ImageHasSafeExceptionHandlers		"Yes" [$WIN32 && $BITMAP_SAFESEH]
 			$SystemLibraries                                                        "iconv" [$OSXALL]
 	}
 

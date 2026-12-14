@@ -36,6 +36,7 @@ $Configuration
 
 	$Linker
 	{
+		$ImageHasSafeExceptionHandlers		"Yes" [$WIN32 && $BITMAP_SAFESEH]
 		$AdditionalDependencies			"$BASE libnet_stub.a libnetctl_stub.a libaudio_stub.a libvoice_stub.a libmic_stub.a libspurs_jq_stub.a libsysutil_userinfo_stub.a libsysutil_savedata_stub.a $SRCDIR\ps3sdk\mp3declib\DirectSpuLinkLibrary\Ppu\Mp3DecLibPpu.a $SRCDIR\ps3sdk\mp3declib\mp3dec_lib.a" [$PS3]
 		$AdditionalDependencies			"$BASE dinput8.lib winmm.lib wsock32.lib ws2_32.lib wininet.lib vfw32.lib Rpcrt4.lib Iphlpapi.lib" [$WIN32]
 		$AdditionalLibraryDirectories	"$BASE;$SRCDIR\lib\common\vc7;$SRCDIR\dx9sdk\lib" [$WIN32]

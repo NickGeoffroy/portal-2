@@ -28,6 +28,7 @@ $Configuration
     
 	$Linker
 	{
+		$ImageHasSafeExceptionHandlers		"Yes" [$WIN32 && $BITMAP_SAFESEH]
 		$SystemFrameworks				"Carbon;OpenGL;Quartz;Cocoa;IOKit" 
 		$SystemLibraries				"iconv" [$OSXALL]
 		$AdditionalDependencies			"$BASE ws2_32.lib" [$WIN32]
