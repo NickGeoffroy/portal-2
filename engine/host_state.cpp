@@ -622,6 +622,13 @@ void CHostState::State_Run( float frameTime )
 void CHostState::State_GameShutdown()
 {
 	materials->OnDebugEvent( "CHostState::State_GameShutdown" );
+#ifndef DEDICATED
+	// Quit and restart can bypass Host_Disconnect. Drain queued lightmap
+	// builds while their surfaces and the world brush are still alive.
+	if ( !sv.IsDedicated() )
+		Host_AllowQueuedMaterialSystem( false );
+#endif
+
 	if ( serverGameDLL )
 	{
 		Steam3Server().NotifyOfLevelChange();
