@@ -478,7 +478,8 @@ try {
             }
         }
         $sceneMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportscene\.obj$'
-        foreach ($method in 'DrawDisplayListModel','DrawDisplayListModelScreenSpace','SetSurfaceColor','DrawFaceHighlight') {
+        foreach ($method in 'DrawDisplayListModel','DrawDisplayListModelScreenSpace','SetSurfaceColor','DrawFaceHighlight',
+            'DrawDropShadowsSoft') {
             if (!($sceneMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport scene method $method"
             }

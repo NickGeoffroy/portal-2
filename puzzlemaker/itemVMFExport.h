@@ -215,6 +215,7 @@ class CQP2EditorViewport
 	void Draw2DBackdropRadial();
 	void DrawDropShadowsSimple();
 	void DrawDropShadowsHard();
+	void DrawDropShadowsSoft();
 	int HighlightDashPixels( bool );
 	void DrawFaceHighlight( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
 	void DrawBoundingQuadsInner( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );

@@ -233,3 +233,52 @@ void CQP2EditorViewport::DrawDropShadowsHard()
 {
 	if ( IsGeometryEnabled( mainPass ) ) DrawFlatShadows( true );
 }
+
+void CQP2EditorViewport::DrawDropShadowsSoft()
+{
+	if ( !IsGeometryEnabled( mainPass ) ) return;
+	const auto size = g_TestChamber.m_ivChamberSize;
+	const int width = size.x() + 4, height = size.y() + 4;
+	const int levels = size.z() < 8 ? size.z() : 8;
+
+	// Sample one cell beyond each wall. The outer zero ring bounds the corner lookups.
+	CUtlVector<int> columns;
+	columns.SetCount( width * height );
+	for ( int x = 0; x < width; ++x )
+		for ( int y = 0; y < height; ++y )
+		{
+			const bool border = !x || !y || x == width - 1 || y == height - 1;
+			columns[x * height + y] = border ? 0 : ColumnShadow( x - 2, y - 2, levels );
+		}
+
+	glDepthMask( false );
+	glEnable( blend );
+	for ( int layer = 8; layer > 0; --layer )
+	{
+		const float z = float( -1.0 - 0.025 * layer );
+		const int alpha = 18 * layer / 8;
+		auto vertex = [&]( int x, int y ) {
+			// A corner is shaded if any of the four adjacent columns reaches this layer.
+			const int i = x * height + y;
+			const bool shaded = columns[i] >= layer || columns[i - 1] >= layer ||
+				columns[i - height] >= layer || columns[i - height - 1] >= layer;
+			qglColor( QColor( 0, 0, 0, shaded ? alpha : 0 ) );
+			glVertex3f( float( x - 2 ), float( y - 2 ), z );
+		};
+
+		glBegin( quads, ( width - 2 ) * ( height - 2 ) );
+		for ( int x = 1; x < width - 1; ++x )
+			for ( int y = 1; y < height - 1; ++y )
+			{
+				// Alternating the first corner flips the diagonal used to interpolate alpha.
+				if ( !( layer & 1 ) ) vertex( x, y );
+				vertex( x + 1, y );
+				vertex( x + 1, y + 1 );
+				vertex( x, y + 1 );
+				if ( layer & 1 ) vertex( x, y );
+			}
+		glEnd();
+	}
+	glDisable( blend );
+	glDepthMask( true );
+}
