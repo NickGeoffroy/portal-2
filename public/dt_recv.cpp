@@ -373,6 +373,14 @@ RecvProp RecvPropDataTable(
 	ret.SetOffset( offset );
 	ret.m_RecvType = DPT_DataTable;
 	ret.m_Flags = flags;
+#if defined( PORTAL2 ) && defined( _WIN32 )
+	// The retail engine reads a separate receive-side flag for collapsible tables.
+	const int RECVPROP_COLLAPSIBLE = 1 << 20;
+	if ( offset == 0 && varProxy == DataTableRecvProxy_StaticDataTable )
+	{
+		ret.m_Flags |= RECVPROP_COLLAPSIBLE;
+	}
+#endif
 	ret.SetDataTableProxyFn( varProxy );
 	ret.SetDataTable( pTable );
 
