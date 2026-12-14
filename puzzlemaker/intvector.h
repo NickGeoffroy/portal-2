@@ -2,10 +2,45 @@
 
 // The statically linked Win32 editor uses its own Qt-compatible math types.
 // Its transform is row-major, with translation in the last column.
+class Vector;
 class QVector3D
 {
 public:
+	QVector3D() : v{} {}
+	QVector3D( const float ( &values )[3] ) : v{ values[0], values[1], values[2] } {}
+	QVector3D( float x, float y, float z ) : v{ x, y, z } {}
+	QVector3D( const QVector3D &other ) : v{ other.v[0], other.v[1], other.v[2] } {}
+	explicit QVector3D( const Vector & );
+	QVector3D &operator=( const QVector3D &other )
+	{
+		for ( int i = 0; i < 3; ++i ) v[i] = other.v[i];
+		return *this;
+	}
+	float x() const;
+	float y() const;
+	float z() const;
+	void setZ( float );
+	float lengthSquared() const;
+	float length() const;
+	void normalize();
+	QVector3D normalized() const;
+	static float dotProduct( const QVector3D &, const QVector3D & );
+	static QVector3D crossProduct( const QVector3D &, const QVector3D & );
 	float v[3];
+};
+
+const QVector3D operator+( const QVector3D &, const QVector3D & );
+const QVector3D operator-( const QVector3D &, const QVector3D & );
+const QVector3D operator*( const QVector3D &, const float & );
+const QVector3D operator*( const float &, const QVector3D & );
+const QVector3D operator*( const QVector3D &, const QVector3D & );
+
+class QVector4D
+{
+public:
+	QVector4D( float x, float y, float z, float w );
+	QVector3D toVector3D() const;
+	float v[4];
 };
 
 class QMatrix4x4

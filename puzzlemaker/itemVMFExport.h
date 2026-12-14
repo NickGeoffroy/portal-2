@@ -127,11 +127,16 @@ enum GeometryTypeFlag_t : int;
 struct Camera_t
 {
 	void MovePivot( const QVector3D & );
-	unsigned char pivotState[112];
+	void Update();
+	void Update( const QVector3D &, float, float, float, float, float, float, float, int, int );
+	QVector3D pivot;
+	float distance, pitch, yaw, fovX, fovY, nearPlane, farPlane;
+	int width, height;
+	QMatrix4x4 viewMatrix;
 	QVector3D position;
 	float cameraX, cameraY, cameraVertical;
 	QVector3D cameraRight, cameraUp;
-	unsigned char projection[4];
+	float pixelScale;
 	Plane_t clipPlanes[5];
 };
 
@@ -150,6 +155,41 @@ class CQP2EditorViewport
 	void SetDirectionalCursor( const IntVector3D & );
 	void SetExtrudeCursor();
 	QVector<QCursor> &Cursors();
+
+	void DragOrbitStart( bool background );
+	void DragOrbitUpdate( const QVector2D & );
+	void DragOrbitEnd();
+	void DragPanStart();
+	void DragPanUpdate( const QVector2D & );
+	void DragPanEnd();
+	void DragZoomStart();
+	void DragZoomUpdate( const QVector2D & );
+	void DragZoomEnd();
+	void EndViewDrag( int );
+	void Pan( float, float );
+	void ConstrainPan();
+	void GetMaxPanningDistance( float &, float & );
+	void ConstrainZoom();
+	void SetZoomScale( float );
+	float GetZoomFactor();
+	void NudgeViewUp();
+	void NudgeViewDown();
+	void NudgeViewLeft();
+	void NudgeViewRight();
+	void NudgeViewIn();
+	void NudgeViewOut();
+	void NudgeViewOrbitUp();
+	void NudgeViewOrbitDown();
+	void NudgeViewOrbitLeft();
+	void NudgeViewOrbitRight();
+	bool InitKineticFlick();
+	void ZeroKineticMotion();
+	void ApplyKineticFlickDecay( float, float, QVector2D & );
+	void UpdateAnimatedMotion();
+	void ApplyMainCameraMatrix();
+	void ApplyShadowCameraMatrix();
+	bool GetShadowMapParams( QMatrix4x4 &, QVector3D &, QVector3D &, QVector3D &, QVector3D &,
+		float &, float &, float &, QColor & );
 
 protected:
 	// Ordered as in the Win32 viewport vtable.
@@ -178,6 +218,10 @@ public:
 	CQP2EditorViewport() = default;
 	explicit CQP2EditorViewport( QWidget * );
 	void FrameUpdate();
+	float GetZoomRatio();
+	void ViewReset();
+	void ResetMainCameraPivot();
+	void MoveMainCameraPivot( const QVector3D & );
 	void ResetTestChamber();
 	void Reset();
 	bool CancelCurrentAction();
@@ -219,11 +263,11 @@ public:
 	void DrawDisplayListModel( ModelHandle_t, const QColor &, const QVector3D &, const IntVector3D &,
 		unsigned, unsigned, int, float );
 	int m_widgetWidth, m_widgetHeight;
-	unsigned char cameraSettings[8];
+	float m_cameraYaw, m_cameraPitch;
 	float cameraDistance, minCameraDistance, maxCameraDistance;
-	unsigned char camera[4];
+	float m_zoomScale;
 	Camera_t m_camera;
-	unsigned char interaction[244];
+	Camera_t m_shadowCamera;
 	Camera_t *m_currentCamera;
 	unsigned char viewFlags[8];
 	Camera_t *GetCurrentCamera();
@@ -231,11 +275,15 @@ public:
 	float ComputePixelWidthAtPoint( const QVector3D &, bool );
 	unsigned m_iEnabledGeometryTypes;
 	ViewportViewState_t m_nViewState;
-	unsigned char controls[4];
+	int m_dragState;
 	int m_nHoverState;
 	unsigned char hoverFlags[2];
 	bool m_bShowBackfaces, m_bExtrudeModifier;
-	unsigned char controlState[112];
+	unsigned char controlState[24];
+	QVector2D m_dragDelta, m_orbitVelocity, m_panVelocity, m_zoomVelocity;
+	float m_targetYaw, m_targetPitch, m_targetDistance;
+	bool m_easingOrbit;
+	unsigned char motionState[43];
 	// The Win32 constructor owns the two grid vectors, resource maps and UI.
 	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;
@@ -254,12 +302,17 @@ public:
 	bool m_fullOutline;
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
-	unsigned char inputState[41];
+	unsigned char inputState[29];
+	float m_animationAngle, m_pulse;
+	bool m_pulseFalling;
+	unsigned char animationState[3];
 	alignas(4) unsigned char uiStorage[0x5b8];
 	int m_lastWidth, m_lastHeight;
 	int GetTextureCount() const;
 	int m_nCurWidth, m_nCurHeight;
-	unsigned char pickingState[24];
+	unsigned char pickingMode;
+	bool m_updateUI;
+	unsigned char pickingState[22];
 	IntVector3D m_extrusionDirection;
 	unsigned char extrusionState[68];
 	CEditorItemBase *m_pHoveringItem;
@@ -275,7 +328,7 @@ enum ViewportOperationState_t
 	OPRT_READY = 0, VWPT_PRESS_PIECE = 9, VWPT_PRESS_PIECE_LOCK = 10,
 	VWPT_PRESS_ORBIT = 13, VWPT_PRESS_PAN, VWPT_PRESS_ZOOM, VWPT_PALETTE_SUPPRESSED = 18
 };
-extern ViewportOperationState_t g_nOpState;
+extern ViewportOperationState_t g_nOpState, g_nOpState_BeforeView;
 QVector3D GetCenterOnPlane( const IntVector3D &pos, const IntVector3D &normal );
 
 // Win32 views of the item factory and editor. The original objects own

@@ -839,35 +839,6 @@ L127_1e:
     popl %ebp
     retl $0x10
 
-.section .text,"xr",discard,"??0QVector3D@@QAE@XZ"
-.p2align 4
-.def "??0QVector3D@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QVector3D@@QAE@XZ"
-"??0QVector3D@@QAE@XZ":
-    xorps %xmm0, %xmm0
-    movl %ecx, %eax
-    movss %xmm0, (%eax)
-    movss %xmm0, 4(%eax)
-    movss %xmm0, 8(%eax)
-    retl
-
-.section .text,"xr",discard,"??0QVector3D@@QAE@MMM@Z"
-.p2align 4
-.def "??0QVector3D@@QAE@MMM@Z"; .scl 2; .type 32; .endef
-.globl "??0QVector3D@@QAE@MMM@Z"
-"??0QVector3D@@QAE@MMM@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movss 8(%ebp), %xmm0
-    movl %ecx, %eax
-    movss %xmm0, (%eax)
-    movss 0xc(%ebp), %xmm0
-    movss %xmm0, 4(%eax)
-    movss 0x10(%ebp), %xmm0
-    movss %xmm0, 8(%eax)
-    popl %ebp
-    retl $0xc
-
 .section .text,"xr",discard,"??DVector@@QBE?AV0@M@Z"
 .p2align 4
 .def "??DVector@@QBE?AV0@M@Z"; .scl 2; .type 32; .endef
@@ -888,30 +859,6 @@ L127_1e:
     movss %xmm1, 8(%eax)
     popl %ebp
     retl $8
-
-.section .text,"xr",discard,"?x@QVector3D@@QBEMXZ"
-.p2align 4
-.def "?x@QVector3D@@QBEMXZ"; .scl 2; .type 32; .endef
-.globl "?x@QVector3D@@QBEMXZ"
-"?x@QVector3D@@QBEMXZ":
-    flds (%ecx)
-    retl
-
-.section .text,"xr",discard,"?y@QVector3D@@QBEMXZ"
-.p2align 4
-.def "?y@QVector3D@@QBEMXZ"; .scl 2; .type 32; .endef
-.globl "?y@QVector3D@@QBEMXZ"
-"?y@QVector3D@@QBEMXZ":
-    flds 4(%ecx)
-    retl
-
-.section .text,"xr",discard,"?z@QVector3D@@QBEMXZ"
-.p2align 4
-.def "?z@QVector3D@@QBEMXZ"; .scl 2; .type 32; .endef
-.globl "?z@QVector3D@@QBEMXZ"
-"?z@QVector3D@@QBEMXZ":
-    flds 8(%ecx)
-    retl
 
 .section .rdata,"dr",discard,"__real@3b808081"
 .p2align 2

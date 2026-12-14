@@ -11,7 +11,25 @@ public:
 	explicit QString( const char *s ) : CUtlString( s ) {}
 };
 
-class QVector2D { public: float v[2]; };
+class QVector2D
+{
+public:
+	QVector2D() : v{} {}
+	QVector2D( const float ( &values )[2] ) : v{ values[0], values[1] } {}
+	QVector2D( float x, float y ) : v{ x, y } {}
+	QVector2D &operator=( const QVector2D &other )
+	{
+		v[0] = other.v[0];
+		v[1] = other.v[1];
+		return *this;
+	}
+	float x() const;
+	float y() const;
+	void setX( float );
+	void setY( float );
+	float length() const;
+	float v[2];
+};
 
 enum Orientation_t
 {

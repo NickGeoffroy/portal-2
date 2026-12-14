@@ -288,6 +288,18 @@ def startup_symbol(name, key):
     return re.match(r"(?:\?\?[04]|\?\w+@)QColor@@", key)
 
 
+def vector_symbol(key):
+    return re.match(r"(?:\?\?[04]|\?\w+@)QVector[234]D@@|\?\?[DGH]@YA\?BVQVector3D@@", key)
+
+
+def camera_symbol(key):
+    return re.match(
+        r"\?(?:MovePivot@Camera_t@@|Update@Camera_t@@QAEXABVQVector3D@@|(?:"
+        r"Constrain(?:Pan|Zoom)|Pan|GetMaxPanningDistance|"
+        r"(?:Move|Reset)MainCameraPivot|ViewReset|GetZoomRatio|GetZoomFactor|SetZoomScale"
+        r")@CQP2EditorViewport@@)", key)
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -312,6 +324,14 @@ def compare(name):
     startup = {k for k in old.public() if startup_symbol(name, k)}
     assert len(startup) == {"puzzlemaker_internal": 9, "viewport": 80, "datamodel": 6}[name]
     owners["viewportinit.obj"] = startup
+    vectors = {k for k in old.public() if vector_symbol(k)}
+    vectors = {k for k in vectors if not k.startswith(("??0QVector2D@@", "??4QVector2D@@"))}
+    assert len(vectors) == {"puzzlemaker_internal": 5, "viewport": 27, "datamodel": 13}[name]
+    if name == "viewport":
+        cameras = {k for k in old.public() if camera_symbol(k)}
+        assert len(cameras) == 12
+        owners["viewportcamera.obj"] = cameras
+    owners["editorvectors.obj"] = vectors
     moved = statics.copy()
     for owner, keys in owners.items():
         obj = Object(owner)
