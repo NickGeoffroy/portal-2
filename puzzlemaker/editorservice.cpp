@@ -136,3 +136,34 @@ void CPuzzleMaker::QueueKeyEvent( int type, ButtonCode_t code )
 	if ( m_inputEnabled )
 		m_events.PushItem( new QKeyEvent( QEvent::Type( type ), key, modifiers, false ) );
 }
+
+void CPuzzleMaker::QueueMouseEvent( int type, ButtonCode_t code )
+{
+	if ( type != QEvent::MouseMove )
+	{
+		int x, y;
+		g_pVGuiInput->GetCursorPos( x, y );
+		// The client cursor callback queues a move before the button event.
+		if ( x != m_cursorX || y != m_cursorY )
+			g_pPuzzleMaker->OnCursorMoved( x, y );
+	}
+
+	Qt::MouseButtons button;
+	switch ( code )
+	{
+	case BUTTON_CODE_NONE: button = Qt::NoButton; break;
+	case MOUSE_LEFT: button = Qt::LeftButton; break;
+	case MOUSE_MIDDLE: button = Qt::MiddleButton; break;
+	case MOUSE_RIGHT: button = Qt::RightButton; break;
+	default: return;
+	}
+
+	int down = Qt::NoButton;
+	if ( g_pVGuiInput->IsMouseDown( MOUSE_LEFT ) ) down |= Qt::LeftButton;
+	if ( g_pVGuiInput->IsMouseDown( MOUSE_MIDDLE ) ) down |= Qt::MiddleButton;
+	if ( g_pVGuiInput->IsMouseDown( MOUSE_RIGHT ) ) down |= Qt::RightButton;
+	const auto modifiers = Qt::KeyboardModifiers( GetKeyboardModifiers() );
+	const QPoint position = { m_cursorX, m_cursorY };
+	m_events.PushItem( new QMouseEvent( QEvent::Type( type ), position, button,
+		Qt::MouseButtons( down ), modifiers ) );
+}

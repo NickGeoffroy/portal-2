@@ -504,6 +504,7 @@ private:
 	void ProcessQtEventQueue();
 	int GetKeyboardModifiers();
 	void QueueKeyEvent( int type, ButtonCode_t code );
+	void QueueMouseEvent( int type, ButtonCode_t code );
 
 	// The Win32 service constructor and IPuzzleMaker vtable remain in assembly.
 	void *m_dispatch;

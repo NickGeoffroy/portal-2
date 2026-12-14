@@ -390,7 +390,8 @@ try {
             }
         }
         $serviceMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorservice\.obj$'
-        foreach ($method in 'GetMainWindow','UpdateQProcesses','ProcessQtEventQueue','GetKeyboardModifiers','QueueKeyEvent') {
+        foreach ($method in 'GetMainWindow','UpdateQProcesses','ProcessQtEventQueue','GetKeyboardModifiers',
+            'QueueKeyEvent','QueueMouseEvent') {
             if (!($serviceMap | Where-Object { $_.Line.Contains(" ?$method@CPuzzleMaker@@") })) {
                 throw "Missing linked C++ editor service method $method"
             }

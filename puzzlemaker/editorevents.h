@@ -32,3 +32,26 @@ public:
 	QKeyEvent( Type, Qt::Key, Qt::KeyboardModifiers, bool );
 	Qt::Key m_key;
 };
+
+namespace Qt
+{
+	enum MouseButtons { NoButton = 0, LeftButton = 1, RightButton = 2, MiddleButton = 4 };
+}
+
+class QPoint
+{
+public:
+	int x, y;
+};
+
+class QMouseEvent : public QInputEvent
+{
+public:
+	QMouseEvent( Type, const QPoint &, Qt::MouseButtons, Qt::MouseButtons, Qt::KeyboardModifiers );
+	QPoint m_position;
+	Qt::MouseButtons m_button, m_buttons;
+};
+
+static_assert( sizeof( QKeyEvent ) == 16 && offsetof( QKeyEvent, m_key ) == 12 &&
+	sizeof( QMouseEvent ) == 28 && offsetof( QMouseEvent, m_position ) == 12 &&
+	offsetof( QMouseEvent, m_button ) == 20, "Win32 event payload layout" );

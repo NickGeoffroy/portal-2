@@ -184,6 +184,7 @@ SERVICE_METHODS = {
     "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ",
     "?ProcessQtEventQueue@CPuzzleMaker@@AAEXXZ",
     "?QueueKeyEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",
+    "?QueueMouseEvent@CPuzzleMaker@@AAEXHW4ButtonCode_t@@@Z",
     "?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ",
 }
 
