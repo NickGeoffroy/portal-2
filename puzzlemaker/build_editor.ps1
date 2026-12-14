@@ -370,8 +370,8 @@ try {
             if ($linkText -notmatch $pattern) { throw "Missing $option" }
             $linkText = $linkText -replace $pattern, ($option + '"' + $work + '\client.' + $pair.Value + '"')
         }
-        $pattern = '(?im)^\.\.\\\.\.\\lib\\common\\puzzlemaker_lib\.lib\r?$'
-        if ($linkText -notmatch $pattern) { throw 'Cannot identify Puzzle Maker input' }
+        $pattern = '(?im)^(?:\.\.\\\.\.\\lib\\common\\puzzlemaker_lib\.lib|"[^"]+\\lib\\puzzlemaker_lib\.lib")(?=\r?$)'
+        if ([regex]::Matches($linkText, $pattern).Count -ne 1) { throw 'Cannot identify Puzzle Maker input' }
         $linkText = $linkText -replace $pattern, ('"' + $candidate + '"')
         Set-Content client.rsp $linkText -Encoding ASCII
         Set-Location "$root\game\client"
