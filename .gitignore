@@ -1,0 +1,14 @@
+# VPC-generated projects and build markers
+*.vpc.sentinel
+*.vcxproj.vpc_crc
+/bitmap/test.vcxproj
+/bitmap/test.vcxproj.filters
+/vguimatsurface/test.vcxproj
+/vguimatsurface/test.vcxproj.filters
+/responserules/runtime/responserules_runtime.vcxproj
+/responserules/runtime/responserules_runtime.vcxproj.filters
+
+# Local linker output and map compiler scratch files
+/lib/public/unitlib.exp
+/portal2-scratch-tests/catapult_eric_1.vmf
+/portal2-scratch-tests/vbsp.log
