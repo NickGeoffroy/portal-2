@@ -7,14 +7,15 @@
 
 See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
 and `build_all.bat`. The default build produces 41 DLLs, seven executables
-and 35 static libraries. With the sibling Source Engine checkout and
+and 36 static libraries. With the sibling Source Engine checkout and
 MFC installed, `build_all.bat --with-physics --with-mfc` also builds
 VPhysics, the file dialog and six more static libraries.
-Each run lists its outputs and precompiled inputs in a CSV file. The
-[library inventory](devtools/win32/README.md#library-inventory) covers the three
-remaining precompiled inputs and four generated DLL import libraries.
-Running the game also requires a Portal 2
-installation with the game data and runtime dependencies.
+Each run lists its outputs and hashes in `Build inventory.csv`. The Win32
+manifests no longer link any precompiled repository libraries. The
+[library inventory](devtools/win32/README.md#library-inventory) explains
+how the build supplies those dependencies. Playing requires the game data
+and runtime DLLs from a Portal 2 installation, plus the 32-bit DirectX
+helper `D3DX9_43.dll`.
 
 ## Original archive notes
 

@@ -7,12 +7,12 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 41 DLLs, seven executables and 35 static libraries.
+The default build creates 41 DLLs, seven executables and 36 static libraries.
 These include both matchmaking base libraries and both Game Coordinator
-SDK variants. Some dependencies still come from precompiled libraries in
-the repository. The command leaves the installed game untouched. It builds
+SDK variants. The command leaves the installed game untouched. It builds
 `portal2.exe` and `launcher.dll`. Playing also requires the game data and
-runtime dependencies from a Portal 2 installation.
+runtime dependencies from a Portal 2 installation and the 32-bit DirectX
+helper `D3DX9_43.dll`.
 
 | Output directory | Targets |
 | --- | --- |
@@ -31,9 +31,10 @@ runtime dependencies from a Portal 2 installation.
 
 ## Library inventory
 
-The full build with both options produces 41 static libraries and 51 import
-libraries. The table accounts for 32 previously precompiled inputs that now
-come from the same build as their consumers.
+The full build with both options produces 42 static libraries and 52 import
+libraries. The Win32 manifests now use zero precompiled repository libraries.
+The table accounts for 35 of the 45 original archives. The other ten are
+covered below. These counts exclude compiler and system libraries.
 
 | How the build supplies the library | Count | Library names |
 | --- | ---: | --- |
@@ -41,10 +42,11 @@ come from the same build as their consumers.
 | Compiles game and rendering sources | 8 | blobulator, bonesetup, choreoobjects, meshutils, particles, raytrace, shaderlib, videocfg |
 | Compiles UI sources | 3 | matsys_controls, vgui_controls, vgui_surfacelib |
 | Compiles tool and serialization sources | 3 | fgdlib, lzma, libprotobuf |
-| Compiles compression and image libraries | 2 | zlib, libpng |
+| Compiles compression and image code | 3 | zlib, libpng, ati_compress_mt_vc8 (implemented in bitmap) |
+| Compiles the TrackIR client wrapper | 1 | npsclient |
 | Reuses existing source recipes across consumers | 3 | dmxloader, jpeglib, vtf |
 | Links DLLs first to generate import libraries | 2 | tier0, vstdlib |
-| Generates import libraries from the required external DLL symbols | 4 | d3d9, binkw32, mss32, steam_api |
+| Generates import libraries from the required external DLL symbols | 5 | d3d9, d3dx9_43, binkw32, mss32, steam_api |
 
 VBSP and BSPPack no longer list libmad. Neither Win32 tool pulled any
 objects from that archive. Both produced identical executable code sections
@@ -57,15 +59,18 @@ The engine now instantiates its three DirectSound identifiers from the DirectX
 SDK header in `dsound_guids.cpp`, replacing `dxguid.lib`. The identifiers match
 the values in the original build. The engine still loads `dsound.dll` at runtime.
 
-Three precompiled repository libraries remain. Removing any one of them
-causes unresolved symbols in at least one product. This count excludes
-compiler tools, Windows system libraries and files loaded at runtime.
+### Replacement behavior
 
-| Library | Kind | Products that need it at link time |
-| --- | --- | --- |
-| `d3dx9.lib` | Direct3D utility code | shaderapidx9 |
-| `ati_compress_mt_vc8.lib` | Texture compression code embedded in bitmap.lib | client, engine, materialsystem, shaderapidx9, vbsp, vguimatsurface, vrad_dll, vtex_dll |
-| `npsclient.lib` | TrackIR client code | client |
+- `bitmap/texture_compressor.cpp` implements the subset of the ATI compression
+  API used by the Win32 bitmap library. It encodes DXT1 (including one-bit
+  alpha), DXT3, DXT5, ATI1N, ATI2N and ATI2N_DXT5. Recompressed textures
+  can differ from the original encoder's output. Existing assets stay intact.
+- `game/client/npsclient.cpp` supplies the three TrackIR wrapper functions.
+  Head tracking still requires NaturalPoint's registered 32-bit `NPClient.dll`.
+  The driver is optional for normal play.
+- `shaderapidx9.dll` now calls the installed 32-bit `D3DX9_43.dll` for math and
+  shader compilation in place of the old `d3dx9.lib`. Install the legacy
+  DirectX runtime on the target PC if this helper is missing.
 
 For exact paths, consumers and SHA-256 hashes, see [Checking the inventory](#checking-the-inventory).
 
@@ -79,13 +84,14 @@ game. The original DLLs still provide the implementations at runtime.
 | Runtime DLL | Required exports | Consumers |
 | --- | ---: | --- |
 | `d3d9.dll` | 2 | shaderapidx9 |
+| `D3DX9_43.dll` | 13 | shaderapidx9 |
 | `binkw32.dll` | 19 | valve_avi |
 | `mss32.dll` | 6 | vaudio_miles |
 | `steam_api.dll` | 24 | engine, server, client, inputsystem, launcher, serverbrowser, dedicated, matchmaking |
 
 Use the optional verification step to check the required names and architecture
-before compiling. Point it at the game's `bin` directory. Direct3D comes from
-Windows' x86 system directory. The check reads export tables with `dumpbin`
+before compiling. Point it at the game's `bin` directory. The check looks for
+both Direct3D DLLs in the Windows x86 system directory. It reads export tables with `dumpbin`
 without loading or changing the DLLs. Only selected dependencies are checked.
 
 ```powershell
@@ -110,7 +116,9 @@ specific trusted local build from this checkout.
 python -B devtools\win32\audit_libraries.py
 ```
 
-The audit verifies the precompiled input hashes, then relinks each consumer
+With no precompiled inputs the audit writes a header-only `Library usage.csv`
+and skips the relinks. For builds that still have such inputs the audit
+verifies their hashes, then relinks each consumer
 with one input omitted at a time. For an embedded input it first rebuilds
 the containing archive. The reference and trial links both use reproducible
 mode with debug output disabled. The audit keeps its files and
@@ -276,17 +284,21 @@ python -B devtools\win32\test_inventory.py
 python -B devtools\win32\test_modules.py
 ```
 
-The module tests compile three small programs in the latest full build directory.
+The module tests compile six small programs in the latest full build directory.
 Use `--codecs-only` to check streaming compression, CRC-32 and an RGBA PNG
 round trip without the game or Steam. This also works with a partial client build.
 Use `--run <directory>` to select another full build. The tests copy
 `C:\Portal2\bin\steam_api.dll` into their working directory to load the
 client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
-They check the names imported by the linked products against the four external
+They check the names imported by the linked products against the five external
 DLL manifests, check player counts and event delivery in both matchmaking DLLs, load
 the Game Coordinator interface twice and exercise the SDK's JSON handling.
 They also check a generated Protobuf message's descriptor, binary serialization
 and handling of truncated data using the newly compiled runtime.
+The graphics tests decode compressed blocks to check colors, alpha and normal
+channel order, exercise Direct3D math and compile a pixel shader. The TrackIR
+test simulates a driver to check setup, data transfer and cleanup. Testing
+physical tracking requires a device.
 These checks run locally without joining a match or contacting a live coordinator.
 
 ## Checking the inventory
