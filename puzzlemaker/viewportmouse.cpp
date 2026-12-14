@@ -448,3 +448,29 @@ void CQP2EditorViewport::CreateConnectionPickTargetEnd( const QPoint &mouse )
 	g_ItemManager.EndConnectingItems( m_connectionSource, target );
 	if ( target ) g_TestChamber.AddConnection( m_connectionSource, target, CONNECTION_STANDARD );
 }
+
+bool CQP2EditorViewport::IsItemBeingCreated() const
+{
+	const auto *item = g_ItemManager.GetSelectedItem();
+	return item && !item->m_droppedIn;
+}
+
+void CQP2EditorViewport::StartItemDragCreation( int x, int y, int index, int subType )
+{
+	m_previewIndex = index;
+	m_previewSubType = subType;
+	g_nOpState = VWPT_CREATE_ITEM;
+	UpdateItemDragCreation( x, y );
+	m_uiPressed = false;
+}
+
+void CQP2EditorViewport::CommitItemDragCreation()
+{
+	m_previewModel = {};
+	m_previewIndex = m_previewSubType = -1;
+	if ( g_nOpState == VWPT_PRESS_PIECE || g_nOpState == VWPT_PRESS_PIECE_LOCK )
+	{
+		g_nOpState = OPRT_READY;
+		if ( auto *item = g_ItemManager.GetSelectedItem() ) item->OnMoveEnd();
+	}
+}

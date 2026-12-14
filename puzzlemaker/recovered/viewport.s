@@ -3681,36 +3681,6 @@ L496_1c5:
 "__real@41100000":
     .byte 0x00, 0x00, 0x10, 0x41
 
-.section .text,"xr",one_only,"?CommitItemDragCreation@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?CommitItemDragCreation@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?CommitItemDragCreation@CQP2EditorViewport@@AAEXXZ"
-"?CommitItemDragCreation@CQP2EditorViewport@@AAEXXZ":
-    movl "local_110__NullModelHandle"+8, %eax
-    movq "local_110__NullModelHandle", %xmm0
-    movq %xmm0, 0x3d0(%ecx)
-    movl %eax, 0x3d8(%ecx)
-    orl $0xffffffff, %eax
-    movl %eax, 0x3dc(%ecx)
-    movl %eax, 0x3cc(%ecx)
-    movl "?g_nOpState@@3W4ViewportOperationState_t@@A", %eax
-    cmpl $9, %eax
-    je L510_39
-    cmpl $0xa, %eax
-    jne L510_5a
-L510_39:
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    movl $0, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    calll "?GetSelectedItem@CEditorItemFactory@@QAEPAVCEditorItemBase@@XZ"
-    testl %eax, %eax
-    je L510_5a
-    movl (%eax), %edx
-    movl %eax, %ecx
-    movl 0x5c(%edx), %eax
-    jmpl *%eax
-L510_5a:
-    retl
-
 .section .text,"xr",discard,"??0CaratData_t@@QAE@ABU0@@Z"
 .p2align 4
 .def "??0CaratData_t@@QAE@ABU0@@Z"; .scl 2; .type 32; .endef
@@ -3839,23 +3809,6 @@ L536_fc:
     popl %esi
     xorb %al, %al
     popl %ebx
-    retl
-
-.section .text,"xr",one_only,"?IsItemBeingCreated@CQP2EditorViewport@@QBE_NXZ"
-.p2align 4
-.def "?IsItemBeingCreated@CQP2EditorViewport@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsItemBeingCreated@CQP2EditorViewport@@QBE_NXZ"
-"?IsItemBeingCreated@CQP2EditorViewport@@QBE_NXZ":
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    calll "?GetSelectedItem@CEditorItemFactory@@QAEPAVCEditorItemBase@@XZ"
-    testl %eax, %eax
-    je L538_1a
-    cmpb $0, 0x1f8(%eax)
-    jne L538_1a
-    movb $1, %al
-    retl
-L538_1a:
-    xorb %al, %al
     retl
 
 .section .rdata,"dr",discard,"__real@43610000"
@@ -24147,31 +24100,6 @@ Lcopy_duplicate_done:
 L1934_99:
     popl %esi
     retl
-
-.section .text,"xr",one_only,"?StartItemDragCreation@CQP2EditorViewport@@QAEXHHHH@Z"
-.p2align 4
-.def "?StartItemDragCreation@CQP2EditorViewport@@QAEXHHHH@Z"; .scl 2; .type 32; .endef
-.globl "?StartItemDragCreation@CQP2EditorViewport@@QAEXHHHH@Z"
-"?StartItemDragCreation@CQP2EditorViewport@@QAEXHHHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x10(%ebp), %eax
-    movl 0xc(%ebp), %edx
-    pushl %esi
-    movl %ecx, %esi
-    movl 0x14(%ebp), %ecx
-    movl %eax, 0x3dc(%esi)
-    movl 8(%ebp), %eax
-    movl %ecx, 0x3cc(%esi)
-    pushl %edx
-    pushl %eax
-    movl %esi, %ecx
-    movl $6, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    calll "?UpdateItemDragCreation@CQP2EditorViewport@@AAEXHH@Z"
-    movb $0, 0x9b4(%esi)
-    popl %esi
-    popl %ebp
-    retl $0x10
 
 .section .text,"xr",one_only,"?MousePressLMB@CQP2EditorViewport@@MAEXPAVQMouseEvent@@@Z"
 .p2align 4
