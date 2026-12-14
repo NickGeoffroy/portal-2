@@ -500,6 +500,7 @@ public:
 
 private:
 	bool UpdateQProcesses();
+	void ProcessQtEventQueue();
 
 	// The Win32 service constructor and IPuzzleMaker vtable remain in assembly.
 	void *m_dispatch;

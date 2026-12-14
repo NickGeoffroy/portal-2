@@ -181,6 +181,7 @@ WINDOW_HELPERS = {
 
 SERVICE_METHODS = {
     "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ",
+    "?ProcessQtEventQueue@CPuzzleMaker@@AAEXXZ",
     "?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ",
 }
 

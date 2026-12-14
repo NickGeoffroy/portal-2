@@ -1,5 +1,5 @@
 #include "editorclient.h"
-#include "itemVMFExport.h"
+#include "editorevents.h"
 #include "editorprocess.h"
 
 CQP2EditorMainWindow *CPuzzleMaker::GetMainWindow()
@@ -37,4 +37,25 @@ bool CPuzzleMaker::UpdateQProcesses()
 
 	return Running( m_window->m_vbsp ) || Running( m_window->m_vvis ) ||
 		Running( m_window->m_vrad ) || Running( m_window->m_publish );
+}
+
+void CPuzzleMaker::ProcessQtEventQueue()
+{
+	CUtlVector<IQEvent *> deferred;
+	IQEvent *event;
+	while ( m_events.PopItem( &event ) )
+	{
+		if ( event->IsReady() )
+		{
+			event->Process();
+			// The Win32 queue releases the storage directly. Its two-slot
+			// IQEvent interface has no virtual destructor.
+			::operator delete( event );
+		}
+		else
+			deferred.AddToTail( event );
+	}
+	// Keep the order of deferred events without polling them repeatedly.
+	for ( int i = 0; i < deferred.Count(); ++i )
+		m_events.PushItem( deferred[i] );
 }
