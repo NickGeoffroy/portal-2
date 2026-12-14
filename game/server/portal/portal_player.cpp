@@ -3092,6 +3092,7 @@ bool CPortal_Player::ClientCommand( const CCommand &args )
 		// clear out any outstanding UI for both players
 		ClearClientUI();
 		engine->ChangeLevel( gpGlobals->mapname.ToCStr(), NULL );
+		return true;
 	}
 	else if ( FStrEq( pcmd, "mp_select_level" ) )
 	{
@@ -3118,6 +3119,7 @@ bool CPortal_Player::ClientCommand( const CCommand &args )
 		// clear out any outstanding UI for both players
 		ClearClientUI();
 		engine->ChangeLevel( gpGlobals->mapname.ToCStr(), NULL );
+		return true;
 	}
 	else if ( FStrEq( pcmd, "erase_mp_progress" ) )
 	{
