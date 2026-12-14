@@ -182,6 +182,7 @@ class CQP2EditorViewport
 	void CommitItemDragCreation();
 	void UpdateItemDragCreation( int, int );
 	bool PlaceItemLandOnSurface();
+	bool PlacePaletteItem( int index, bool lock );
 	void DragCatapultHandle( const QPoint & );
 	bool CloseMenus();
 	bool CancelForViewPress();
@@ -363,6 +364,7 @@ public:
 	bool IsItemBeingCreated() const;
 	void ReviseItemMoveInProgressToCopy();
 	void ReviseItemCopyInProgressToStampCopy();
+	void PlaceItemForHotKey( int );
 	void PlaceItemAtMouseCursor( int index, int subType );
 	void StartItemDragCreation( int x, int y, int index, int subType );
 	void Draw2DTexturedQuad( int, int, int, int, unsigned, QColor );
@@ -429,7 +431,7 @@ public:
 	unsigned char outlineSettings[11];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
 	bool m_visibleSelection;
-	unsigned char inputState[4];
+	int m_placementIndex;
 	bool m_stampCopy, m_duplicatePending;
 	unsigned char copyState[2];
 	int m_previewSubType;

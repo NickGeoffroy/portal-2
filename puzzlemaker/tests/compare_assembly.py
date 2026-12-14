@@ -348,6 +348,7 @@ def compare(name):
             "CloseMenus", "CancelPendingActions", "CancelCurrentAction", "KeyAction_OpenContextMenu", "MouseReleaseRMB",
             "ConnectSelectedTo", "CreateConnectionPickTargetEnd", "IsItemBeingCreated", "StartItemDragCreation", "CommitItemDragCreation",
             "MousePressLMB", "MouseReleaseLMB",
+            "PlaceItemForHotKey", "PlaceItemAtMouseCursor", "PlaceItemLandOnSurface",
         }
         mouse = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in mouse_methods}

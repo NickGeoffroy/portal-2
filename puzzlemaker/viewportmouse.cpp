@@ -15,6 +15,7 @@
 static_assert( offsetof( CQP2EditorViewport, m_pressX ) == 0x22c &&
 	offsetof( CQP2EditorViewport, m_freeMouseX ) == 0x23c &&
 	offsetof( CQP2EditorViewport, m_pickTimer ) == 0x27c &&
+	offsetof( CQP2EditorViewport, m_placementIndex ) == 0x3c4 &&
 	offsetof( CQP2EditorViewport, m_previewModel ) == 0x3d0 &&
 	offsetof( CQP2EditorViewport, m_uiPressed ) == 0x9b4 &&
 	offsetof( CQP2EditorViewport, m_menuOpen ) == 0x9b6 &&
@@ -454,6 +455,47 @@ bool CQP2EditorViewport::IsItemBeingCreated() const
 {
 	const auto *item = g_ItemManager.GetSelectedItem();
 	return item && !item->m_droppedIn;
+}
+
+void CQP2EditorViewport::PlaceItemForHotKey( int )
+{
+}
+
+void CQP2EditorViewport::PlaceItemAtMouseCursor( int index, int subType )
+{
+	g_nOpState = VWPT_PALETTE_SUPPRESSED;
+	m_previewModel = g_ItemManager.GetModelHandleFromIndex( index, subType );
+	g_PuzzleMaker.SetMouseCursor( 3 );
+	m_previewSubType = subType;
+	m_placementIndex = index;
+}
+
+bool CQP2EditorViewport::PlaceItemLandOnSurface()
+{
+	return PlacePaletteItem( m_placementIndex, true );
+}
+
+bool CQP2EditorViewport::PlacePaletteItem( int index, bool lock )
+{
+	const auto &hit = g_TestChamber.m_carat.GetCurrentCarat();
+	const auto &cell = hit.m_ivVoxelPos;
+	const auto normal = FaceNormal( hit.m_planeSide );
+	if ( g_ItemManager.GetFirstItemAt( cell, normal ) ) return false;
+
+	m_previewModel = {};
+	auto *item = g_ItemManager.CreateItemFromPalette( index, m_previewSubType, cell );
+	if ( !item ) return false;
+	item->SetGroupValidPos( cell, normal );
+	// Click placement finalizes the pose immediately. A drag can still move it.
+	if ( lock )
+		item->OnMoved( item->GetVoxelPos(), item->GetLocalPos(), item->GetAngles(),
+			item->GetVoxelPos(), item->GetLocalPos(), item->GetAngles() );
+
+	auto *action = new CAddObject( true, item );
+	g_ItemManager.SetSelectedItem( item );
+	CActionFactory::Get()->AddAction( action );
+	g_nOpState = lock ? VWPT_PRESS_PIECE_LOCK : VWPT_PRESS_PIECE;
+	return true;
 }
 
 void CQP2EditorViewport::StartItemDragCreation( int x, int y, int index, int subType )
