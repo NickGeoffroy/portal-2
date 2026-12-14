@@ -57,7 +57,7 @@ private:
 		S32 offset				// If not -1, application should seek to this point in stream
 		);
 
-	void			FigureOutFrameSizes();
+	bool			FigureOutFrameSizes();
 	
 
 private:
@@ -123,7 +123,7 @@ bool FrameEncoder_Miles::Init(int quality, int &rawFrameSize, int &encodedFrameS
 
 
 	// This tells what protocol we're using.
-	C8 suffix[128] = ".v12"; // (.v12, .v24, .v29, or .raw)
+	char suffix[128] = ".v12"; // (.v12, .v24, .v29, or .raw)
 
 	// encoder converts from RAW to v12
 	if ( !m_Encoder.Init( (void *)this, ".RAW", suffix, &FrameEncoder_Miles::EncodeStreamCB ) )
@@ -142,7 +142,11 @@ bool FrameEncoder_Miles::Init(int quality, int &rawFrameSize, int &encodedFrameS
 	}
 
 
-	FigureOutFrameSizes();
+	if ( !FigureOutFrameSizes() )
+	{
+		Shutdown();
+		return false;
+	}
 
 	
 	// Output..	
@@ -283,22 +287,26 @@ S32 AILCALLBACK FrameEncoder_Miles::DecodeStreamCB(
 }
 
 
-void FrameEncoder_Miles::FigureOutFrameSizes()
+bool FrameEncoder_Miles::FigureOutFrameSizes()
 {
 	// Figure out the frame sizes. It is probably not prudent in general to assume fixed frame sizes with Miles codecs
 	// but it works with the voxware codec right now and simplifies things a lot.
 	m_nRawBytes = (int)m_Encoder.GetProperty( m_Encoder.INPUT_BLOCK_SIZE );
 	
-	char uncompressed[1024];
+	char uncompressed[1024] = {};
 	char compressed[1024];
-
-	Assert(m_nRawBytes <= sizeof(uncompressed));
+	if ( m_nRawBytes <= 0 || m_nRawBytes > sizeof( uncompressed ) )
+		return false;
 	
 	m_pSrc = uncompressed;
 	m_SrcLen = m_nRawBytes;
 	m_CurSrcPos = 0;
 
 	m_nEncodedBytes = (int)m_Encoder.Process( compressed, sizeof(compressed) );
+	m_pSrc = NULL;
+	m_SrcLen = 0;
+	m_CurSrcPos = 0;
+	return m_nEncodedBytes > 0 && m_nEncodedBytes <= sizeof( compressed );
 }
 
 
