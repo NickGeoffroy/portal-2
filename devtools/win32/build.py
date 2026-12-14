@@ -318,7 +318,11 @@ def main():
         if name in HELPERS:
             needed.append(ROOT / HELPERS[name])
             continue
-        spec = json.loads((HERE / f"{name}.json").read_text())
+        # The MFC dialog and game use different C runtimes for JPEG file I/O.
+        manifest = "jpeglib" if name == "jpeglib_mfc" else name
+        spec = json.loads((HERE / f"{manifest}.json").read_text())
+        if name == "jpeglib_mfc":
+            spec["compiler"] = "msvc2022"
         specs[name] = spec
         if spec.get("mfc"):
             mfc = mfc_root(tools)

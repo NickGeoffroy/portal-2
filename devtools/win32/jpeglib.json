@@ -28,7 +28,6 @@
     "SOURCE1=1",
     "VPCGAME=portal2"
   ],
-  "compiler": "msvc2022",
   "sources": [
     "common/debug_lib_check.cpp /TC",
     "utils/jpeglib/jcapimin.c /TC",

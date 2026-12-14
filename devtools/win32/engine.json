@@ -71,7 +71,7 @@
     "dx9sdk/lib/dsound.lib",
     "dx9sdk/lib/dxguid.lib",
     "@interfaces.lib",
-    "lib/common/jpeglib.lib",
+    "@jpeglib.lib",
     "@mathlib.lib",
     "@matsys_controls.lib",
     "lib/public/steam_api.lib",

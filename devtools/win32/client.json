@@ -84,7 +84,7 @@
     "@dmxloader.lib",
     "@gcsdk.lib",
     "@interfaces.lib",
-    "lib/common/jpeglib.lib",
+    "@jpeglib.lib",
     "lib/win32/release/libpng.lib",
     "@libprotobuf.lib",
     "@mathlib.lib",
