@@ -16,9 +16,9 @@ budget bar, UI callbacks, editor actions, undo history, brush creation,
 geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
-The factory, main window and editor service each span two objects. The
-library contains 75 objects from 72 C++ and three assembly sources. The C++
-sources include the complete item factory and item base.
+The factory and main window each span two objects. The editor service spans
+three. The library contains 76 objects from 73 C++ and three assembly sources.
+The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
 and implements the puzzle metadata setters, viewport preferences, file path
@@ -33,9 +33,15 @@ and mouse buttons, and drains the event queue. A newly started tool can
 finish in the same frame. Events that are still waiting go back into the
 queue in order after the pass. The seven input callbacks handle keyboard,
 mouse, wheel and cursor input. `QEvent::Process` routes close requests to the
-window and ten other event types to the viewport. The service constructor,
-event constructors and graphics scope still come from `puzzlemaker_internal.s`.
-The viewport handlers themselves remain in `viewport.s`.
+window and ten other event types to the viewport. Enabling or disabling
+input queues an enter or leave event. Shutdown queues a close event and
+drains the queue immediately.
+
+`editorevents.cpp` implements the event constructors, destructors, accessors
+and point arithmetic. It instantiates the Win32 event queue from
+`tier0/tslist.h`. The deferred list uses `CUtlVector` in `editorservice.cpp`.
+The service constructor, destructor and graphics scope still come from
+`puzzlemaker_internal.s`. The viewport handlers remain in `viewport.s`.
 
 The C++ service implements the public `IPuzzleMaker` interface. Standalone
 probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
@@ -68,8 +74,8 @@ The assembly uses AT&T syntax and MSVC linkage names from the supplied
 Win32 library. Each function uses instruction mnemonics and symbolic branch
 targets. Data directives define constants, tables and initializers.
 The sources target the existing x86 ABI. Local symbol names and labels
-include indices from the original objects for comparison. The twelve weak
-destructor references in `puzzlemaker_internal` use the fallback targets
+include indices from the original objects for comparison. The six remaining
+weak destructor references in `puzzlemaker_internal` use the fallback targets
 from the supplied object directly. Recheck these if changing destructor
 linkage. The reference build verifies that the omitted `keyvalues_qt.obj`
 contains only metadata. The script leaves the supplied library and installed
@@ -94,11 +100,14 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 71,224 original instructions, 9,854 references
+The remaining assembly has 70,066 original instructions, 9,673 references
 and 30 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
-It also requires 13 service methods and `QEvent::Process` in `editorservice.obj`.
+It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
+It also checks the event and container symbols and compares all seven event
+virtual tables and their runtime type information, including the resolved
+destructor targets.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -592,12 +601,14 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks all nine service and
+named `reference.log` and `candidate.log`. It checks all ten service and
 event results against the expected values, including the 94 mapped keys.
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
 deduplication, wheel direction and scale, right-click menu ordering, ignored
-events and the window close route.
+events and the window close route. The test drives the input and shutdown
+hooks and verifies the event constructors, point subtraction, modifier
+changes and combined mouse button flags.
 
 Include `tests/window_file_probe.h` and call `WindowFileProbe::Check(scratch)`
 after the other probes, just before deactivating the disposable test session.
