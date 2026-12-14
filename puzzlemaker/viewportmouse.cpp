@@ -112,10 +112,7 @@ bool CQP2EditorViewport::CancelForViewPress()
 	{
 	case 1: case VWPT_CONNECT: case VWPT_DRAG_ITEM_HANDLE: case VWPT_DRAG_EXTRUDE:
 	case VWPT_PRESS_PIECE: case VWPT_PRESS_PIECE_LOCK: case 11: case 12:
-		CancelPendingActions();
-		m_menuOpen = false;
-		g_pUIManager->DisableMenus();
-		ClearSelection();
+		CancelCurrentAction();
 		return true;
 	default: return false;
 	}
@@ -328,4 +325,96 @@ void CQP2EditorViewport::wheelEvent( QWheelEvent *event )
 			( mouse.y() - m_widgetHeight * 0.5f ) * pan * m_camera.pixelScale );
 	}
 	ConstrainPan();
+}
+
+static_assert( offsetof( CQP2EditorViewport, m_connectionSource ) == 0x398 &&
+	offsetof( CQP2EditorViewport, m_backgroundMenu ) == 0x9b7, "Win32 context menu state" );
+
+bool CQP2EditorViewport::CloseMenus()
+{
+	m_menuOpen = false;
+	return g_pUIManager->DisableMenus();
+}
+
+bool CQP2EditorViewport::CancelPendingActions()
+{
+	bool changed = CActionFactory::Get()->AbortPending();
+	if ( changed ) g_ItemManager.ItemsNeedUpdating();
+	if ( g_nOpState == VWPT_CONNECT )
+	{
+		g_ItemManager.EndConnectingItems( m_connectionSource, nullptr );
+		reinterpret_cast<CEditorUIManager *>( uiStorage )->EndConnectionView();
+		changed = true;
+	}
+	if ( g_nOpState == VWPT_PALETTE_SUPPRESSED || g_nOpState == VWPT_CREATE_ITEM )
+	{
+		m_previewModel = {};
+		changed = true;
+	}
+	g_nOpState = OPRT_READY;
+	return changed;
+}
+
+bool CQP2EditorViewport::CancelCurrentAction()
+{
+	bool changed = CancelPendingActions();
+	changed |= CloseMenus();
+	changed |= ClearSelection();
+	return changed;
+}
+
+void CQP2EditorViewport::KeyAction_OpenContextMenu()
+{
+	if ( !m_menuOpen || !m_updateUI ) return;
+	if ( g_nOpState == VWPT_PALETTE_SUPPRESSED || g_nOpState == VWPT_PRESS_PIECE_LOCK )
+		CancelCurrentAction();
+	g_pUIManager->ShowContextMenu( m_pHoveringItem ? m_pHoveringItem : g_ItemManager.GetSelectedItem(), m_backgroundMenu );
+}
+
+void CQP2EditorViewport::MouseReleaseRMB( QMouseEvent *event )
+{
+	if ( g_nOpState == OPRT_READY ) return;
+	const auto &mouse = event->pos();
+	const auto face = GetFaceIDAtPosition( mouse );
+	auto &carat = g_TestChamber.m_carat;
+	const auto current = carat.GetCurrentCarat(), anchor = carat.GetStartCarat();
+	const auto low = carat.GetMins(), high = carat.GetMaxs();
+	const bool surface = carat.IsSurfaceSelection();
+	if ( InitKineticFlick() || MouseDistanceSquared( mouse, m_pressX, m_pressY ) > 49 )
+	{
+		m_menuOpen = false;
+		return;
+	}
+
+	m_menuOpen = true;
+	if ( g_nOpState == VWPT_PALETTE_SUPPRESSED || g_nOpState == VWPT_CREATE_ITEM ) CancelCurrentAction();
+	m_backgroundMenu = face == RENDER_NAME_BACKGROUND && m_backgroundOrbit;
+	if ( m_backgroundMenu )
+	{
+		m_backgroundOrbit = false;
+		ClearSelectionIfFloatingItem();
+		return;
+	}
+
+	const auto target = GetFaceIDAtPositionUpdateCarat( mouse, true, true );
+	const auto &hit = carat.GetCurrentCarat();
+	bool inside = IsPointWithinBounds( hit.m_ivVoxelPos, low, high );
+	// A picked face can lie one cell outside a volume while its backing cell is inside.
+	const IntVector3D one( 1, 1, 1 );
+	if ( !inside && !surface && IsPointWithinBounds( hit.m_ivVoxelPos, low - one, high + one ) )
+		inside = IsPointWithinBounds( hit.m_ivVoxelPos - FaceNormal( hit.m_planeSide ), low, high );
+
+	if ( target == RENDER_NAME_MODEL || target == RENDER_NAME_NO_MOVE_MODEL )
+		g_ItemManager.SetSelectedItem( m_pHoveringItem );
+	else if ( target == RENDER_NAME_HANDLE_EXTRUDE ||
+		( target == RENDER_NAME_SURFACE && g_TestChamber.IsAtCurrentCarat( carat.GetStartCarat().m_ivVoxelPos ) ) )
+		g_ItemManager.SelectItemsInCarat();
+
+	if ( inside )
+	{
+		g_TestChamber.MoveCarat( anchor.m_ivVoxelPos, Orientation_t( anchor.m_planeSide ),
+			current.m_ivVoxelPos, Orientation_t( current.m_planeSide ) );
+		g_nOpState = OPRT_READY;
+	}
+	else ClearSelectionIfFloatingItem();
 }

@@ -474,6 +474,7 @@ try {
         }
         $mouseMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportmouse\.obj$'
         foreach ($method in 'mouseMoveEvent','mousePressEvent','mouseReleaseEvent','mouseDoubleClickEvent','MousePressMMB','MousePressRMB','MouseReleaseMMB',
+            'CancelPendingActions','CancelCurrentAction','KeyAction_OpenContextMenu','MouseReleaseRMB',
             'wheelEvent') {
             if (!($mouseMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport mouse method $method"

@@ -181,6 +181,7 @@ class CQP2EditorViewport
 	void UpdateItemDragCreation( int, int );
 	bool PlaceItemLandOnSurface();
 	void DragCatapultHandle( const QPoint & );
+	bool CloseMenus();
 	bool CancelForViewPress();
 	void ClearCarat();
 	void ClearSelectionIfFloatingItem();
@@ -378,7 +379,8 @@ public:
 	ModelHandle_t rotationGrip, rotation, rotation45, position4Way;
 	ModelHandle_t handle5Way, handle6Way, grip6Way, gripResize;
 	RenderName_t m_pressedFace;
-	unsigned char textureAndInputState[16];
+	CEditorItemBase *m_connectionSource;
+	unsigned char textureAndInputState[12];
 	int m_zoomToMouseMode;
 	bool m_diagonalNudge, m_screenSpaceNudge;
 	unsigned char nudgeSettings[2];
@@ -399,7 +401,7 @@ public:
 	int GetTextureCount() const;
 	int m_nCurWidth, m_nCurHeight;
 	bool m_uiPressed, m_updateUI, m_menuOpen;
-	unsigned char pickingState;
+	bool m_backgroundMenu;
 	QVector3D m_dragOrigin;
 	int m_extrusionSteps;
 	Orientation_t m_extrusionSide;
