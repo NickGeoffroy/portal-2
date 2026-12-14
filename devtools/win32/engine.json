@@ -82,7 +82,7 @@
     "@vgui_controls.lib",
     "@videocfg.lib",
     "lib/public/vstdlib.lib",
-    "lib/public/vtf.lib"
+    "@vtf.lib"
   ],
   "sources": [
     "engine/audio/audio_pch.cpp create:audio_pch.h",

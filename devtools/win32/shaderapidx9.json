@@ -57,7 +57,7 @@
     "@tier2.lib",
     "@videocfg.lib",
     "lib/public/vstdlib.lib",
-    "lib/public/vtf.lib"
+    "@vtf.lib"
   ],
   "sources": [
     "materialsystem/shaderapidx9/cmatrixstack.cpp",

@@ -50,7 +50,7 @@
     "@tier1.lib",
     "@tier2.lib",
     "lib/public/vstdlib.lib",
-    "lib/public/vtf.lib"
+    "@vtf.lib"
   ],
   "sources": [
     "materialsystem/ccolorcorrection.cpp",
