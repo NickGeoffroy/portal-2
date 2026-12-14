@@ -407,6 +407,7 @@ def compare(name):
         owners["viewportscene.obj"] = scene
         overlay_methods = {
             "Reset", "ResetTestChamber",
+            "DrawVoxelDecorators", "DrawFrontFaceProfile",
         }
         overlay = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in overlay_methods}

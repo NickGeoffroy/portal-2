@@ -1,6 +1,21 @@
 #include "render_utils.h"
 #include "utils.h"
 
+Orientation_t NormalSurface( const IntVector3D & );
+void glPushMatrix();
+void glPopMatrix();
+void glLoadName( unsigned );
+void glEnable( int );
+void glDisable( int );
+void glDepthMask( bool );
+void glEnd();
+
+namespace
+{
+	const GeometryTypeFlag_t mainPass = GeometryTypeFlag_t( 8 );
+	const int blend = 0x444e4c42;
+}
+
 static_assert( offsetof( VoxelData_t, dark ) == 11 && offsetof( VoxelData_t, material ) == 14 &&
 	offsetof( VoxelData_t, drawDecorators ) == 17, "Win32 voxel decoration layout" );
 
@@ -28,4 +43,64 @@ void CQP2EditorViewport::ResetTestChamber()
 	}
 	ClearSelection();
 	ViewReset();
+}
+
+static_assert( offsetof( CQP2EditorViewport, m_profileWidth ) == 0x3b8, "Win32 profile line width" );
+
+void CQP2EditorViewport::DrawFrontFaceProfile( const IntVector3D &cell, Orientation_t side )
+{
+	if ( m_profileWidth < 1 ) return;
+	const auto normal = FaceNormal( side );
+	IntVector3D x, y;
+	GetXYonPlane( side, x, y );
+	const IntVector3D edges[] = { x, y, -x, -y };
+	auto pos = cell;
+	// Align the winding with the local axes of this face.
+	switch ( side )
+	{
+	case ORIENTATION_Y_POS: pos += IntVector3D( 1, 0, 0 ); break;
+	case ORIENTATION_X_NEG: pos += IntVector3D( 1, 1, 0 ); break;
+	case ORIENTATION_Y_NEG: pos += IntVector3D( 0, 1, 0 ); break;
+	case ORIENTATION_Z_NEG: pos += IntVector3D( 0, 1, 1 ); break;
+	default: break;
+	}
+
+	for ( int i = 0; i < 4; ++i )
+	{
+		const auto adjacent = cell + edges[i] - normal;
+		pos += edges[i];
+		if ( g_TestChamber.IsSolid( adjacent ) || IsSurfaceVisible( adjacent, NormalSurface( edges[i] ), nullptr ) )
+			continue;
+		glBeginLines( 1, m_profileWidth );
+		DrawLine( pos.ToQVector3D(), ( pos + edges[( i + 1 ) % 4] ).ToQVector3D(), QColor( 0xc3000000 ) );
+		glEnd();
+	}
+}
+
+void CQP2EditorViewport::DrawVoxelDecorators()
+{
+	if ( !IsGeometryEnabled( mainPass ) ) return;
+	const auto size = g_TestChamber.m_ivChamberSize;
+	glLoadName( RENDER_NAME_SURFACE );
+	glPushMatrix();
+	glEnable( blend );
+	glDepthMask( false );
+	for ( int x = 0; x < size.x(); ++x )
+	for ( int y = 0; y < size.y(); ++y )
+	for ( int z = 0; z < size.z(); ++z )
+	{
+		if ( !g_TestChamber.voxels[x][y][z].drawDecorators ) continue;
+		const IntVector3D cell( x, y, z );
+		for ( int i = 0; i < ORIENTATION_COUNT; ++i )
+		{
+			const auto side = Orientation_t( i );
+			if ( m_profileLines && IsSurfaceVisible( cell, side, nullptr ) )
+				DrawFrontFaceProfile( cell, side );
+			else
+				DrawBackfaceOutline( cell, side, nullptr, QColor( 0x3c000000 ) );
+		}
+	}
+	glDepthMask( true );
+	glDisable( blend );
+	glPopMatrix();
 }

@@ -217,6 +217,8 @@ class CQP2EditorViewport
 	void DrawDropShadowsHard();
 	void DrawDropShadowsSoft();
 	int HighlightDashPixels( bool );
+	void DrawVoxelDecorators();
+	void DrawFrontFaceProfile( const IntVector3D &, Orientation_t );
 	void DrawFaceHighlight( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
 	void DrawBoundingQuadsInner( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
 	unsigned RandMaterial( bool );
@@ -466,7 +468,9 @@ public:
 	unsigned char nudgeSettings[2];
 	int m_outlineWipeSpeed;
 	bool m_fullOutline;
-	unsigned char outlineSettings[11];
+	unsigned char outlinePadding[3];
+	int m_profileWidth;
+	unsigned char outlineSettings[4];
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
 	bool m_visibleSelection;
 	int m_placementIndex;
