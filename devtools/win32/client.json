@@ -101,7 +101,7 @@
     "@videocfg.lib",
     "@vstdlib.lib",
     "@vtf.lib",
-    "lib/win32/release/zlib.lib"
+    "@zlib.lib"
   ],
   "sources": [
     "game/client/mp3player.cpp use:cbase.h",

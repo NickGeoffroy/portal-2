@@ -6,7 +6,7 @@
     "public/tier0",
     "public/tier1",
     "utils/common",
-    "utils/vmpi/zlib",
+    "thirdparty/zlib-1.2.5",
     "utils/vmpi"
   ],
   "defines": [
@@ -31,7 +31,7 @@
     "SOURCE1=1"
   ],
   "libraries": [
-    "lib/win32/release/zlib.lib"
+    "@zlib.lib"
   ],
   "sources": [
     "common/debug_lib_check.cpp",

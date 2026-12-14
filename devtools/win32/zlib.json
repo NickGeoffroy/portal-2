@@ -1,0 +1,35 @@
+{
+  "project": "thirdparty/zlib-1.2.5",
+  "includes": [
+    "thirdparty/zlib-1.2.5"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_LIB",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE"
+  ],
+  "sources": [
+    "thirdparty/zlib-1.2.5/adler32.c /TC",
+    "thirdparty/zlib-1.2.5/compress.c /TC",
+    "thirdparty/zlib-1.2.5/crc32.c /TC",
+    "thirdparty/zlib-1.2.5/deflate.c /TC",
+    "thirdparty/zlib-1.2.5/gzclose.c /TC",
+    "thirdparty/zlib-1.2.5/gzlib.c /TC",
+    "thirdparty/zlib-1.2.5/gzread.c /TC",
+    "thirdparty/zlib-1.2.5/gzwrite.c /TC",
+    "thirdparty/zlib-1.2.5/infback.c /TC",
+    "thirdparty/zlib-1.2.5/inffast.c /TC",
+    "thirdparty/zlib-1.2.5/inflate.c /TC",
+    "thirdparty/zlib-1.2.5/inftrees.c /TC",
+    "thirdparty/zlib-1.2.5/trees.c /TC",
+    "thirdparty/zlib-1.2.5/uncompr.c /TC",
+    "thirdparty/zlib-1.2.5/zutil.c /TC",
+    "thirdparty/zlib-1.2.5/contrib/minizip/ioapi.c /TC",
+    "thirdparty/zlib-1.2.5/contrib/minizip/iowin32.c /TC",
+    "thirdparty/zlib-1.2.5/contrib/minizip/unzip.c /TC",
+    "thirdparty/zlib-1.2.5/contrib/minizip/zip.c /TC"
+  ]
+}
