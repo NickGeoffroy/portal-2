@@ -31,8 +31,8 @@ runtime dependencies from a Portal 2 installation.
 
 ## Library inventory
 
-The full build with both options produces 41 static libraries and 47 import
-libraries. The table accounts for 28 previously precompiled inputs that now
+The full build with both options produces 41 static libraries and 51 import
+libraries. The table accounts for 32 previously precompiled inputs that now
 come from the same build as their consumers.
 
 | How the build supplies the library | Count | Library names |
@@ -44,6 +44,7 @@ come from the same build as their consumers.
 | Compiles compression and image libraries | 2 | zlib, libpng |
 | Reuses existing source recipes across consumers | 3 | dmxloader, jpeglib, vtf |
 | Links DLLs first to generate import libraries | 2 | tier0, vstdlib |
+| Generates import libraries from the required external DLL symbols | 4 | d3d9, binkw32, mss32, steam_api |
 
 VBSP and BSPPack no longer list libmad. Neither Win32 tool pulled any
 objects from that archive. Both produced identical executable code sections
@@ -56,21 +57,48 @@ The engine now instantiates its three DirectSound identifiers from the DirectX
 SDK header in `dsound_guids.cpp`, replacing `dxguid.lib`. The identifiers match
 the values in the original build. The engine still loads `dsound.dll` at runtime.
 
-Seven precompiled repository libraries remain. Removing any one of them
+Three precompiled repository libraries remain. Removing any one of them
 causes unresolved symbols in at least one product. This count excludes
 compiler tools, Windows system libraries and files loaded at runtime.
 
 | Library | Kind | Products that need it at link time |
 | --- | --- | --- |
-| `d3d9.lib` | Direct3D import library | shaderapidx9 |
 | `d3dx9.lib` | Direct3D utility code | shaderapidx9 |
-| `binkw32.lib` | Bink import library | valve_avi |
-| `mss32.lib` | Miles import library | vaudio_miles |
 | `ati_compress_mt_vc8.lib` | Texture compression code embedded in bitmap.lib | client, engine, materialsystem, shaderapidx9, vbsp, vguimatsurface, vrad_dll, vtex_dll |
 | `npsclient.lib` | TrackIR client code | client |
-| `steam_api.lib` | Steam API import library | engine, server, client, inputsystem, launcher, serverbrowser, dedicated, matchmaking |
 
 For exact paths, consumers and SHA-256 hashes, see [Checking the inventory](#checking-the-inventory).
+
+### Generated import libraries
+
+The Win32 manifests record the subset of installed DLL exports needed by
+these targets. The build generates a module definition file and an x86 import
+library per dependency. A normal build works offline without an installed
+game. The original DLLs still provide the implementations at runtime.
+
+| Runtime DLL | Required exports | Consumers |
+| --- | ---: | --- |
+| `d3d9.dll` | 2 | shaderapidx9 |
+| `binkw32.dll` | 19 | valve_avi |
+| `mss32.dll` | 6 | vaudio_miles |
+| `steam_api.dll` | 24 | engine, server, client, inputsystem, launcher, serverbrowser, dedicated, matchmaking |
+
+Use the optional verification step to check the required names and architecture
+before compiling. Point it at the game's `bin` directory. Direct3D comes from
+Windows' x86 system directory. The check reads export tables with `dumpbin`
+without loading or changing the DLLs. Only selected dependencies are checked.
+
+```powershell
+.\build_all.bat --check --import-dir C:\Portal2\bin
+.\build_all.bat --with-physics --with-mfc --import-dir C:\Portal2\bin
+```
+
+In an `imports` manifest, write the x86 stdcall symbol including its byte
+count. Direct3D uses `undecorate` to drop the leading underscore and suffix
+from the runtime name. Bink and Miles keep both. The assembler supplies
+symbol names to the librarian without creating function implementations.
+Steam's `g_pSteamClientGameServer` entry uses `DATA`. When adding a new call,
+check its signature in the SDK header and its spelling in the installed DLL.
 
 ### Checking which libraries contribute to a build
 
@@ -126,7 +154,8 @@ length and code page limits. The tested setup uses
 - Python 3.12 on PATH as `python` and Windows PowerShell.
 - Visual Studio 2022 with the MSVC x86/x64 C++ tools. The scripts use
   `vswhere` to locate the compiler for Puzzle Maker and response rules, and the
-  librarian and linker for all targets.
+  librarian and linker for all targets. The x86 tools include `ml.exe` for
+  stdcall import names and `dumpbin.exe` for verification.
 - Windows 10 SDK version `10.0.19041.0` for TracePerf's x86 headers and
   libraries. Tier0 uses `mc.exe` and `rc.exe` to generate and
   embed its event tracing resources. The build does not register any providers.
@@ -253,7 +282,8 @@ round trip without the game or Steam. This also works with a partial client buil
 Use `--run <directory>` to select another full build. The tests copy
 `C:\Portal2\bin\steam_api.dll` into their working directory to load the
 client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
-They check player counts and event delivery in both matchmaking DLLs, load
+They check the names imported by the linked products against the four external
+DLL manifests, check player counts and event delivery in both matchmaking DLLs, load
 the Game Coordinator interface twice and exercise the SDK's JSON handling.
 They also check a generated Protobuf message's descriptor, binary serialization
 and handling of truncated data using the newly compiled runtime.
@@ -277,8 +307,8 @@ python devtools\win32\inventory.py
 ```
 
 The comparison writes `Installed binaries.csv` beside the build inventory.
-It scans DLLs, EXEs and LIBs in the game root and under `bin`, `portal2\bin`
-and `lib`. **Installed status** compares the local and Steam files by SHA-256.
+It scans DLLs, EXEs and LIBs in the game root and under `bin`, `portal2\bin`,
+`dx9sdk\lib` and `lib`. **Installed status** compares the local and Steam files by SHA-256.
 **Matches build** compares the local file with this run's recorded output hash.
 A blank indicates the run did not build that file. A mismatch alone cannot
 identify who compiled a file. Build paths and timestamps can change hashes.
