@@ -13,8 +13,9 @@ public:
 	const QString &path() const;
 	const QString &completeBaseName() const;
 private:
-	QString fields[5];
+	QString m_path, m_base, m_extension, m_fileName, m_fullPath;
 };
+static_assert( sizeof( QFileInfo ) == 80, "Win32 file information layout" );
 class QIODevice
 {
 public:

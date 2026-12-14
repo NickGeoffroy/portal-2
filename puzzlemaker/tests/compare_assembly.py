@@ -149,8 +149,11 @@ def decode(section, start, end=None, count=None, guard=None):
 
 WINDOW_HELPERS = {
     "puzzlemaker_internal": {
+        "??0QFileInfo@@QAE@ABVQString@@@Z",
+        "??1QFileInfo@@QAE@XZ",
         "?DrainPipes@QProcess@@AAEXXZ",
         "?close@QProcess@@QAEXXZ",
+        "?completeBaseName@QFileInfo@@QBEABVQString@@XZ",
         "?exitCode@QProcess@@QAEHXZ",
         "?state@QProcess@@QAE?AW4ProcessState@1@XZ",
     },

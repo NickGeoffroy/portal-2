@@ -66,8 +66,27 @@ void Viewport::SetFull3DOutlineEnabled( bool value ) { m_fullOutline = value; }
 void Viewport::SetShouldDrawCaratSolidHint( bool value ) { m_caratSolidHint = value; }
 void Viewport::SetShouldDrawItemsDebugInfo( bool value ) { m_itemDebugInfo = value; }
 
-const QString &QFileInfo::path() const { return fields[0]; }
-const QString &QFileInfo::fileName() const { return fields[3]; }
+QFileInfo::QFileInfo( const QString &name )
+{
+	char buffer[1024] = {};
+	g_pFullFileSystem->RelativePathToFullPath( name.Get(), "GAME", buffer, sizeof( buffer ) );
+	m_fullPath = QString( buffer );
+	V_ExtractFilePath( m_fullPath.Get(), buffer, sizeof( buffer ) );
+	V_StripTrailingSlash( buffer );
+	m_path = QString( buffer );
+	V_FileBase( m_fullPath.Get(), buffer, sizeof( buffer ) );
+	m_base = QString( buffer );
+	m_extension = QString( V_GetFileExtension( m_fullPath.Get() ) );
+	// The Win32 editor keeps the dot even when the extension is empty.
+	m_fileName = m_base;
+	m_fileName += ".";
+	m_fileName += m_extension;
+}
+
+QFileInfo::~QFileInfo() = default;
+const QString &QFileInfo::path() const { return m_path; }
+const QString &QFileInfo::fileName() const { return m_fileName; }
+const QString &QFileInfo::completeBaseName() const { return m_base; }
 
 bool QFile::exists() const
 {
