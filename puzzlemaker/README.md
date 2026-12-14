@@ -17,9 +17,9 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Six more objects implement widgets, vectors, viewport cursors,
-startup, camera controls and transforms. The library contains 82 objects from
-79 C++ and three assembly sources.
+three. Seven more objects implement widgets, vectors, viewport cursors,
+startup, camera controls, transforms and projection. The library contains
+83 objects from 80 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -56,6 +56,10 @@ VC10 runtime. The other editor objects retain their SSE2 settings.
 Extrusion projects the selection normal or movement direction onto the
 camera plane and picks the nearest double-headed arrow in nine-degree steps.
 The viewport constructor and destructor still own the cursor vector.
+Cursor nudges follow the camera yaw, stepping on both axes at exact
+diagonals. A pitch beyond 45 degrees in either direction changes in/out
+movement to vertical steps. Floor movement ignores pitch. Each axis stops
+at the chamber boundary, and extending a selection retains its anchor.
 
 `viewportinit.cpp` implements viewport startup, resizing and the Win32
 `QColor` helpers. Startup loads the grate, both grid sets and the logo,
@@ -88,6 +92,16 @@ requested depths with four lines.
 The Puzzle Maker camera constructor remains in `viewport.s`. The material
 controls library also defines a `Camera_t` constructor with the same Win32
 symbol. The client map check verifies that Puzzle Maker keeps its version.
+
+`viewportprojection.cpp` projects points with the main or active camera.
+The screen center uses integer division for projection and floating-point
+division for unprojection. A zero depth requests a one-pixel selection
+pass. The nearest depth maps back to a world position, with (-1, -1, -1)
+for a miss. Face picking prioritizes handles over ordinary geometry.
+Each query bounds the variable-length hit records to 1,024 words.
+The C++ code also intersects drag rays with planes and handles surface
+visibility, outline fading and shadow culling. Drawing the selection pass
+and updating the selection from a hit still use `viewport.s`.
 
 The C++ service implements the public `IPuzzleMaker` interface. Standalone
 probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
@@ -146,7 +160,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 61,737 original instructions, 8,782 references
+The remaining assembly has 60,235 original instructions, 8,634 references
 and 29 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
@@ -164,6 +178,8 @@ The checker verifies 39 viewport camera methods, 48 vector definitions
 and 14 matrix, transform and frustum definitions across the three original
 objects. The camera object provides the inline 2D
 constructors and assignment operator used by the motion code.
+It checks the nine projection, picking and visibility methods and seven
+cursor movement methods, including removal of two private selection buffers.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -657,7 +673,7 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks eighteen service and event
+named `reference.log` and `candidate.log`. It checks 22 service and event
 results against the expected values, including the 94 mapped keys.
 The cursor probe checks the 31 loaded slots, nested overrides, widget
 dimensions, font copying and elapsed times beyond 32 bits. It substitutes
@@ -679,6 +695,13 @@ without a graphics context. A copied viewport runs
 distance, pivot and pan limits come from the previous Win32 client on the
 standard new chamber. The test restores the frame delta, operation states
 and cursor before dispatching further input.
+The projection probe checks odd viewport dimensions, both cameras, drag
+planes and the live selection pass for a hit and a miss. It compares
+visibility across all six orientations in three rendering modes. The
+cursor probe checks 1,800 combinations of cell, yaw, pitch, direction and
+selection extension, with history recording disabled and restored afterward.
+The standalone `picking_probe.cpp` supplies overlapping hits and an invalid
+record, checks selection matrix state and exercises both shadow cameras.
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
 deduplication, wheel direction and scale, right-click menu ordering, ignored
