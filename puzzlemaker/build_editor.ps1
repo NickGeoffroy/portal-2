@@ -107,7 +107,7 @@ try {
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
     $assemblyNames = 'viewport','puzzlemaker_internal','datamodel'
-    $names = @('mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $names = @('editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -146,7 +146,7 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 74 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    if ($built.Count -ne 75 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
     Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
 
     if (!$BuildOnly) {
@@ -155,7 +155,7 @@ try {
         Assert-BuildStep 'Read supplied archive'
         $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
-            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj') { continue } # split reference objects
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
             if ($object -in 'editoritemfactory.obj','mainwindow.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
@@ -387,6 +387,12 @@ try {
         foreach ($name in ($names + $assemblyNames)) {
             if (!(Select-String -SimpleMatch "puzzlemaker_lib:$name.obj" "$work\client.map" -Quiet)) {
                 throw "No linked symbols for $name"
+            }
+        }
+        $serviceMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorservice\.obj$'
+        foreach ($method in 'GetMainWindow','UpdateQProcesses') {
+            if (!($serviceMap | Where-Object { $_.Line.Contains(" ?$method@CPuzzleMaker@@") })) {
+                throw "Missing linked C++ editor service method $method"
             }
         }
         $windowMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:mainwindow\.obj$'

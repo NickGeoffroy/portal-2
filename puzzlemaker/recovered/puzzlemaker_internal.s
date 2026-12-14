@@ -1951,14 +1951,6 @@ L252_136:
 "??_C@_0BG@OLHIIDON@FriendsListStatusLine?$AA@":
     .asciz "FriendsListStatusLine"
 
-.section .text,"xr",one_only,"?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ"
-.p2align 4
-.def "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ"; .scl 2; .type 32; .endef
-.globl "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ"
-"?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ":
-    movl 0x20(%ecx), %eax
-    retl
-
 .section .text,"xr",one_only,"?PublishPuzzle_Dev@CPuzzleMaker@@UAEXXZ"
 .p2align 4
 .def "?PublishPuzzle_Dev@CPuzzleMaker@@UAEXXZ"; .scl 2; .type 32; .endef
@@ -17560,105 +17552,6 @@ L1397_183:
 .globl "??_C@_04EEOGCCFB@?4png?$AA@"
 "??_C@_04EEOGCCFB@?4png?$AA@":
     .asciz ".png"
-
-.section .text,"xr",one_only,"?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ"
-.p2align 4
-.def "?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ"
-"?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl 0x20(%esi), %eax
-    movl 0x104(%eax), %ecx
-    testl %ecx, %ecx
-    je L1400_2b
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_2b
-    movl 0x20(%esi), %ecx
-    movl 0x104(%ecx), %edx
-    movl 0x44(%edx), %eax
-    pushl %eax
-    calll "?CompileMapVis@CQP2EditorMainWindow@@QAEXH@Z"
-L1400_2b:
-    movl 0x20(%esi), %ecx
-    movl 0x108(%ecx), %ecx
-    testl %ecx, %ecx
-    je L1400_53
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_53
-    movl 0x20(%esi), %ecx
-    movl 0x108(%ecx), %edx
-    movl 0x44(%edx), %eax
-    pushl %eax
-    calll "?CompileMapLight@CQP2EditorMainWindow@@QAEXH@Z"
-L1400_53:
-    movl 0x20(%esi), %ecx
-    movl 0x10c(%ecx), %ecx
-    testl %ecx, %ecx
-    je L1400_7b
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_7b
-    movl 0x20(%esi), %ecx
-    movl 0x10c(%ecx), %edx
-    movl 0x44(%edx), %eax
-    pushl %eax
-    calll "?CopyToGameMaps@CQP2EditorMainWindow@@QAEXH@Z"
-L1400_7b:
-    movl 0x20(%esi), %ecx
-    movl 0x110(%ecx), %ecx
-    testl %ecx, %ecx
-    je L1400_a3
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_a3
-    movl 0x20(%esi), %ecx
-    movl 0x110(%ecx), %edx
-    movl 0x44(%edx), %eax
-    pushl %eax
-    calll "?PublishToSteamFinished@CQP2EditorMainWindow@@QAEXH@Z"
-L1400_a3:
-    movl 0x20(%esi), %ecx
-    movl 0x104(%ecx), %ecx
-    testl %ecx, %ecx
-    je L1400_b9
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_fb
-L1400_b9:
-    movl 0x20(%esi), %edx
-    movl 0x108(%edx), %ecx
-    testl %ecx, %ecx
-    je L1400_cf
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_fb
-L1400_cf:
-    movl 0x20(%esi), %eax
-    movl 0x10c(%eax), %ecx
-    testl %ecx, %ecx
-    je L1400_e5
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    jne L1400_fb
-L1400_e5:
-    movl 0x20(%esi), %ecx
-    movl 0x110(%ecx), %ecx
-    testl %ecx, %ecx
-    je L1400_102
-    calll "?state@QProcess@@QAE?AW4ProcessState@1@XZ"
-    testl %eax, %eax
-    je L1400_102
-L1400_fb:
-    movl $1, %eax
-    popl %esi
-    retl
-L1400_102:
-    xorl %eax, %eax
-    popl %esi
-    retl
 
 .section .text,"xr",one_only,"?ProcessQtEventQueue@CPuzzleMaker@@AAEXXZ"
 .p2align 4

@@ -3,6 +3,7 @@
 #include "editoritemconnection.h"
 #include "tier1/utlvector.h"
 #include "tier1/utlmap.h"
+#include "tier0/tslist.h"
 #include "puzzlemaker/puzzlemaker.h"
 
 template <typename T> class QVector : public CUtlVector<T> {};
@@ -485,6 +486,7 @@ struct CollisionEntry_t { CEditorItemBase *m_pItem; CEditorItemFactory::Occupied
 enum AnimationAction_t : int { ANIM_HIDE_AFTER_COMPLETE, ANIM_NO_ACTION };
 
 class CQP2EditorMainWindow;
+class IQEvent;
 class CPuzzleMaker
 {
 public:
@@ -495,7 +497,24 @@ public:
 	void PlaySound( const char * );
 	void GetAnimationInfo( unsigned model, int sequence, float *rate, bool *looping );
 	void GetTextSize( unsigned long font, const wchar_t *text, int &width, int &height );
+
+private:
+	bool UpdateQProcesses();
+
+	// The Win32 service constructor and IPuzzleMaker vtable remain in assembly.
+	void *m_dispatch;
+	bool m_visible;
+	unsigned char visibilityState[11];
+	bool m_inputEnabled;
+	unsigned char inputState[15];
+	CQP2EditorMainWindow *m_window;
+	unsigned char frameState[12];
+	CTSQueue<IQEvent *> m_events;
+	unsigned char renderState[64];
+	int m_cursorX, m_cursorY;
+	unsigned char remainingState[24];
 };
+static_assert( sizeof( CPuzzleMaker ) == 176, "Win32 editor service layout" );
 extern CPuzzleMaker g_PuzzleMaker;
 
 class __single_inheritance CEditorItemBase;

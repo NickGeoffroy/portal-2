@@ -179,15 +179,25 @@ WINDOW_HELPERS = {
 }
 
 
+SERVICE_METHODS = {
+    "?GetMainWindow@CPuzzleMaker@@QAEPAVCQP2EditorMainWindow@@XZ",
+    "?UpdateQProcesses@CPuzzleMaker@@AAE_NXZ",
+}
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
-    moved = WINDOW_HELPERS.get(name, set())
+    owners = {"mainwindow.obj": WINDOW_HELPERS.get(name, set())}
+    if name == "puzzlemaker_internal":
+        owners["editorservice.obj"] = SERVICE_METHODS
+    moved = set()
+    for owner, methods in owners.items():
+        missing = methods - Object(owner).public()
+        assert not missing, (owner, missing)
+        moved.update(methods)
     assert moved <= old.public(), name
     assert old.public() - moved == new.public(), name
-    if moved:
-        missing = moved - Object("mainwindow.obj").public()
-        assert not missing, missing
     moved_refs = 0
     symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
                for i in sec.symbols}
@@ -201,7 +211,9 @@ def compare(name):
         first, *rest = section.symbols
         key = old.source_name(first)
         if key in moved:
-            assert section.name.startswith(".text") and not rest, key
+            assert section.name.startswith(".text"), key
+            # The input switches include local jump tables in the same section.
+            assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
             continue
         target = symbols[key]
