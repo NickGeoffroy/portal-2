@@ -104,3 +104,59 @@ void CQP2EditorViewport::DrawVoxelDecorators()
 	glDisable( blend );
 	glPopMatrix();
 }
+
+namespace
+{
+	// Selection coordinates are inclusive. The active surface lies one cell
+	// inside the expanded box, on the side opposite the outward normal.
+	void CollapseSelection( IntVector3D &low, IntVector3D &high, const IntVector3D &normal )
+	{
+		( IsPositiveNormal( normal ) ? high : low ) -= normal;
+	}
+}
+
+void CQP2EditorViewport::DrawCaratSelectionMesh()
+{
+	if ( g_TestChamber.IsSelectingEverything() ) return;
+	auto &carat = g_TestChamber.m_carat;
+	const auto side = Orientation_t( carat.GetCurrentCarat().m_planeSide );
+	auto low = carat.GetMins();
+	auto high = carat.GetMaxs() + IntVector3D( 1, 1, 1 );
+	const auto span = high - low;
+	const float zoom = ( cameraDistance - minCameraDistance ) / maxCameraDistance;
+	const float pad = ( zoom < 0 ? 0 : zoom > 1 ? 1 : zoom ) * 0.10000001f + 0.05f;
+	const QVector3D margin( pad, pad, pad );
+	auto edge = [&]( const IntVector3D &a, const IntVector3D &b ) {
+		DrawAABB( GetMins( a, b ).ToQVector3D() - margin, GetMaxs( a, b ).ToQVector3D() + margin,
+			QColor( 0x401919ff ), 63 );
+	};
+
+	glPushMatrix();
+	glLoadName( RENDER_NAME_HANDLE_EXTRUDE );
+	if ( carat.IsSurfaceSelection() )
+	{
+		CollapseSelection( low, high, FaceNormal( side ) );
+		IntVector3D x, y;
+		GetXYonPlane( side, x, y );
+		x = GetPositiveNormal( x );
+		y = GetPositiveNormal( y );
+		x *= IntVector3D::dotProduct( span, x );
+		y *= IntVector3D::dotProduct( span, y );
+		const IntVector3D corners[] = { low, low + x, high, low + y };
+		for ( int i = 0; i < 4; ++i ) edge( corners[i], corners[( i + 1 ) % 4] );
+	}
+	else
+	{
+		const IntVector3D x( span.x(), 0, 0 ), y( 0, span.y(), 0 ), z( 0, 0, span.z() );
+		const IntVector3D bottom[] = { low, low + x, high - z, low + y };
+		const IntVector3D top[] = { low + z, high - y, high, high - x };
+		for ( int i = 0; i < 4; ++i )
+		{
+			const int next = ( i + 1 ) % 4;
+			edge( bottom[i], bottom[next] );
+			edge( top[i], top[next] );
+			edge( top[i], bottom[i] );
+		}
+	}
+	glPopMatrix();
+}
