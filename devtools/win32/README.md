@@ -7,16 +7,20 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 17 DLLs plus the bitmap, bzip2, response runtime and
-Puzzle Maker libraries. Other dependencies include precompiled libraries from
+The default build creates 22 DLLs, three map executables and the bitmap,
+bzip2, response runtime, VMPI and Puzzle Maker libraries.
+Other dependencies include precompiled libraries from
 the repository. The command leaves the installed game untouched. It builds
 `launcher.dll` but still requires an existing game executable and assets to play.
 
-| Output directory | DLL targets |
+| Output directory | Targets |
 | --- | --- |
 | `portal2\bin` | client, server |
 | `bin` | engine, launcher, filesystem_stdio, datacache, inputsystem, scenefilecache, soundemittersystem, vstdlib |
 | `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, stdshader_dbg, stdshader_dx9 |
+| `bin` | tier0, vscript, serverbrowser, vrad_dll, vvis_dll |
+| `bin` | vbsp.exe, vvis.exe, vrad.exe |
+| `bin` | vphysics (optional) |
 
 ## Local prerequisites
 
@@ -27,6 +31,8 @@ length and code page limits. The tested setup uses
 - Visual Studio 2022 with the MSVC x86/x64 C++ tools. The scripts use
   `vswhere` to locate the compiler for Puzzle Maker and response rules, and the
   librarian and linker for all targets.
+- Windows 10 SDK x86 tools. Tier0 uses `mc.exe` and `rc.exe` to generate and
+  embed its event tracing resources. The build does not register any providers.
 - The x86 Visual C++ 2010 compiler and Windows SDK 7.1 headers and libraries.
   Use the extracted SDK layout shown below. Keep all support files, including
   the IDE DLLs, with the compiler.
@@ -59,6 +65,7 @@ selected VScript file as bytes with a terminating zero.
 ```powershell
 .\build_all.bat --target engine
 .\build_all.bat --target server --target client --jobs 8
+.\build_all.bat --target vbsp --target vvis --target vvis_dll --target vrad --target vrad_dll
 ```
 
 - `--check` checks the primary tools, manifest sources and library files for
@@ -68,12 +75,12 @@ selected VScript file as bytes with a terminating zero.
   of 12 and the logical processor count.
 - Every run starts in a new `out\win32\<run>` directory. Allow about 2 GiB
   per full build. The console prints the path. Only a successful build of all
-  17 targets updates `out\win32\latest.txt`. To find the last full build,
+  25 default targets updates `out\win32\latest.txt`. To find the last full build,
   run
 
 ```powershell
 $build = Join-Path .\out\win32 (Get-Content .\out\win32\latest.txt -Raw).Trim()
-Get-ChildItem "$build\bin", "$build\portal2\bin" -Filter *.dll
+Get-ChildItem "$build\bin", "$build\portal2\bin" -File
 ```
 
 Each run keeps `lib\`, `generated\` and per-project directories with build
@@ -81,10 +88,34 @@ logs and intermediates. Each DLL's project directory contains its PDB, map
 and response files. Failed runs keep their logs. Older run directories can be
 removed when no longer needed.
 
+The map tool launchers load their corresponding worker DLLs. Select both
+`vvis` and `vvis_dll`, or both `vrad` and `vrad_dll`, for partial builds.
+Running the tools still requires runtime dependencies and game content.
+
+## Optional VPhysics build
+
+The original Portal 2 wrapper is incomplete. The compatibility build uses
+wrapper, Tier1 and math sources from a separate `..\source-engine` checkout.
+Set `PORTAL2_SOURCE_ENGINE` to its root if it lives elsewhere. Install the
+Windows 10 SDK version `10.0.19041.0` alongside the VS 2022 C++ tools.
+
+```powershell
+.\build_all.bat --check --with-physics
+.\build_all.bat --with-physics
+.\build_all.bat --target vphysics
+```
+
+The second command includes the default targets. The third builds just
+VPhysics and its dependencies. Both rebuild the five IVP and Havok libraries
+from this checkout with MSVC 2022. The wrapper script patches copies of the
+external sources inside the run folder and enables Portal collision, dynamics
+and prediction. This build-only path uses the repository's Tier0 and VStdLib
+import libraries and skips the standalone wrapper script's game-based probes.
+
 ## Checking the inventory
 
 Every successful run writes `Build inventory.csv` in its output directory.
-Filter **Kind** for built DLLs, import libraries, static libraries or precompiled
+Filter **Kind** for built DLLs, EXEs, import libraries, static libraries or precompiled
 inputs. Output paths are relative to the run. Precompiled paths are relative
 to the checkout and cover explicit repository libraries in the manifests.
 The list excludes system and compiler libraries.
