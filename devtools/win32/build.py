@@ -247,6 +247,29 @@ def build(name, spec, out, tools, jobs):
     print(f"  Linked {product}")
 
 
+def build_order(targets, specs):
+    """Resolve in-run static and import libraries before their consumers."""
+    ordered = []
+    active = set()
+
+    def visit(name):
+        if name in active:
+            raise ValueError(f"Circular dependency on {name}")
+        if name in ordered:
+            return
+        active.add(name)
+        if name not in HELPERS:
+            for lib in specs[name].get("libraries", []):
+                if lib.startswith("@"):
+                    visit(Path(lib[1:]).stem)
+        active.remove(name)
+        ordered.append(name)
+
+    for target in targets:
+        visit(target)
+    return ordered
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=TARGETS + OPTIONAL_TARGETS, action="append",
@@ -276,8 +299,6 @@ def main():
     if "vphysics" in targets:
         needed += [DONOR / "vphysics/main.cpp", DONOR / "tier1/interface.cpp",
                    DONOR / "mathlib/mathlib_base.cpp"]
-    if "tier0" in targets:
-        needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     if "gc" in targets:
         needed += [SCHEMA_COMPILER, GC_SCHEMA, ROOT / "game/gc/base_gcschema.sch",
                    ROOT / "game/gc/econ/econ_gcschema.sch"]
@@ -308,6 +329,10 @@ def main():
         for item in spec["sources"] + spec.get("libraries", []) + SCRIPTS.get(name, []):
             if not item.startswith("@"):
                 needed.append(ROOT / item.partition(" ")[0])
+    order = build_order(targets, specs)
+    targets = [name for name in order if name in TARGETS + OPTIONAL_TARGETS]
+    if "tier0" in targets:
+        needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     missing = [str(p) for p in dict.fromkeys(needed) if not p.is_file()]
     if missing:
         raise RuntimeError("Missing build inputs\n" + "\n".join(missing))
@@ -321,24 +346,16 @@ def main():
     print(f"Build directory {out}")
     (out / "lib").mkdir()
     generate(out / "generated", targets)
-    built = set()
-    for target in targets:
-        for lib in specs[target]["libraries"]:
-            if not lib.startswith("@") or lib in built:
-                continue
-            name = Path(lib[1:]).stem
-            print(f"Building {name}")
-            if name in HELPERS:
-                helper(name, out)
-            else:
-                build(name, specs[name], out, tools, args.jobs)
-            built.add(lib)
+    for target in order:
         print(f"Building {target}")
-        if target == "vphysics":
+        if target in HELPERS:
+            helper(target, out)
+        elif target == "vphysics":
             build_physics(out)
         else:
             build(target, specs[target], out, tools, args.jobs)
-    inventory.write_build(out, targets, specs, [lib[1:] for lib in built])
+    static = [name + ".lib" for name in order if name not in targets]
+    inventory.write_build(out, targets, specs, static)
     if args.game_dir:
         inventory.compare(out, args.game_dir, args.steam_dir)
     if set(targets).issuperset(TARGETS):
