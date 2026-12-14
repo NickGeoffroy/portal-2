@@ -177,7 +177,7 @@ def build(name, spec, out, tools, jobs):
         flags.append("/EHsc")
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
-    if name in ("client", "gc"):
+    if name in ("client", "gc", "blobulator"):
         flags.append(r"/FItier0\platform.h")
     if name in ("gcsdk", "gcsdk_gc"):
         flags.append("/YlGCSDK_PCH_Symbol")

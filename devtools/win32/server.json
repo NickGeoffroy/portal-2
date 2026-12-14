@@ -84,7 +84,7 @@
     "@tier3.lib",
     "@vgui_controls.lib",
     "lib/public/vstdlib.lib",
-    "lib/common/blobulator.lib",
+    "@blobulator.lib",
     "lib/public/meshutils.lib"
   ],
   "sources": [

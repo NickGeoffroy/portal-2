@@ -74,7 +74,7 @@
     "imm32.lib"
   ],
   "libraries": [
-    "lib/common/blobulator.lib",
+    "@blobulator.lib",
     "lib/public/meshutils.lib",
     "@puzzlemaker_lib.lib",
     "lib/public/vpklib.lib",
