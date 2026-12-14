@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "out/win32"
 REPORT = "Build inventory.csv"
-COMMON_LIBS = {"bzip2.lib", "blobulator.lib", "jpeglib.lib", "jpeglib_mfc.lib",
+COMMON_LIBS = {"binkw32.lib", "mss32.lib", "bzip2.lib", "blobulator.lib", "jpeglib.lib", "jpeglib_mfc.lib",
                "ivp_physics.lib", "ivp_compactbuilder.lib", "havana_constraints.lib",
                "hk_math.lib", "hk_base.lib"}
 
@@ -37,6 +37,8 @@ def write_build(out, targets, specs, static):
 
     inputs = {}
     for name, spec in specs.items():
+        if "imports" in spec:
+            rows.append(("Import library", f"lib/{name}.lib", name))
         for path in spec.get("libraries", []):
             if not path.startswith("@"):
                 inputs.setdefault(path, []).append(name)
@@ -55,7 +57,7 @@ def write_build(out, targets, specs, static):
 def binaries(root):
     # Restrict the comparison to runtime and library locations, skipping backups.
     files = list(root.glob("*.*"))
-    for folder in ("bin", "portal2/bin", "lib"):
+    for folder in ("bin", "portal2/bin", "lib", "dx9sdk/lib"):
         files.extend((root / folder).rglob("*"))
     return {p.relative_to(root).as_posix().lower(): p for p in files
             if p.suffix.lower() in (".dll", ".exe", ".lib") and p.is_file()}
@@ -80,7 +82,7 @@ def compare(out, game, steam):
                     folder = "common/vc8"
                 elif path in ("lib/zlib.lib", "lib/libpng.lib"):
                     folder = "win32/release"
-                path = f"lib/{folder}/{Path(path).name}"
+                path = "dx9sdk/lib/d3d9.lib" if path == "lib/d3d9.lib" else f"lib/{folder}/{Path(path).name}"
             built[path] = row["SHA256"]
 
     local = binaries(game)

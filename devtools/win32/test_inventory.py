@@ -101,6 +101,23 @@ class InventoryTest(unittest.TestCase):
         for path in products.values():
             self.assertEqual(rows[path]["Matches build"], "Yes", path)
 
+    def test_external_import_library_locations(self):
+        paths = {"d3d9": "dx9sdk/lib", "binkw32": "lib/common",
+                 "mss32": "lib/common", "steam_api": "lib/public"}
+        specs = {}
+        for name, folder in paths.items():
+            specs[name] = {"imports": ["Example"]}
+            put(self.out / f"lib/{name}.lib", name.encode())
+            put(self.game / folder / f"{name}.lib", name.encode())
+        inventory.write_build(self.out, [], specs, [])
+        rows = read_rows(self.out / inventory.REPORT)
+        self.assertEqual(len(rows), len(paths))
+        inventory.compare(self.out, self.game, self.steam)
+        installed = read_rows(self.out / "Installed binaries.csv")
+        for name, folder in paths.items():
+            self.assertEqual(rows[f"lib/{name}.lib"]["Kind"], "Import library")
+            self.assertEqual(installed[f"{folder}/{name}.lib"]["Matches build"], "Yes")
+
     def test_rebuilt_libraries_and_runtime_imports(self):
         libs = {"blobulator.lib": "common", "lzma.lib": "common/vc8",
                 "zlib.lib": "win32/release", "libpng.lib": "win32/release",
