@@ -44,6 +44,7 @@ public:
 	// Inputs
 	void	InputSetTonemapScale( inputdata_t &inputdata );
 	void	InputBlendTonemapScale( inputdata_t &inputdata );
+	void	InputSetTonemapPercentBrightPixels( inputdata_t &inputdata );
 	void	InputSetTonemapRate( inputdata_t &inputdata );
 	void	InputSetAutoExposureMin( inputdata_t &inputdata );
 	void	InputSetAutoExposureMax( inputdata_t &inputdata );
@@ -71,6 +72,7 @@ public:
 	CNetworkVar( float, m_flCustomBloomScaleMinimum);
 	CNetworkVar( float, m_flBloomExponent);
 	CNetworkVar( float, m_flBloomSaturation);
+	CNetworkVar( float, m_flTonemapPercentBrightPixels );
 };
 
 LINK_ENTITY_TO_CLASS( env_tonemap_controller, CEnvTonemapController );
@@ -90,6 +92,7 @@ BEGIN_DATADESC( CEnvTonemapController )
 
 	DEFINE_FIELD( m_flBloomExponent, FIELD_FLOAT ),
 	DEFINE_FIELD( m_flBloomSaturation, FIELD_FLOAT ),
+	DEFINE_FIELD( m_flTonemapPercentBrightPixels, FIELD_FLOAT ),
 
 	DEFINE_THINKFUNC( UpdateTonemapScaleBlend ),
 
@@ -97,6 +100,7 @@ BEGIN_DATADESC( CEnvTonemapController )
 	DEFINE_INPUTFUNC( FIELD_FLOAT, "SetTonemapScale", InputSetTonemapScale ),
 	DEFINE_INPUTFUNC( FIELD_STRING, "BlendTonemapScale", InputBlendTonemapScale ),
 	DEFINE_INPUTFUNC( FIELD_FLOAT, "SetTonemapRate", InputSetTonemapRate ),
+	DEFINE_INPUTFUNC( FIELD_FLOAT, "SetTonemapPercentBrightPixels", InputSetTonemapPercentBrightPixels ),
 	DEFINE_INPUTFUNC( FIELD_FLOAT, "SetAutoExposureMin", InputSetAutoExposureMin ),
 	DEFINE_INPUTFUNC( FIELD_FLOAT, "SetAutoExposureMax", InputSetAutoExposureMax ),
 	DEFINE_INPUTFUNC( FIELD_VOID, "UseDefaultAutoExposure", InputUseDefaultAutoExposure ),
@@ -119,6 +123,7 @@ IMPLEMENT_SERVERCLASS_ST( CEnvTonemapController, DT_EnvTonemapController )
 
 	SendPropFloat( SENDINFO(m_flBloomExponent), 0, SPROP_NOSCALE),
 	SendPropFloat( SENDINFO(m_flBloomSaturation), 0, SPROP_NOSCALE),
+	SendPropFloat( SENDINFO(m_flTonemapPercentBrightPixels), 0, SPROP_NOSCALE),
 END_SEND_TABLE()
 
 //-----------------------------------------------------------------------------
@@ -128,6 +133,7 @@ CEnvTonemapController::CEnvTonemapController()
 {
 	m_flBloomExponent = 2.5f;
 	m_flBloomSaturation = 1.0f;
+	m_flTonemapPercentBrightPixels = 0.0f;
 }
 
 //-----------------------------------------------------------------------------
@@ -218,6 +224,14 @@ void CEnvTonemapController::InputSetTonemapRate( inputdata_t &inputdata )
 		float flTonemapRate = inputdata.value.Float();
 		mat_hdr_manual_tonemap_rate.SetValue( flTonemapRate );
 	}
+}
+
+//-----------------------------------------------------------------------------
+// A zero percentage releases the override and lets the client use its own setting.
+//-----------------------------------------------------------------------------
+void CEnvTonemapController::InputSetTonemapPercentBrightPixels( inputdata_t &inputdata )
+{
+	m_flTonemapPercentBrightPixels = clamp( inputdata.value.Float(), 0.0f, 100.0f );
 }
 
 //-----------------------------------------------------------------------------

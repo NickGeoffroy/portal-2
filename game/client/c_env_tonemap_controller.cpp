@@ -17,6 +17,7 @@ extern float g_flCustomAutoExposureMin;
 extern float g_flCustomAutoExposureMax;
 extern float g_flCustomBloomScale;
 extern float g_flCustomBloomScaleMinimum;
+extern float g_flTonemapPercentBrightPixels;
 
 EHANDLE g_hTonemapControllerInUse = NULL;
 
@@ -41,6 +42,7 @@ private:
 	float m_flCustomBloomScaleMinimum;
 	float m_flBloomExponent;
 	float m_flBloomSaturation;
+	float m_flTonemapPercentBrightPixels;
 private:
 	C_EnvTonemapController( const C_EnvTonemapController & );
 
@@ -57,6 +59,7 @@ IMPLEMENT_CLIENTCLASS_DT( C_EnvTonemapController, DT_EnvTonemapController, CEnvT
 	RecvPropFloat( RECVINFO(m_flCustomBloomScaleMinimum) ),
 	RecvPropFloat( RECVINFO(m_flBloomExponent) ),
 	RecvPropFloat( RECVINFO(m_flBloomSaturation) ),
+	RecvPropFloat( RECVINFO(m_flTonemapPercentBrightPixels) ),
 END_RECV_TABLE()
 
 //-----------------------------------------------------------------------------
@@ -73,6 +76,7 @@ C_EnvTonemapController::C_EnvTonemapController( void )
 	m_flCustomBloomScaleMinimum = 0.0f;
 	m_flBloomExponent = 2.5f;
 	m_flBloomSaturation = 1.0f;
+	m_flTonemapPercentBrightPixels = 0.0f;
 }
 
 
@@ -92,10 +96,13 @@ void GetTonemapSettingsFromEnvTonemapController( void )
 			g_flCustomAutoExposureMax = tonemapController->m_flCustomAutoExposureMax;
 			g_flCustomBloomScale = tonemapController->m_flCustomBloomScale;
 			g_flCustomBloomScaleMinimum = tonemapController->m_flCustomBloomScaleMinimum;
+			g_flTonemapPercentBrightPixels = tonemapController->m_flTonemapPercentBrightPixels;
 			return;
 		}
 	}
 
+	g_flTonemapPercentBrightPixels = 0.0f;
+	g_bUseCustomAutoExposureMin = false;
 	g_bUseCustomAutoExposureMax = false;
 	g_bUseCustomBloomScale = false;
 }

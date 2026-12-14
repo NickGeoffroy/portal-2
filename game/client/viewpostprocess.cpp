@@ -43,6 +43,7 @@ float g_flCustomAutoExposureMin = 0;
 float g_flCustomAutoExposureMax = 0;
 float g_flCustomBloomScale = 0.0f;
 float g_flCustomBloomScaleMinimum = 0.0f;
+float g_flTonemapPercentBrightPixels = 0.0f;
 
 extern void GetTonemapSettingsFromEnvTonemapController( void );
 
@@ -402,6 +403,12 @@ void CTonemapSystem::IssueAndReceiveBucketQueries()
 	}
 }
 
+static float GetTonemapPercentBrightPixels()
+{
+	return g_flTonemapPercentBrightPixels > 0.0f
+		? g_flTonemapPercentBrightPixels : mat_tonemap_percent_bright_pixels.GetFloat();
+}
+
 float CTonemapSystem::FindLocationOfPercentBrightPixels( float flPercentBrightPixels, float flPercentTargetToSnapToIfInSameBin = -1.0f )
 {
 	if ( mat_tonemap_algorithm.GetInt() == 1 ) // New algorithm
@@ -467,9 +474,9 @@ float CTonemapSystem::ComputeTargetTonemapScalar( bool bGetIdealTargetForDebugMo
 	{
 		float flPercentLocationOfTarget;
 		if ( bGetIdealTargetForDebugMode == true)
-			flPercentLocationOfTarget = FindLocationOfPercentBrightPixels( mat_tonemap_percent_bright_pixels.GetFloat() ); // Don't pass in the second arg so the scalar doesn't snap to a bin
+			flPercentLocationOfTarget = FindLocationOfPercentBrightPixels( GetTonemapPercentBrightPixels() ); // Don't pass in the second arg so the scalar doesn't snap to a bin
 		else
-			flPercentLocationOfTarget = FindLocationOfPercentBrightPixels( mat_tonemap_percent_bright_pixels.GetFloat(), mat_tonemap_percent_target.GetFloat() );
+			flPercentLocationOfTarget = FindLocationOfPercentBrightPixels( GetTonemapPercentBrightPixels(), mat_tonemap_percent_target.GetFloat() );
 		if ( flPercentLocationOfTarget < 0.0f ) // This is the return error code
 		{
 			flPercentLocationOfTarget = mat_tonemap_percent_target.GetFloat() / 100.0f; // Pretend we're at the target
@@ -784,7 +791,7 @@ void CTonemapSystem::DisplayHistogram()
 			float flYellowTargetPixelStart = ( xpStart + ( float( nTotalGraphPixelsWide ) * mat_tonemap_percent_target.GetFloat() / 100.0f ) );
 			float flYellowAveragePixelStart = ( xpStart + ( float( nTotalGraphPixelsWide ) * mat_tonemap_min_avglum.GetFloat() / 100.0f ) );
 	
-			float flTargetPixelStart = ( xpStart + ( float( nTotalGraphPixelsWide ) * FindLocationOfPercentBrightPixels( mat_tonemap_percent_bright_pixels.GetFloat(), mat_tonemap_percent_target.GetFloat() ) ) );
+			float flTargetPixelStart = ( xpStart + ( float( nTotalGraphPixelsWide ) * FindLocationOfPercentBrightPixels( GetTonemapPercentBrightPixels(), mat_tonemap_percent_target.GetFloat() ) ) );
 			float flAveragePixelStart = ( xpStart + ( float( nTotalGraphPixelsWide ) * FindLocationOfPercentBrightPixels( 50.0f ) ) );
 	
 			// Draw target yellow border bar
@@ -1797,8 +1804,8 @@ static void DoTonemapping( IMatRenderContext *pRenderContext, int nX, int nY, in
 					else
 					{
 						engine->Con_NPrintf( 25 + ( nY / 10 ), "%.2f%% of pixels above %d%% target @ %4.2f%%  Target Scalar = %4.2f  Min/Max( %4.2f, %4.2f )  Final Scalar: %4.2f",
-											 mat_tonemap_percent_bright_pixels.GetFloat(), mat_tonemap_percent_target.GetInt(),
-											 ( GetCurrentTonemappingSystem()->FindLocationOfPercentBrightPixels( mat_tonemap_percent_bright_pixels.GetFloat(), mat_tonemap_percent_target.GetFloat() ) * 100.0f ),
+											 GetTonemapPercentBrightPixels(), mat_tonemap_percent_target.GetInt(),
+											 ( GetCurrentTonemappingSystem()->FindLocationOfPercentBrightPixels( GetTonemapPercentBrightPixels(), mat_tonemap_percent_target.GetFloat() ) * 100.0f ),
 											 GetCurrentTonemappingSystem()->ComputeTargetTonemapScalar( true ), flAutoExposureMin, flAutoExposureMax, GetCurrentTonemappingSystem()->GetCurrentTonemappingScale() );
 					}
 				}
