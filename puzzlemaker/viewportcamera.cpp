@@ -40,7 +40,13 @@ namespace
 		return state == 6 || state == VWPT_PALETTE_SUPPRESSED;
 	}
 
-
+	void LoadCamera( const Camera_t &camera )
+	{
+		glMatrixMode( MATERIAL_PROJECTION );
+		gluPerspective( camera.fovY, float( camera.width ) / camera.height, camera.nearPlane, camera.farPlane );
+		glMatrixMode( MATERIAL_VIEW );
+		glLoadMatrixd( camera.viewMatrix.m[0] );
+	}
 }
 
 void Camera_t::MovePivot( const QVector3D &point )
@@ -135,6 +141,32 @@ void CQP2EditorViewport::ConstrainPan()
 	const float dy = excessY > 0 ? y / fabsf( y ) * excessY : 0;
 	if ( dx != 0 || dy != 0 ) Pan( -dx, dy );
 }
+
+void CQP2EditorViewport::ApplyMainCameraMatrix()
+{
+	const auto size = g_TestChamber.m_ivChamberSize.ToQVector3D();
+	const float radius = size.length() * 0.5f;
+	const float range = ( m_camera.position - size * 0.5f ).length();
+	float nearClip = GetZoomFactor() * ( 1.0f / 12 );
+	if ( range - radius < nearClip ) nearClip = range - radius;
+	if ( nearClip < 1 ) nearClip = 1;
+	const float fovX = CalcFovXFromFovY( 20, float( m_widgetWidth ) / m_widgetHeight );
+	m_camera.Update( m_camera.pivot, GetZoomFactor(), m_cameraPitch, m_cameraYaw, fovX, 20,
+		nearClip, ( range + radius ) * 1.5f, m_widgetWidth, m_widgetHeight );
+	LoadCamera( m_camera );
+}
+
+void CQP2EditorViewport::ApplyShadowCameraMatrix()
+{
+	QMatrix4x4 matrix = {};
+	for ( int i = 0; i < 4; ++i ) matrix.m[i][i] = 1;
+	QVector3D position, forward, right, up;
+	float a, b, c;
+	QColor color;
+	GetShadowMapParams( matrix, position, forward, right, up, a, b, c, color );
+	LoadCamera( m_shadowCamera );
+}
+
 void CQP2EditorViewport::NudgeViewUp() { m_panVelocity.v[1] -= m_widgetHeight * 0.0028f; }
 void CQP2EditorViewport::NudgeViewDown() { m_panVelocity.v[1] += m_widgetHeight * 0.0028f; }
 void CQP2EditorViewport::NudgeViewLeft() { m_panVelocity.v[0] += m_widgetWidth * 0.003f; }
@@ -240,4 +272,73 @@ void CQP2EditorViewport::ApplyKineticFlickDecay( float halfLife, float elapsed, 
 {
 	const float factor = float( exp( double( -0.69314718f * elapsed / halfLife ) ) );
 	velocity = QVector2D( velocity.x() * factor, velocity.y() * factor );
+}
+
+void CQP2EditorViewport::UpdateAnimatedMotion()
+{
+	auto decay = [&]( QVector2D &velocity, float halfLife, double threshold ) {
+		ApplyKineticFlickDecay( halfLife, float( g_flDeltaTime ), velocity );
+		if ( fabsf( velocity.x() ) < threshold && fabsf( velocity.y() ) < threshold )
+			velocity = QVector2D();
+	};
+	if ( m_panVelocity.length() > 0 )
+	{
+		DragPanUpdate( m_panVelocity );
+		decay( m_panVelocity, 0.09f, 0.1 );
+	}
+	if ( m_zoomVelocity.length() > 0 )
+	{
+		DragZoomUpdate( m_zoomVelocity );
+		decay( m_zoomVelocity, 0.06f, 0.125 );
+	}
+	if ( m_orbitVelocity.length() > 0 )
+	{
+		m_easingOrbit = false;
+		DragOrbitUpdate( m_orbitVelocity );
+		decay( m_orbitVelocity, 0.075f, 0.0125 );
+	}
+	if ( m_easingOrbit )
+	{
+		const float yaw = m_targetYaw - m_cameraYaw, pitch = m_targetPitch - m_cameraPitch;
+		const bool turn = fabsf( yaw ) > 0.1, tilt = fabsf( pitch ) > 0.1;
+		if ( turn ) m_cameraYaw = float( m_cameraYaw + yaw * 0.1 );
+		if ( tilt ) m_cameraPitch = float( m_cameraPitch + pitch * 0.07 );
+		if ( !turn && !tilt )
+		{
+			m_cameraYaw = m_targetYaw;
+			m_cameraPitch = m_targetPitch;
+			m_easingOrbit = false;
+		}
+	}
+
+	glMatrixMode( MATERIAL_PROJECTION );
+	glPushMatrix();
+	glMatrixMode( MATERIAL_VIEW );
+	glPushMatrix();
+	ApplyShadowCameraMatrix();
+	ApplyMainCameraMatrix();
+	glMatrixMode( MATERIAL_PROJECTION );
+	glPopMatrix();
+	glMatrixMode( MATERIAL_VIEW );
+	glPopMatrix();
+
+	m_animationAngle = float( m_animationAngle + 40 * g_flDeltaTime );
+	m_pulse = float( m_pulse + ( m_pulseFalling ? -1.5 : 1.8f ) * g_flDeltaTime );
+	if ( m_pulseFalling && m_pulse < 0 ) { m_pulse = 0; m_pulseFalling = false; }
+	else if ( !m_pulseFalling && m_pulse > 1 ) { m_pulse = 1; m_pulseFalling = true; }
+}
+
+void CQP2EditorViewport::FrameUpdate()
+{
+	auto &ui = *reinterpret_cast<CEditorUIManager *>( uiStorage );
+	m_nCurWidth = m_widgetWidth;
+	m_nCurHeight = m_widgetHeight;
+	if ( m_lastWidth != m_nCurWidth || m_lastHeight != m_nCurHeight )
+	{
+		ui.Resize( m_nCurWidth, m_nCurHeight );
+		m_lastWidth = m_nCurWidth;
+		m_lastHeight = m_nCurHeight;
+	}
+	if ( m_updateUI ) ui.Update();
+	UpdateAnimatedMotion();
 }

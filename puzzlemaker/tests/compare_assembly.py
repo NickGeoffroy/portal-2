@@ -294,9 +294,10 @@ def vector_symbol(key):
 
 def camera_symbol(key):
     return re.match(
-        r"\?(?:MovePivot@Camera_t@@|Update@Camera_t@@QAEXABVQVector3D@@|(?:"
-        r"InitKineticFlick|ZeroKineticMotion|ApplyKineticFlickDecay|Drag(?:Orbit|Pan|Zoom)(?:Start|Update|End)|"
-        r"Constrain(?:Pan|Zoom)|Pan|GetMaxPanningDistance|"
+        r"\?(?:MovePivot@Camera_t@@|Update@Camera_t@@QAEXABVQVector3D@@|"
+        r"(?:FrameUpdate|UpdateAnimatedMotion|Apply(?:Main|Shadow)CameraMatrix|"
+        r"InitKineticFlick|ZeroKineticMotion|ApplyKineticFlickDecay|"
+        r"Drag(?:Orbit|Pan|Zoom)(?:Start|Update|End)|Constrain(?:Pan|Zoom)|Pan|GetMaxPanningDistance|"
         r"(?:Move|Reset)MainCameraPivot|ViewReset|GetZoomRatio|GetZoomFactor|SetZoomScale|"
         r"NudgeView(?:Orbit)?(?:Up|Down|Left|Right|In|Out))@CQP2EditorViewport@@)", key)
 
@@ -331,7 +332,7 @@ def compare(name):
         # Inline 2D construction and assignment are emitted by the motion code.
         inline = {k for k in vectors if k.startswith(("??0QVector2D@@", "??4QVector2D@@"))}
         cameras = {k for k in old.public() if camera_symbol(k)}
-        assert len(inline) == 3 and len(cameras) == 34
+        assert len(inline) == 3 and len(cameras) == 38
         owners["viewportcamera.obj"] = cameras | inline
         vectors -= inline
     owners["editorvectors.obj"] = vectors

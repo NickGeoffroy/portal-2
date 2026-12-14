@@ -446,13 +446,15 @@ try {
             }
         }
         $cameraMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportcamera\.obj$'
-        foreach ($method in 'ViewReset','MoveMainCameraPivot','Pan','ConstrainPan','DragOrbitUpdate','DragPanStart','DragZoomStart','InitKineticFlick','NudgeViewUp') {
+        foreach ($method in 'FrameUpdate','ViewReset','DragOrbitUpdate','DragPanStart','DragZoomStart',
+            'ApplyMainCameraMatrix','ApplyShadowCameraMatrix','DragPanUpdate','DragZoomUpdate',
+            'InitKineticFlick','UpdateAnimatedMotion','Pan','ConstrainPan','NudgeViewUp') {
             if (!($cameraMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport camera method $method"
             }
         }
         $vectorMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorvectors\.obj$'
-        foreach ($symbol in '?dotProduct@QVector3D@@','?length@QVector2D@@') {
+        foreach ($symbol in '?dotProduct@QVector3D@@','?length@QVector3D@@','?length@QVector2D@@') {
             if (!($vectorMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ vector symbol $symbol"
             }
