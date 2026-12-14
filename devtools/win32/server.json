@@ -71,7 +71,7 @@
     "lib/public/bonesetup.lib",
     "lib/public/choreoobjects.lib",
     "lib/public/dmxloader.lib",
-    "lib/public/gcsdk.lib",
+    "@gcsdk.lib",
     "lib/public/interfaces.lib",
     "lib/public/libprotobuf.lib",
     "lib/public/mathlib.lib",

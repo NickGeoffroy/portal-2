@@ -83,15 +83,25 @@ def run(args, log, cwd=ROOT, env=None):
         raise RuntimeError(f"{args[0]} failed ({result.returncode}), see {log}")
 
 
+def message_sources(targets):
+    if not {"client", "server"}.intersection(targets):
+        return []
+    messages = ["gcsdk/steammessages.proto", "gcsdk/gcsdk_gcmessages.proto"]
+    if {"client", "server"}.intersection(targets):
+        messages.append("game/shared/base_gcmessages.proto")
+    return messages
+
+
 def generate(folder, targets):
     scripts = [ROOT / s for t in targets for s in SCRIPTS.get(t, [])]
     folder.mkdir()
     if "tier0" in targets:
         run([resource_compiler().with_name("mc.exe"), "-um", "-z", "ValveETWProviderEvents",
              ROOT / "tier0/valveetwprovider.man"], folder / "mc.log", folder)
-    if {"client", "server"}.intersection(targets):
+    messages = message_sources(targets)
+    if messages:
         run([PROTOC, "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
-             f"--cpp_out={folder}", "gcsdk/steammessages.proto", "game/shared/base_gcmessages.proto"],
+             f"--cpp_out={folder}", *messages],
             folder / "protoc.log")
     for src in scripts:
         data = src.read_bytes() + b"\0"
@@ -164,6 +174,8 @@ def build(name, spec, out, tools, jobs):
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
     if name == "client":
         flags.append(r"/FItier0\platform.h")
+    if name == "gcsdk":
+        flags.append("/YlGCSDK_PCH_Symbol")
     flags += [f'/D"{d}"' for d in spec["defines"]]
     includes = [f'/I"{out / "generated"}"'] + [f'/I"{ROOT / inc}"' for inc in spec["includes"]]
 
@@ -261,9 +273,10 @@ def main():
                    DONOR / "mathlib/mathlib_base.cpp"]
     if "tier0" in targets:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
-    if {"client", "server"}.intersection(targets):
-        needed += [PROTOC, ROOT / "gcsdk/steammessages.proto", ROOT / "game/shared/base_gcmessages.proto",
-                   ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto"]
+    messages = message_sources(targets)
+    if messages:
+        needed += [PROTOC, ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto"]
+        needed.extend(ROOT / path for path in messages)
     specs = {}
     queue = list(targets)
     while queue:
