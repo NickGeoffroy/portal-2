@@ -1004,6 +1004,15 @@ void CScheme::SetFontRange( const char *fontname, int nMin, int nMax )
 }
 
 //-----------------------------------------------------------------------------
+// Shared schemes also list unwrapped Linux fallback fonts. Windows uses the
+// native faces and expects Valve-encoded files for custom fonts.
+//-----------------------------------------------------------------------------
+static bool ShouldLoadCustomFont( const char *fontFile )
+{
+	return !IsPlatformWindowsPC() || !StringHasPrefix( fontFile, "resource/linux_fonts/" );
+}
+
+//-----------------------------------------------------------------------------
 // Purpose: adds all the font specifications to the surface
 //-----------------------------------------------------------------------------
 void CScheme::LoadFonts()
@@ -1033,7 +1042,8 @@ void CScheme::LoadFonts()
 		const char *fontFile = kv->GetString();
 		if (fontFile && *fontFile)
 		{
-			g_pSchemeManager->GetSurface()->AddCustomFontFile( fontFile );
+			if ( ShouldLoadCustomFont( fontFile ) )
+				g_pSchemeManager->GetSurface()->AddCustomFontFile( fontFile );
 		}
 		else
 		{
@@ -1076,7 +1086,7 @@ void CScheme::LoadFonts()
 				}
 			}
 
-			if ( fontFile && *fontFile )
+			if ( fontFile && *fontFile && ShouldLoadCustomFont( fontFile ) )
 			{
 				g_pSchemeManager->GetSurface()->AddCustomFontFile( fontFile );
 
