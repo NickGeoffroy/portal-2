@@ -20,7 +20,6 @@ SDK = Path(os.environ.get("PORTAL2_SDK", ROOT / ".build-tools/sdk")).resolve()
 ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).resolve()
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
-PROTOC = ROOT / "gcsdk/bin/protoc.exe"
 SCHEMA_COMPILER = ROOT / "gcsdk/bin/SchemaCompiler.exe"
 GC_SCHEMA = ROOT / "game/gc/portal2/portal2_gcschema.sch"
 DONOR = Path(os.environ.get("PORTAL2_SOURCE_ENGINE", ROOT.parent / "source-engine")).resolve()
@@ -42,6 +41,8 @@ OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 # Standalone VPC projects have no DLL or executable consumer in this build.
 STANDALONE_LIBRARIES = ("resourcefile", "vbsp2lib")
 DEFAULT_TARGETS = TARGETS + STANDALONE_LIBRARIES
+BUILD_TOOLS = ("protoc",)
+SELECTABLE = DEFAULT_TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
     "responserules_runtime": "responserules/runtime/build_runtime.ps1",
@@ -150,17 +151,18 @@ def message_sources(targets):
     return messages
 
 
+def generate_messages(out, messages):
+    folder = out / "generated"
+    run([out / "tools/protoc.exe", "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
+         f"--cpp_out={folder}", *messages], folder / "protoc.log")
+
+
 def generate(folder, targets):
     scripts = [ROOT / s for t in targets for s in SCRIPTS.get(t, [])]
     folder.mkdir()
     if "tier0" in targets:
         run([resource_compiler().with_name("mc.exe"), "-um", "-z", "ValveETWProviderEvents",
              ROOT / "tier0/valveetwprovider.man"], folder / "mc.log", folder)
-    messages = message_sources(targets)
-    if messages:
-        run([PROTOC, "-Igcsdk", "-Igame/shared", "-Ithirdparty/protobuf-2.3.0/src",
-             f"--cpp_out={folder}", *messages],
-            folder / "protoc.log")
     if "gc" in targets:
         run([SCHEMA_COMPILER, GC_SCHEMA, folder / "portal2_gcschema.cpp",
              folder / "portal2_gcschema.h"], folder / "schema.log", GC_SCHEMA.parent)
@@ -229,7 +231,7 @@ def build(name, spec, out, tools, jobs):
     flags += ["/W3", "/Ob1"] if spec["project"].startswith("ivp/") else ["/W4", "/Ob2"]
     if modern:
         flags.append("/Zc:inline")
-    if spec.get("mfc") or name == "libprotobuf":
+    if spec.get("mfc") or name in ("libprotobuf", "protoc"):
         flags.append("/EHsc")
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
@@ -280,7 +282,7 @@ def build(name, spec, out, tools, jobs):
              "/i", out / "generated", "/fo", res, ROOT / spec["resource"]],
             work / "resource.log", project, env)
         inputs.insert(0, f'"{res}"')
-    if name not in TARGETS + OPTIONAL_TARGETS:
+    if name not in TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS:
         invoke("archive", tools / "lib.exe",
                ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"']
                + spec.get("system_libraries", []) + inputs)
@@ -329,7 +331,7 @@ def build_order(targets, specs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=DEFAULT_TARGETS + OPTIONAL_TARGETS, action="append",
+    parser.add_argument("--target", choices=SELECTABLE, action="append",
                         help="repeat to select multiple targets")
     parser.add_argument("--with-physics", action="store_true", help="also build the optional VPhysics wrapper")
     parser.add_argument("--with-mfc", action="store_true", help="also build the MFC file dialog")
@@ -363,7 +365,9 @@ def main():
                    ROOT / "game/gc/econ/econ_gcschema.sch"]
     messages = message_sources(targets)
     if messages:
-        needed += [PROTOC, ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto"]
+        # Build the compiler and its runtime before any generated source is compiled.
+        targets.insert(0, "protoc")
+        needed.append(ROOT / "thirdparty/protobuf-2.3.0/src/google/protobuf/descriptor.proto")
         needed.extend(ROOT / path for path in messages)
     specs = {}
     queue = list(targets)
@@ -404,13 +408,13 @@ def main():
             if not item.startswith("@"):
                 needed.append(ROOT / item.partition(" ")[0])
     order = build_order(targets, specs)
-    products = [name for name in order if name in TARGETS + OPTIONAL_TARGETS]
+    products = [name for name in order if name in TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS]
     if "tier0" in products:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     missing = [str(p) for p in dict.fromkeys(needed) if not p.is_file()]
     if missing:
         raise RuntimeError("Missing build inputs\n" + "\n".join(missing))
-    print("Inputs found for", ", ".join(name for name in order if name in DEFAULT_TARGETS + OPTIONAL_TARGETS))
+    print("Inputs found for", ", ".join(name for name in order if name in SELECTABLE))
     if args.check:
         return
 
@@ -430,6 +434,8 @@ def main():
             build_physics(out)
         else:
             build(target, specs[target], out, tools, args.jobs)
+        if target == "protoc" and messages:
+            generate_messages(out, messages)
     static = [name + ".lib" for name in order if name not in products and "imports" not in specs.get(name, {})]
     inventory.write_build(out, products, specs, static)
     if args.game_dir:

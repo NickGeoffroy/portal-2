@@ -14,6 +14,21 @@ from build import HERE, OUT, ROOT, VC, WIN, find_tools, import_names, run
 import inventory
 
 
+def check_protoc(out, work):
+    # A fixed fixture catches even warning directives that change generated __LINE__ values.
+    (work / "compat.proto").write_bytes(b"message Probe { optional uint32 id = 1; }\n")
+    sp.run([out / "tools/protoc.exe", "--cpp_out=.", "compat.proto"], cwd=work, check=True, timeout=30)
+    # SHA-256 from the bundled 2.3.0 compiler, which is not needed to run the test.
+    expected = {
+        "compat.pb.h": "b3b8c5ff45d5067037101451f32ddf2df7da1df1b7b4cdf1bf93f7d375d471be",
+        "compat.pb.cc": "b288a80aab98c1369aa1963e8fbffca948805b14f5765c742757a6950c19a9b2",
+    }
+    for name, digest in expected.items():
+        if inventory.digest(work / name) != digest:
+            raise RuntimeError(f"Unexpected protoc output in {work / name}")
+    print("Protobuf compiler output matches the legacy fixture")
+
+
 def check_imports(out, tools):
     # A successful link can still leave x86 name decoration wrong at load time.
     with (out / inventory.REPORT).open(encoding="utf-8-sig", newline="") as stream:
@@ -72,6 +87,7 @@ def check(out, steam_api, codecs_only=False):
              *[out / "lib" / lib for lib in libraries]], work / f"{name}-link.log", work, env)
         sp.run([work / f"{name}.exe"], cwd=work, check=True, timeout=30)
 
+    check_protoc(out, work)
     check_imports(out, tools)
     for dll in ("tier0.dll", "vstdlib.dll"):
         shutil.copyfile(out / "bin" / dll, work / dll)

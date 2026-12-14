@@ -1,0 +1,59 @@
+{
+  "project": "thirdparty/protobuf-2.3.0/vsprojects",
+  "includes": [
+    "thirdparty/protobuf-2.3.0/src",
+    "thirdparty/protobuf-2.3.0/vsprojects"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_CONSOLE",
+    "PORTAL2_PROTOC_LEGACY_WARNINGS",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE"
+  ],
+  "sources": [
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/code_generator.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/command_line_interface.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_enum.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_enum_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_extension.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_file.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_generator.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_helpers.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_message.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_message_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_primitive_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_service.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/cpp/cpp_string_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_enum.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_enum_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_extension.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_file.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_generator.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_helpers.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_message.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_message_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_primitive_field.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/java/java_service.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/plugin.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/plugin.pb.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/python/python_generator.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/subprocess.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/zip_writer.cc",
+    "thirdparty/protobuf-2.3.0/src/google/protobuf/compiler/main.cc"
+  ],
+  "executable": true,
+  "output_dir": "tools",
+  "system_libraries": [
+    "kernel32.lib",
+    "user32.lib",
+    "advapi32.lib"
+  ],
+  "libraries": [
+    "@libprotobuf.lib"
+  ]
+}

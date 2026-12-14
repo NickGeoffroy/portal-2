@@ -99,7 +99,11 @@ void FileGenerator::GenerateHeader(io::Printer* printer) {
 	"\n"
 	"#if _MSC_VER >= 1300\n"
 	"#ifndef _PS3\n"
+// The Portal 2 compiler predates the extra warning scopes. Keep generated
+// line numbers stable for diagnostics and assertions using __LINE__.
+#ifndef PORTAL2_PROTOC_LEGACY_WARNINGS
 	"#pragma warning(push)\n"
+#endif
 	"#pragma warning(disable : 4530)	// warning C4530: C++ exception handler used, but unwind semantics are not enabled. Specify /EHsc (disabled due to std headers having exception syntax)\n"
 	"#pragma warning(disable : 4512)	// warning C4512: assignment operator could not be generated\n"
 	"#pragma warning(disable : 4244)	// warning C4244:  warning C4244: '=' : conversion from '__w64 int' to 'int', possible loss of data\n"
@@ -109,12 +113,14 @@ void FileGenerator::GenerateHeader(io::Printer* printer) {
 	"#pragma warning(disable : 4100)	// warning C4100: 'op' : unreferenced formal parameter\n"
 	"#endif // _PS3\n"
 	"#endif // _MSC_VER\n"
+#ifndef PORTAL2_PROTOC_LEGACY_WARNINGS
 	"#if _GNUC\n"
 	"#ifndef _PS3\n"
 	"#pragma GCC diagnostic push\n"
 	"#pragma GCC diagnostic ignored \"-Wshadow\"\n"
 	"#endif // _PS3\n"
 	"#endif // _GNUC\n"
+#endif
 	// VALVE
     "\n"
     "#ifndef PROTOBUF_$filename_identifier$__INCLUDED\n"
@@ -294,6 +300,7 @@ void FileGenerator::GenerateHeader(io::Printer* printer) {
     "\n"
     "// @@protoc_insertion_point(global_scope)\n"
     "\n"
+#ifndef PORTAL2_PROTOC_LEGACY_WARNINGS
 	// VALVE
 	"#if _MSC_VER >= 1300\n"
 	"#ifndef _PS3\n"
@@ -306,6 +313,7 @@ void FileGenerator::GenerateHeader(io::Printer* printer) {
 	"#endif // _PS3\n"
 	"#endif // _GNUC\n\n" 
 	// VALVE
+#endif
 	);
 
   printer->Print(
@@ -322,6 +330,7 @@ void FileGenerator::GenerateSource(io::Printer* printer) {
     "#define INTERNAL_SUPPRESS_PROTOBUF_FIELD_DEPRECATION\n"
     "#include \"$basename$.pb.h\"\n"
 
+#ifndef PORTAL2_PROTOC_LEGACY_WARNINGS
 	// VALVE - Disable some warnings that this code generates, but we wish to leave on in our projects
 	"\n"
 	"#if _MSC_VER >= 1300\n"
@@ -343,6 +352,7 @@ void FileGenerator::GenerateSource(io::Printer* printer) {
 	"#endif // _GNUC\n"
 	// VALVE
 	"\n"
+#endif
 
     "#include <google/protobuf/stubs/once.h>\n"
     "#include <google/protobuf/io/coded_stream.h>\n"
@@ -430,6 +440,7 @@ void FileGenerator::GenerateSource(io::Printer* printer) {
   printer->Print(
     "\n"
     "// @@protoc_insertion_point(global_scope)\n"
+#ifndef PORTAL2_PROTOC_LEGACY_WARNINGS
 	// VALVE
 	"#if _MSC_VER >= 1300\n"
 	"#ifndef _PS3\n"
@@ -442,6 +453,7 @@ void FileGenerator::GenerateSource(io::Printer* printer) {
 	"#endif // _PS3\n"
 	"#endif // _GNUC\n\n" 
 	// VALVE
+#endif
 	);
 }
 

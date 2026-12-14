@@ -8,6 +8,19 @@ import build
 
 
 class DependencyTest(unittest.TestCase):
+    def test_message_generation_uses_local_compiler(self):
+        out = Path("build folder")
+        messages = build.message_sources(["matchmaking_ds"])
+        self.assertEqual(messages, ["gcsdk/steammessages.proto", "gcsdk/gcsdk_gcmessages.proto"])
+        self.assertEqual(build.message_sources(["gc"]), messages + ["game/shared/base_gcmessages.proto"])
+        self.assertEqual(build.message_sources(["protoc", "tier0"]), [])
+        with patch.object(build, "run") as run:
+            build.generate_messages(out, messages)
+        command, log = run.call_args.args
+        self.assertEqual(command[0], out / "tools/protoc.exe")
+        self.assertEqual(command[-2:], messages)
+        self.assertEqual(log, out / "generated/protoc.log")
+
     def test_nested_imports_and_shared_archives(self):
         specs = {
             "client": {"libraries": ["@vstdlib.lib", "@tier1.lib"]},
