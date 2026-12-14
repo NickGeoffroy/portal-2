@@ -476,7 +476,7 @@ try {
         foreach ($method in 'Draw2DQuadFilled','Draw2DTriangleFilled','Draw2DTexturedQuad',
             'Draw2DLine','Draw2DBoxOutline','Draw2DLineThickAxisAligned','Draw2DBackdropRadial',
             'DrawHandleSelection4Way','DrawHandleSelection5Way','DrawHandleSelection6Way','DrawHandleSelection36Way',
-            'DrawBackfaceOutline','DrawBackfaceSelection') {
+            'DrawBackfaceOutline','DrawBackfaceSelection','DrawSelectionResizeHandles') {
             if (!($drawingMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport drawing method $method"
             }

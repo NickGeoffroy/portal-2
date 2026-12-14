@@ -279,3 +279,20 @@ void CQP2EditorViewport::DrawBackfaceSelection( const IntVector3D &cell, Orienta
 	DrawQuad( points, QColor( 0xffe6d2be ) );
 	for ( int i = 0; i < 4; ++i ) glPopName();
 }
+
+void CQP2EditorViewport::DrawSelectionResizeHandles( bool translucent )
+{
+	auto &carat = g_TestChamber.m_carat;
+	if ( !ShouldDrawCarat() || carat.IsSurfaceSelection() ||
+		g_nOpState == VWPT_DRAG_ITEM_HANDLE || g_nOpState == VWPT_DRAG_EXTRUDE ) return;
+
+	const int alpha = translucent ? 128 : 255;
+	const QColor idle( 240, 210, 0, alpha ), hover( 255, 255, 0, alpha );
+	const QVector3D half( 0.5f, 0.5f, 0.5f ), margin( 0.05f, 0.05f, 0.05f );
+	const auto low = carat.GetMins().ToQVector3D() - half - margin;
+	DrawDisplayListModel( gripResize, m_nHoverState == RENDER_NAME_HANDLE_CARAT_MINS ? hover : idle,
+		low, IntVector3D(), RENDER_NAME_HANDLE_CARAT_MINS, 0, 0, 0 );
+	const auto high = carat.GetMaxs().ToQVector3D() + half + margin;
+	DrawDisplayListModel( gripResize, m_nHoverState == RENDER_NAME_HANDLE_CARAT_MAXS ? hover : idle,
+		high, IntVector3D(), RENDER_NAME_HANDLE_CARAT_MAXS, 0, 0, 0 );
+}
