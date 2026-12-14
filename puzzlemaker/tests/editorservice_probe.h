@@ -691,6 +691,60 @@ struct EditorServiceProbe
 		Msg( "LINKED_FLOW key_steps=%d bounds=%08x\n", cases, hash );
 	}
 
+	static void CheckRenderPasses()
+	{
+		const auto op = g_nOpState;
+		CGLStateScope scope;
+		Viewport view( *g_PuzzleMaker.m_window->m_pViewport );
+		view.EnableShadowMap( true, 512 );
+		bool shadows = view.ShadowsEnabled() && view.m_shadowCamera.height == 512;
+		const unsigned masks[] = { 15, 17, 33, 65, 1 };
+		const unsigned bits[] = { 8, 16, 32, 64, 0 };
+		bool geometry = true, cameras = true, reset = true;
+		for ( int i = 0; i < 5; ++i )
+		{
+			view.m_iEnabledGeometryTypes = 128;
+			view.StartRenderPass( RenderPass_t( i ) );
+			cameras &= view.m_currentCamera == ( i == 3 ? &view.m_shadowCamera : &view.m_camera );
+			geometry &= view.m_renderPass == i && view.m_allowedGeometry == masks[i] &&
+				view.m_iEnabledGeometryTypes == ( 128 | bits[i] );
+			view.EnableGeometry( GeometryTypeFlag_t( 127 ) );
+			geometry &= view.m_iEnabledGeometryTypes == ( 128 | masks[i] );
+			view.DisableGeometry( GeometryTypeFlag_t( 7 ) );
+			geometry &= !view.IsGeometryEnabled( GeometryTypeFlag_t( 7 ) );
+			view.EndRenderPass();
+			reset &= !view.m_currentCamera && view.m_renderPass == -1 &&
+				!view.m_allowedGeometry && view.m_iEnabledGeometryTypes == 128;
+		}
+		view.EnableShadowMap( false, 512 );
+		shadows &= !view.ShadowsEnabled() && !view.m_shadowCamera.height;
+		Msg( "LINKED_FLOW render_geometry=%d cameras=%d reset=%d shadows=%d\n", geometry, cameras, reset, shadows );
+
+		view.m_bShowBackfaces = false;
+		view.m_nForceBackfaceSurfaceRendering = 0;
+		bool obscured = true;
+		for ( int i = 0; i <= 18; ++i )
+		{
+			g_nOpState = ViewportOperationState_t( i );
+			obscured &= view.ShouldDrawObscured() == ( i == 4 || i == 13 );
+		}
+		view.m_bShowBackfaces = true;
+		obscured &= view.ShouldDrawObscured();
+		view.m_bShowBackfaces = false;
+		view.m_nForceBackfaceSurfaceRendering = 1;
+		obscured &= view.ShouldDrawObscured();
+		g_nOpState = op;
+		view.ShowInGameUI();
+		view.SetAutoSaving( true );
+		bool overlay = view.m_updateUI && view.m_autoSaving;
+		view.HideInGameUI();
+		view.SetAutoSaving( false );
+		view.m_dragDelta = QVector2D( 12, 34 );
+		view.DrawForeground();
+		overlay &= !view.m_updateUI && !view.m_autoSaving && !view.m_dragDelta.length();
+		Msg( "LINKED_FLOW render_obscured=%d overlay=%d\n", obscured, overlay );
+	}
+
 	static void CheckKeyboard()
 	{
 		auto &service = g_PuzzleMaker;
