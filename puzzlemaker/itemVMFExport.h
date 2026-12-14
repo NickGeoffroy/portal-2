@@ -500,6 +500,7 @@ public:
 	void GetTextSize( unsigned long font, const wchar_t *text, int &width, int &height );
 
 private:
+	friend struct EditorServiceProbe;
 	bool UpdateQProcesses();
 	void ProcessQtEventQueue();
 	int GetKeyboardModifiers();
