@@ -176,6 +176,35 @@ struct EditorServiceProbe
 		}
 	};
 
+	static void CheckPayloads()
+	{
+		const QPoint origin, end( -21, 47 );
+		const QPoint difference = end - QPoint( 3, 60 );
+		const bool points = !origin.x() && !origin.y() && difference.x() == -24 && difference.y() == -13;
+		QInputEvent input( QEvent::Enter, Qt::ShiftModifier );
+		input.accept();
+		const bool ready = input.IsReady() && input.type() == QEvent::Enter &&
+			input.modifiers() == Qt::ShiftModifier;
+		input.setModifiers( Qt::ControlModifier );
+		QKeyEvent key( QEvent::KeyRelease, Qt::Key_F9, input.modifiers(), true );
+		const bool keys = key.type() == QEvent::KeyRelease && key.key() == Qt::Key_F9 &&
+			key.modifiers() == Qt::ControlModifier;
+		const auto held = Qt::MouseButtons( Qt::LeftButton | Qt::RightButton );
+		QMouseEvent mouse( QEvent::MousePress, end, Qt::RightButton, held, Qt::AltModifier );
+		const bool buttons = mouse.type() == QEvent::MousePress && mouse.button() == Qt::RightButton &&
+			mouse.buttons() == held && mouse.modifiers() == Qt::AltModifier &&
+			mouse.pos().x() == -21 && mouse.pos().y() == 47;
+		QWheelEvent wheel( end, -240, Qt::ShiftModifier );
+		const bool scroll = wheel.type() == QEvent::Wheel && wheel.pos().x() == -21 &&
+			wheel.pos().y() == 47 && wheel.delta() == -240 && wheel.modifiers() == Qt::ShiftModifier;
+		QEvent *menu = new QContextMenuEvent( Qt::ControlModifier );
+		const bool context = menu->IsReady() && menu->type() == QEvent::ContextMenu &&
+			static_cast<QContextMenuEvent *>( menu )->modifiers() == Qt::ControlModifier;
+		delete menu;
+		Msg( "LINKED_FLOW points=%d ready=%d key=%d buttons=%d wheel=%d menu=%d\n",
+			points, ready, keys, buttons, scroll, context );
+	}
+
 	static void CheckDispatch( CPuzzleMaker &service )
 	{
 		IPuzzleMaker *input = g_pPuzzleMaker;
@@ -195,8 +224,7 @@ struct EditorServiceProbe
 		input->OnMouseWheeled( 1 );
 		const bool gated = !service.m_events.Count() && service.m_cursorX == oldX && service.m_cursorY == oldY;
 
-		service.m_inputEnabled = true;
-		service.m_events.PushItem( new QEvent( QEvent::Enter ) );
+		service.EnableInput( true );
 		input->OnKeyCodeTyped( KEY_A );
 		input->OnKeyCodeReleased( KEY_A );
 		input->OnCursorMoved( -17, 42 );
@@ -206,10 +234,10 @@ struct EditorServiceProbe
 		input->OnMousePressed( MOUSE_LEFT );
 		input->OnMouseDoublePressed( MOUSE_MIDDLE );
 		input->OnMouseReleased( MOUSE_RIGHT );
-		service.m_events.PushItem( new QEvent( QEvent::Leave ) );
+		service.EnableInput( false );
 		service.m_events.PushItem( new QEvent( QEvent::None ) );
-		service.m_events.PushItem( new QEvent( QEvent::Close ) );
-		service.ProcessQtEventQueue();
+		// The Win32 shutdown hook queues Close and drains the queue synchronously.
+		input->Shutdown();
 		service.m_window = live;
 		service.m_cursorX = oldX;
 		service.m_cursorY = oldY;
@@ -231,6 +259,7 @@ struct EditorServiceProbe
 		CheckQueue( service );
 		CheckKeys( service );
 		CheckMouse( service );
+		CheckPayloads();
 		CheckDispatch( service );
 		service.m_inputEnabled = enabled;
 	}
