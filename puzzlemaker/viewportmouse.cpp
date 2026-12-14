@@ -558,3 +558,64 @@ void CQP2EditorViewport::MousePressLMB( QMouseEvent *event )
 	}
 	m_pressedFace = face;
 }
+
+void CQP2EditorViewport::MouseReleaseLMB( QMouseEvent *event )
+{
+	CActionFactory::Get()->m_bMarkUndoAtFrameEnd = true;
+	auto &carat = g_TestChamber.m_carat;
+	switch ( g_nOpState )
+	{
+	case OPRT_READY: return;
+	case VWPT_SELECT:
+		g_ItemManager.SelectItemsInCarat();
+		if ( !m_doubleClick && ( !carat.IsSurfaceSelection() || carat.GetMins() != carat.GetMaxs() ) )
+			g_ItemManager.EmitSound( SOUND_SELECT );
+		g_nOpState = OPRT_READY;
+		break;
+	case VWPT_DRAG_EXTRUDE:
+		m_extrusionDirection = IntVector3D();
+		g_nOpState = OPRT_READY;
+		break;
+	case VWPT_DRAG_RESIZE:
+	{
+		// Restore the snapshot before recording the new bounds as one selection change.
+		const bool unchanged =
+			( m_pressedFace == RENDER_NAME_HANDLE_CARAT_MINS && carat.GetMins() == m_resizeStart.GetMins() ) ||
+			( m_pressedFace == RENDER_NAME_HANDLE_CARAT_MAXS && carat.GetMaxs() == m_resizeStart.GetMaxs() );
+		const auto anchor = carat.GetStartCarat(), end = carat.GetCurrentCarat();
+		carat = m_resizeStart;
+		if ( !unchanged )
+		{
+			g_TestChamber.MoveCarat( anchor.m_ivVoxelPos, Orientation_t( anchor.m_planeSide ),
+				end.m_ivVoxelPos, Orientation_t( end.m_planeSide ) );
+			g_ItemManager.SelectItemsInCarat();
+		}
+		g_nOpState = OPRT_READY;
+		break;
+	}
+	case VWPT_CREATE_ITEM:
+		g_nOpState = OPRT_READY;
+		CommitItemDragCreation();
+		break;
+	case VWPT_PRESS_PIECE:
+	case VWPT_PRESS_PIECE_LOCK:
+	case VWPT_DRAG_ITEM_HANDLE:
+		g_nOpState = OPRT_READY;
+		m_moveCopy = false;
+		if ( auto *item = g_ItemManager.GetSelectedItem() ) item->OnMoveEnd();
+		g_ItemManager.ItemsNeedUpdating();
+		m_duplicatePending = false;
+		break;
+	}
+
+	const auto &mouse = event->pos();
+	if ( !InitKineticFlick() && !m_doubleClick && MouseDistanceSquared( mouse, m_pressX, m_pressY ) < 49 &&
+		GetFaceIDAtPosition( mouse ) == RENDER_NAME_BACKGROUND && m_backgroundOrbit )
+	{
+		m_backgroundOrbit = false;
+		ClearSelection();
+	}
+	Hover( float( mouse.x() ), float( mouse.y() ), m_controlHeld );
+	ClearSelectionIfFloatingItem();
+	m_doubleClick = false;
+}

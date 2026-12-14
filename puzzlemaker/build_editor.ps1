@@ -476,7 +476,7 @@ try {
         # compare_assembly.py checks the full method set in the object before linking.
         $mouseMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportmouse\.obj$'
         foreach ($method in 'mouseMoveEvent','mousePressEvent','mouseReleaseEvent','mouseDoubleClickEvent','MousePressMMB','MousePressRMB','MouseReleaseMMB',
-            'MousePressLMB',
+            'MousePressLMB','MouseReleaseLMB',
             'ConnectSelectedTo','IsItemBeingCreated','StartItemDragCreation',
             'CancelPendingActions','CancelCurrentAction','KeyAction_OpenContextMenu','MouseReleaseRMB',
             'wheelEvent') {
