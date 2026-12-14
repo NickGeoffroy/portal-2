@@ -1,0 +1,5 @@
+# The Win32 compatibility patches match CRLF source text.
+* text eol=crlf
+.gitattributes text eol=lf
+SHA256SUMS text eol=lf
+README.md text eol=lf
