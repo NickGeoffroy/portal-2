@@ -29,7 +29,7 @@ TARGETS = (
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
     "materialsystem", "shaderapidx9", "stdshader_dbg", "stdshader_dx9",
     "tier0", "vscript", "serverbrowser", "vbsp", "vrad", "vrad_dll", "vvis", "vvis_dll",
-    "dedicated", "srcds", "adminserver",
+    "dedicated", "srcds", "adminserver", "shaderapiempty",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
