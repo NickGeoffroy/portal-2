@@ -638,6 +638,136 @@ struct EditorServiceProbe
 		Msg( "LINKED_FLOW cursor=%d bounds=%08x\n", cases, hash );
 	}
 
+	// Run after the file probes. Only use a disposable new chamber since these
+	// checks exercise the actual action history and change a floor voxel.
+	static void CheckSelection()
+	{
+		auto &service = g_PuzzleMaker;
+		Viewport view( *service.m_window->m_pViewport );
+		view.m_currentCamera = &view.m_camera;
+		const auto state = g_nOpState, before = g_nOpState_BeforeView;
+		const auto cursor = service.m_frame->GetCursor();
+		auto &carat = g_TestChamber.m_carat;
+		const auto saved = carat;
+		g_nOpState = OPRT_READY;
+		view.m_bExtrudeModifier = false;
+		QKeyEvent space( QEvent::KeyPress, Qt::Key_Space, Qt::ControlModifier, false );
+		view.UpdateModifiers_KeyEvent( &space, true );
+		bool modifiers = view.m_controlHeld && view.m_bExtrudeModifier && ( space.modifiers() & Qt::MetaModifier );
+		QMouseEvent event( QEvent::MouseMove, QPoint( 31, 47 ), Qt::NoButton,
+			Qt::MouseButtons( Qt::LeftButton | Qt::MiddleButton ), Qt::KeyboardModifiers( Qt::ShiftModifier | Qt::AltModifier ) );
+		view.UpdateModifiers( &event );
+		UI_MouseState_t buttons;
+		view.GetMouseState( buttons, &event );
+		modifiers &= view.m_shiftHeld && view.m_bShowBackfaces && !view.m_controlHeld &&
+			( event.modifiers() & Qt::MetaModifier ) && buttons.m_nX == 31 && buttons.m_nY == 47 &&
+			buttons.m_Buttons[UI_MOUSE_LEFT] && !buttons.m_Buttons[UI_MOUSE_RIGHT] && buttons.m_Buttons[UI_MOUSE_MID];
+		view.m_lastDragX = 25;
+		view.m_lastDragY = 50;
+		const auto speed = view.UpdateDragSpeed( event.pos() );
+		view.ZeroDragSpeed();
+		bool drag = speed.x() == 6 && speed.y() == -3 && view.m_dragDelta.length() == 0;
+		drag &= view.UpdateDragSpeed( QPoint( 33, 47 ) ).x() == 2;
+		view.BeginDragOrOrbit();
+		drag &= g_nOpState == VWPT_PRESS_PAN && view.m_nViewState == VIEW_PAN;
+		QKeyEvent release( QEvent::KeyRelease, Qt::Key_Space, Qt::NoModifier, false );
+		view.UpdateModifiers_KeyEvent( &release, false );
+		modifiers &= !view.m_bExtrudeModifier && !view.m_shiftHeld && !view.m_bShowBackfaces;
+		g_nOpState = OPRT_READY;
+		view.BeginDragOrOrbit();
+		drag &= g_nOpState == VWPT_PRESS_ORBIT && view.m_backgroundOrbit && view.m_nViewState == VIEW_ORBIT_BACKGROUND;
+		g_nOpState = OPRT_READY;
+		Msg( "LINKED_FLOW modifiers=%d drag_start=%d\n", modifiers, drag );
+
+		const IntVector3D floor( 2, 2, 0 );
+		carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+		carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+		view.m_pHoveringItem = g_ItemManager.GetItemAtIndex( 0 );
+		bool hover = view.m_pHoveringItem && view.GetHoveringItem() == view.m_pHoveringItem;
+		view.m_bExtrudeModifier = true;
+		hover &= view.CanDragExtrude() && !view.GetHoveringItem();
+		unsigned gates = 2166136261u;
+		for ( int i = 0; i <= 20; ++i )
+		for ( int mask = 0; mask < 4; ++mask )
+		{
+			g_nOpState = ViewportOperationState_t( i );
+			view.m_iEnabledGeometryTypes = ( mask & 1 ? 8 : 0 ) | ( mask & 2 ? 32 : 0 );
+			const int flags = view.CanDragExtrude() + 2 * view.ShouldDrawCarat() + 4 * ( view.GetHoveringItem() != nullptr );
+			gates = ( gates ^ flags ) * 16777619u;
+		}
+		g_nOpState = OPRT_READY;
+		{
+			Viewport live( *service.m_window->m_pViewport );
+			live.m_updateUI = false;
+			live.m_bExtrudeModifier = true;
+			CGLStateScope scope;
+			live.Hover( live.m_widgetWidth / 2, live.m_widgetHeight / 2, false );
+			hover &= live.m_nHoverState == RENDER_NAME_HANDLE_EXTRUDE && live.m_nViewState == VIEW_READY;
+		}
+		Msg( "LINKED_FLOW hover=%d gates=%08x\n", hover, gates );
+
+		view.m_widgetWidth = 800;
+		view.m_widgetHeight = 600;
+		unsigned axes = 2166136261u;
+		for ( int pitch = -90; pitch <= 90; pitch += 30 )
+		for ( int yaw = 0; yaw < 360; yaw += 30 )
+		{
+			view.m_camera.Update( QVector3D( 2, 2, 1 ), 12, float( pitch ), float( yaw ), 26, 20, 1, 150, 800, 600 );
+			view.m_dragOrigin = QVector3D( 2, 2, 1 );
+			const auto normal = view.GetMostFacingPlaneNormal();
+			axes = ( axes ^ unsigned( normal.x() + 3 * normal.y() + 9 * normal.z() ) ) * 16777619u;
+			for ( int x = -1; x <= 1; ++x )
+			for ( int y = -1; y <= 1; ++y )
+			{
+				const auto side = view.GetExtrusionSideFromProjectedAxes( QPoint( 400 + x * 65, 300 + y * 40 ) );
+				axes = ( axes ^ unsigned( side ) ) * 16777619u;
+			}
+		}
+		view.m_camera.Update( QVector3D( 2, 2, 1 ), 12, 0, 0, 26, 20, 1, 150, 800, 600 );
+		bool threshold = view.IsExtrudableDirection( QVector3D( 0, 0.969f, 0 ) ) &&
+			!view.IsExtrudableDirection( QVector3D( 0, -0.97f, 0 ) );
+		unsigned resize = 2166136261u;
+		for ( int handle = RENDER_NAME_HANDLE_CARAT_MINS; handle <= RENDER_NAME_HANDLE_CARAT_MAXS; ++handle )
+		{
+			carat.SetStartCarat( { IntVector3D( 1, 1, 1 ), ORIENTATION_Z_POS } );
+			carat.SetCurrentCarat( { IntVector3D( 3, 3, 2 ), ORIENTATION_Z_NEG } );
+			view.m_pressedFace = RenderName_t( handle );
+			view.DragResizeHandleStart( handle );
+			for ( int x = 0; x <= 800; x += 100 )
+			{
+				view.DragResizeHandle( QPoint( x, 300 ) );
+				const IntVector3D bounds[] = { carat.GetMins(), carat.GetMaxs() };
+				for ( const auto &p : bounds )
+					resize = ( resize ^ unsigned( p.x() + 32 * p.y() + 1024 * p.z() ) ) * 16777619u;
+			}
+		}
+		Msg( "LINKED_FLOW threshold=%d axes=%08x resize=%08x\n", threshold, axes, resize );
+
+		carat.SetStartCarat( { floor, ORIENTATION_Z_POS } );
+		carat.SetCurrentCarat( { floor, ORIENTATION_Z_POS } );
+		view.m_camera.Update( floor.ToQVector3D(), 12, 0, 0, 26, 20, 1, 150, 800, 600 );
+		CActionFactory::Get()->MarkUndoPointNow();
+		view.DragExtrudeHandleStart( QPoint( 400, 300 ) );
+		const bool empty = !g_TestChamber.IsSolid( floor );
+		view.DragExtrudeHandle( QPoint( 400, 158 ) );
+		const bool filled = view.m_extrusionSteps == 1 && g_TestChamber.IsSolid( floor ) && !view.m_chooseDragAxis;
+		view.DragExtrudeHandle( QPoint( 400, 300 ) );
+		const bool reverted = view.m_extrusionSteps == 0 && !g_TestChamber.IsSolid( floor );
+		view.SetSelectionPortalable( true );
+		const bool white = g_TestChamber.SelectionPortalabilityFactor( false ) == 1;
+		view.SetSelectionPortalableToggle( false );
+		const bool black = g_TestChamber.SelectionPortalabilityFactor( false ) == 0;
+		view.SetSelectionPortalableToggle( true );
+		const bool invert = g_TestChamber.SelectionPortalabilityFactor( false ) == 1;
+		const bool cleared = view.ClearSelection() && !carat.IsValid() && !view.ClearSelection();
+		Msg( "LINKED_FLOW empty=%d filled=%d reverse=%d portalable=%d cleared=%d\n",
+			empty, filled, reverted, white && black && invert, cleared );
+		carat = saved;
+		g_nOpState = state;
+		g_nOpState_BeforeView = before;
+		service.m_frame->SetCursor( cursor );
+	}
+
 	static void CheckCamera( CPuzzleMaker &service )
 	{
 		extern double g_flDeltaTime;

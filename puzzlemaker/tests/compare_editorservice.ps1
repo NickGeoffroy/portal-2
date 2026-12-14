@@ -26,6 +26,10 @@ $expected = @(
     'FLOW reset=1 zoom=1 drag=1 nudge=1'
     'FLOW frame=1 angles=28.728,27.185 distance=40.084 pivot=3.645,3.051,1.768 limits=9.983,8.808'
     'FLOW gated=1 routes=EKkMWWPDRCL payload=1 moves=1 wheels=2 closes=1 empty=1'
+    'FLOW modifiers=1 drag_start=1'
+    'FLOW hover=1 gates=3adcaf27'
+    'FLOW threshold=1 axes=bd277ab3 resize=a0587037'
+    'FLOW empty=1 filled=1 reverse=1 portalable=1 cleared=1'
 )
 foreach ($variant in 'reference','candidate') {
     $rows = @(Get-Content -LiteralPath (Join-Path $Results "$variant.log") | ForEach-Object {
@@ -36,4 +40,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched 22 editor service results including projection, picking, visibility and cursor movement.'
+Write-Host 'Matched 26 editor service results including selection, hover, extrusion and resizing.'
