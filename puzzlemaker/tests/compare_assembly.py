@@ -349,8 +349,8 @@ def compare(name):
             "?GetShadowMapParams@CQP2EditorViewport@@AAE_NAAVQMatrix4x4@@AAVQVector3D@@111AAM22AAVQColor@@@Z")
         projection = {k for k in old.public() if re.match(
             r"\?(ProjectPointToScreen|ComputePixelWidthAtPoint|GetMouseOnPlaneModelSpace|GetDraggingPosition|"
-            r"GetMouseDistanceRelativeToPoint)@CQP2EditorViewport@@", k)}
-        assert len(projection) == 5
+            r"GetMouseDistanceRelativeToPoint|ProjectMousePointToWorld|GetPickingInfo|GetFaceIDAtPosition)@CQP2EditorViewport@@", k)}
+        assert len(projection) == 8
         owners["viewportprojection.obj"] = projection
     moved = statics.copy()
     for owner, keys in owners.items():
@@ -379,6 +379,11 @@ def compare(name):
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
+            continue
+        # Both 1024-word pick buffers are now scoped to one query.
+        if name == "viewport" and key.startswith(("local_1343_?iSelectBuffer@", "local_5308_?iSelectBuffer@")):
+            assert section.name == ".bss" and section.size == 4096 and not rest
+            assert not section.relocations and key not in symbols
             continue
         target = symbols[key]
         j = target.section

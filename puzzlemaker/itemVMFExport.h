@@ -146,6 +146,21 @@ class QWidget;
 class QEvent;
 class QMouseEvent;
 class QPoint;
+enum RenderPass_t : int;
+enum RenderName_t : int
+{
+	RENDER_NAME_NONE, RENDER_NAME_BACKGROUND, RENDER_NAME_SURFACE, RENDER_NAME_HANDLE_EXTRUDE,
+	RENDER_NAME_NO_MOVE_MODEL, RENDER_NAME_HANDLE_CARAT_MINS, RENDER_NAME_HANDLE_CARAT_MAXS,
+	RENDER_NAME_ITEM_HANDLE, RENDER_NAME_HANDLE_DIR, RENDER_NAME_MODEL, RENDER_NAME_DEADZONE,
+	RENDER_NAME_CENTER, RENDER_NAME_GHOST_MODEL, RENDER_NAME_ITEM_SURFACE, RENDER_NAME_UI
+};
+
+struct PickingInfo_t
+{
+	RenderName_t name;
+	bool priority;
+	CUtlString description;
+};
 class QWheelEvent;
 class QContextMenuEvent;
 class CQP2EditorViewport
@@ -158,6 +173,9 @@ class CQP2EditorViewport
 	QVector3D GetMouseOnPlaneModelSpace( const QPoint &, const QVector3D &, const QVector3D & ) const;
 	QVector3D GetDraggingPosition( const QPoint &, const QVector3D &, const IntVector3D & );
 	float GetMouseDistanceRelativeToPoint( const QPoint &, const QVector3D &, const QVector3D &, const IntVector3D & );
+	void Draw3DScene( RenderPass_t );
+	int GetPickingInfo( const QPoint &, unsigned *, int );
+	RenderName_t GetFaceIDAtPosition( const QPoint & );
 	QVector<QCursor> &Cursors();
 
 	void DragOrbitStart( bool background );
@@ -250,6 +268,7 @@ public:
 	void Draw2DBoxOutline( int, int, int, int, const QColor & );
 	void Draw2DLine( int, int, int, int, const QColor & );
 	void Draw2DLineThickAxisAligned( int, int, int, int, int, const QColor & );
+	QVector3D ProjectMousePointToWorld( const QPoint &, float, bool );
 	QVector3D ProjectPointToScreen( const QVector3D &, bool ) const;
 	void Draw2DQuadFilled( int, int, int, int, QColor );
 	void Draw2DTriangleFilled( int, int, int, int, int, int, const QColor & );

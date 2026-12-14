@@ -67,3 +67,115 @@ float CQP2EditorViewport::GetMouseDistanceRelativeToPoint( const QPoint &mouse, 
 	return float( ( double( hit.x() ) - point.x() ) * direction.x() +
 		( double( hit.y() ) - point.y() ) * direction.y() + ( double( hit.z() ) - point.z() ) * direction.z() );
 }
+
+void glSelectBuffer( int, unsigned * );
+int glRenderMode( unsigned );
+void glMatrixMode( MaterialMatrixMode_t );
+void glPushMatrix();
+void glPopMatrix();
+void glLoadIdentity();
+void glGetIntegerv( unsigned, int * );
+void gluPickMatrix( double, double, double, double, int *const );
+void glInitNames();
+void glPushName( unsigned );
+void glPopName();
+
+namespace
+{
+	constexpr int SelectionSize = 1024;
+	constexpr unsigned SelectMode = 0x54434c53, RenderMode = 0x52444e52, ViewportQuery = 0x54505756;
+
+	// Each selection record contains a name count, near and far depth, then the name stack.
+	struct Selection
+	{
+		unsigned words[SelectionSize];
+		int next = 0;
+		const unsigned *Read()
+		{
+			if ( next > SelectionSize - 3 ) return nullptr;
+			const unsigned *hit = words + next;
+			if ( hit[0] > unsigned( SelectionSize - next - 3 ) ) return nullptr;
+			next += 3 + hit[0];
+			return hit;
+		}
+	};
+}
+
+int CQP2EditorViewport::GetPickingInfo( const QPoint &mouse, unsigned *buffer, int count )
+{
+	glSelectBuffer( count, buffer );
+	glRenderMode( SelectMode );
+	glMatrixMode( MATERIAL_PROJECTION );
+	glPushMatrix();
+	glLoadIdentity();
+	int viewport[4];
+	glGetIntegerv( ViewportQuery, viewport );
+	gluPickMatrix( mouse.x(), viewport[3] - mouse.y(), 1, 1, viewport );
+	glInitNames();
+	glPushName( 1 );
+	Draw3DScene( RenderPass_t( 2 ) );
+	glPopName();
+	glMatrixMode( MATERIAL_PROJECTION );
+	glPopMatrix();
+	glMatrixMode( MATERIAL_VIEW );
+	return glRenderMode( RenderMode );
+}
+
+QVector3D CQP2EditorViewport::ProjectMousePointToWorld( const QPoint &mouse, float depth, bool main )
+{
+	if ( depth == 0 )
+	{
+		// Picking always renders the main view. Undo its perspective depth mapping.
+		Selection selection;
+		const int hits = GetPickingInfo( mouse, selection.words, SelectionSize );
+		if ( hits == 0 ) return QVector3D( -1, -1, -1 );
+		unsigned nearest = 0xffffffffu;
+		for ( int i = 0; i < hits; ++i )
+		{
+			const auto *hit = selection.Read();
+			if ( !hit ) return QVector3D( -1, -1, -1 );
+			if ( hit[1] < nearest ) nearest = hit[1];
+		}
+		const double front = m_camera.nearPlane, back = m_camera.farPlane;
+		const double range = m_camera.farPlane - m_camera.nearPlane;
+		const double z = 2.0 * nearest / 4294967295.0 - 1.0;
+		depth = float( ( -2 * back * front / range ) / ( z - ( back + front ) / range ) );
+		main = true;
+	}
+	const auto &camera = main ? m_camera : *m_currentCamera;
+	const float x = ( mouse.x() - m_widgetWidth * 0.5f ) * camera.pixelScale * depth;
+	const float y = ( mouse.y() - m_widgetHeight * 0.5f ) * camera.pixelScale * depth;
+	return camera.position + camera.cameraRight * x + camera.cameraUp * -y + Forward( camera ) * depth;
+}
+
+RenderName_t CQP2EditorViewport::GetFaceIDAtPosition( const QPoint &mouse )
+{
+	static_assert( sizeof( PickingInfo_t ) == 24 && offsetof( CQP2EditorViewport, pickingDetails ) == 0xa20,
+		"Win32 picking info" );
+	const auto &info = *reinterpret_cast<const CUtlVector<PickingInfo_t> *>( pickingDetails );
+	Selection selection;
+	const int hits = GetPickingInfo( mouse, selection.words, SelectionSize );
+	if ( hits == 0 ) return RENDER_NAME_BACKGROUND;
+	m_pHoveringItem = nullptr;
+	unsigned nearest = 0xffffffffu;
+	int selected = RENDER_NAME_NONE;
+	for ( int i = 0; i < hits; ++i )
+	{
+		const auto *hit = selection.Read();
+		if ( !hit ) break;
+		const bool closer = hit[1] < nearest;
+		if ( closer ) nearest = hit[1];
+		if ( !hit[0] || !hit[3] || hit[3] >= unsigned( info.Count() ) ) continue;
+		const int name = hit[3];
+		// Priority handles take precedence over a closer ordinary surface.
+		if ( !( name >= selected && info[name].priority ) && !( closer && !info[selected].priority ) )
+			continue;
+		selected = name;
+		if ( hit[0] >= 2 && ( name == RENDER_NAME_NO_MOVE_MODEL ||
+			name == RENDER_NAME_MODEL || name == RENDER_NAME_GHOST_MODEL ) )
+		{
+			if ( auto *item = g_ItemManager.GetItemByID( hit[4] ) ) m_pHoveringItem = item;
+		}
+	}
+	return RenderName_t( selected );
+}
