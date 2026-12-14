@@ -1731,7 +1731,7 @@ void CScheme::AddCriticalFont( const char *pFontName, KeyValues *pKV )
 	m_CriticalFonts[i].m_bAsianChars = pKV->GetBool( "asianchars" );
 	m_CriticalFonts[i].m_bSkipIfAsian = pKV->GetBool( "skipifasian", true );
 	m_CriticalFonts[i].m_ExplicitChars = pKV->GetString( "explicit" );
-	m_CriticalFonts[i].m_bRussianChars = pKV->GetString( "russianchars" );
+	m_CriticalFonts[i].m_bRussianChars = pKV->GetBool( "russianchars" );
 }
 
 bool CScheme::CCriticalFontLess::Less( const CriticalFontMap_t &src1, const CriticalFontMap_t &src2, void *pCtx )
