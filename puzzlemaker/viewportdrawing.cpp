@@ -1,6 +1,10 @@
 #include "render_utils.h"
 #include "materialsystem/imaterialsystem.h"
 #include <stdlib.h>
+#include <math.h>
+
+// Use the trigonometry entry points provided by the VC10 client runtime.
+#pragma function( sin, cos )
 
 void qglColor( const QColor & );
 void glVertex3f( float, float, float );
@@ -95,4 +99,36 @@ void CQP2EditorViewport::Draw2DLineThickAxisAligned( int x1, int y1, int x2, int
 	if ( !width ) width = thickness;
 	else if ( !height ) height = thickness;
 	Draw2DQuadFilled( x, y, width, height, color );
+}
+
+void glMatrixMode( MaterialMatrixMode_t );
+void glLoadIdentity();
+void glDepthMask( bool );
+
+void CQP2EditorViewport::Draw2DBackdropRadial()
+{
+	glMatrixMode( MATERIAL_VIEW );
+	glPushMatrix();
+	glLoadIdentity();
+	glTranslatef( 0, 0, -25 );
+	const float aspect = float( m_widgetWidth ) / m_widgetHeight;
+	const float radius = 3.7505f * ( aspect > 1 ? aspect : 1 );
+	const QColor center( 0xffe6e9e5 ), edge( 0xffced0cd );
+	glDepthMask( false );
+	glBegin( triangles, 36 );
+	float x = radius, y = 0;
+	for ( int degrees = 10; degrees <= 360; degrees += 10 )
+	{
+		qglColor( center );
+		glVertex3f( 0, 0, 0 );
+		qglColor( edge );
+		glVertex3f( x, y, 0 );
+		const float angle = degrees * 0.0174532925f;
+		x = float( cos( double( angle ) ) ) * radius;
+		y = float( sin( double( angle ) ) ) * radius;
+		glVertex3f( x, y, 0 );
+	}
+	glEnd();
+	glDepthMask( true );
+	glPopMatrix();
 }

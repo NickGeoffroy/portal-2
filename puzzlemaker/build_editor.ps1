@@ -474,7 +474,7 @@ try {
         }
         $drawingMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportdrawing\.obj$'
         foreach ($method in 'Draw2DQuadFilled','Draw2DTriangleFilled','Draw2DTexturedQuad',
-            'Draw2DLine','Draw2DBoxOutline','Draw2DLineThickAxisAligned') {
+            'Draw2DLine','Draw2DBoxOutline','Draw2DLineThickAxisAligned','Draw2DBackdropRadial') {
             if (!($drawingMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport drawing method $method"
             }
