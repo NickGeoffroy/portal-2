@@ -1,0 +1,56 @@
+{
+  "project": "utils/vmpi",
+  "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1",
+    "utils/common",
+    "utils/vmpi/zlib",
+    "utils/vmpi"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_LIB",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "_DLL_EXT=.dll",
+    "LIBNAME=vmpi",
+    "BINK_VIDEO",
+    "AVI_VIDEO",
+    "WMV_VIDEO",
+    "PROTECTED_THINGS_DISABLE",
+    "MPI",
+    "_EXTERNAL_DLL_EXT=.dll",
+    "VPCGAMECAPS=PORTAL2",
+    "VPCGAME=portal2",
+    "SOURCE1=1"
+  ],
+  "libraries": [
+    "lib/win32/release/zlib.lib"
+  ],
+  "sources": [
+    "common/debug_lib_check.cpp",
+    "public/filesystem_init.cpp",
+    "utils/common/filesystem_tools.cpp",
+    "utils/vmpi/iphelpers.cpp",
+    "utils/vmpi/loopback_channel.cpp",
+    "utils/vmpi/messbuf.cpp",
+    "utils/vmpi/threadedtcpsocket.cpp",
+    "utils/vmpi/threadedtcpsocketemu.cpp",
+    "utils/vmpi/threadhelpers.cpp",
+    "utils/vmpi/vmpi.cpp",
+    "utils/vmpi/vmpi_distribute_tracker.cpp",
+    "utils/vmpi/vmpi_distribute_work.cpp",
+    "utils/vmpi/vmpi_distribute_work_default.cpp",
+    "utils/vmpi/vmpi_distribute_work_sdk.cpp",
+    "utils/vmpi/vmpi_filesystem.cpp",
+    "utils/vmpi/vmpi_filesystem_master.cpp",
+    "utils/vmpi/vmpi_filesystem_worker.cpp",
+    "utils/vmpi/vmpi_logfile.cpp"
+  ]
+}
