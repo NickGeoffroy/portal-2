@@ -1639,32 +1639,6 @@ L175_1e:
     popl %ebp
     retl $8
 
-.section .text,"xr",discard,"??0QVector2D@@QAE@XZ"
-.p2align 4
-.def "??0QVector2D@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QVector2D@@QAE@XZ"
-"??0QVector2D@@QAE@XZ":
-    xorps %xmm0, %xmm0
-    movl %ecx, %eax
-    movss %xmm0, (%eax)
-    movss %xmm0, 4(%eax)
-    retl
-
-.section .text,"xr",discard,"??0QVector2D@@QAE@MM@Z"
-.p2align 4
-.def "??0QVector2D@@QAE@MM@Z"; .scl 2; .type 32; .endef
-.globl "??0QVector2D@@QAE@MM@Z"
-"??0QVector2D@@QAE@MM@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movss 8(%ebp), %xmm0
-    movl %ecx, %eax
-    movss %xmm0, (%eax)
-    movss 0xc(%ebp), %xmm0
-    movss %xmm0, 4(%eax)
-    popl %ebp
-    retl $8
-
 .section .rdata,"dr",discard,"__real@3b808081"
 .p2align 2
 .globl "__real@3b808081"
@@ -3360,42 +3334,6 @@ L467_a4c:
     .long L467_658
     .long L467_1bb
     .long L467_4ce
-
-.section .text,"xr",discard,"??4QVector2D@@QAEAAV0@ABV0@@Z"
-.p2align 4
-.def "??4QVector2D@@QAEAAV0@ABV0@@Z"; .scl 2; .type 32; .endef
-.globl "??4QVector2D@@QAEAAV0@ABV0@@Z"
-"??4QVector2D@@QAEAAV0@ABV0@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    flds (%ecx)
-    fstps (%eax)
-    flds 4(%ecx)
-    fstps 4(%eax)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?ApplyKineticFlickDecay@CQP2EditorViewport@@AAEXMMAAVQVector2D@@@Z"
-.p2align 4
-.def "?ApplyKineticFlickDecay@CQP2EditorViewport@@AAEXMMAAVQVector2D@@@Z"; .scl 2; .type 32; .endef
-.globl "?ApplyKineticFlickDecay@CQP2EditorViewport@@AAEXMMAAVQVector2D@@@Z"
-"?ApplyKineticFlickDecay@CQP2EditorViewport@@AAEXMMAAVQVector2D@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movss 0xc(%ebp), %xmm0
-    mulss "__real@bf317218", %xmm0
-    divss 8(%ebp), %xmm0
-    calll "___libm_sse2_expf"
-    movl 0x10(%ebp), %eax
-    movss (%eax), %xmm1
-    mulss %xmm0, %xmm1
-    mulss 4(%eax), %xmm0
-    movss %xmm1, (%eax)
-    movss %xmm0, 4(%eax)
-    popl %ebp
-    retl $0xc
 
 .section .rdata,"dr",discard,"__real@bf317218"
 .p2align 2
@@ -5205,41 +5143,11 @@ L557_34:
     popl %ebp
     retl $4
 
-.section .text,"xr",one_only,"?NudgeViewUp@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewUp@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewUp@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewUp@CQP2EditorViewport@@AAEXXZ":
-    movd 8(%ecx), %xmm0
-    flds 0x254(%ecx)
-    movss 0x258(%ecx), %xmm1
-    fstps 0x254(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@bb378034", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x258(%ecx)
-    retl
-
 .section .rdata,"dr",discard,"__real@bb378034"
 .p2align 2
 .globl "__real@bb378034"
 "__real@bb378034":
     .byte 0x34, 0x80, 0x37, 0xbb
-
-.section .text,"xr",one_only,"?NudgeViewDown@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewDown@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewDown@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewDown@CQP2EditorViewport@@AAEXXZ":
-    movd 8(%ecx), %xmm0
-    flds 0x254(%ecx)
-    movss 0x258(%ecx), %xmm1
-    fstps 0x254(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@3b378034", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x258(%ecx)
-    retl
 
 .section .rdata,"dr",discard,"__real@3b378034"
 .p2align 2
@@ -5247,41 +5155,11 @@ L557_34:
 "__real@3b378034":
     .byte 0x34, 0x80, 0x37, 0x3b
 
-.section .text,"xr",one_only,"?NudgeViewLeft@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewLeft@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewLeft@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewLeft@CQP2EditorViewport@@AAEXXZ":
-    movd 4(%ecx), %xmm0
-    flds 0x258(%ecx)
-    movss 0x254(%ecx), %xmm1
-    fstps 0x258(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@3b449ba6", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x254(%ecx)
-    retl
-
 .section .rdata,"dr",discard,"__real@3b449ba6"
 .p2align 2
 .globl "__real@3b449ba6"
 "__real@3b449ba6":
     .byte 0xa6, 0x9b, 0x44, 0x3b
-
-.section .text,"xr",one_only,"?NudgeViewRight@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewRight@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewRight@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewRight@CQP2EditorViewport@@AAEXXZ":
-    movd 4(%ecx), %xmm0
-    flds 0x258(%ecx)
-    movss 0x254(%ecx), %xmm1
-    fstps 0x258(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@bb449ba6", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x254(%ecx)
-    retl
 
 .section .rdata,"dr",discard,"__real@bb449ba6"
 .p2align 2
@@ -5289,41 +5167,11 @@ L557_34:
 "__real@bb449ba6":
     .byte 0xa6, 0x9b, 0x44, 0xbb
 
-.section .text,"xr",one_only,"?NudgeViewIn@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewIn@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewIn@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewIn@CQP2EditorViewport@@AAEXXZ":
-    movd 8(%ecx), %xmm0
-    flds 0x25c(%ecx)
-    movss 0x260(%ecx), %xmm1
-    fstps 0x25c(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@3b03126f", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x260(%ecx)
-    retl
-
 .section .rdata,"dr",discard,"__real@3b03126f"
 .p2align 2
 .globl "__real@3b03126f"
 "__real@3b03126f":
     .byte 0x6f, 0x12, 0x03, 0x3b
-
-.section .text,"xr",one_only,"?NudgeViewOut@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewOut@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewOut@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewOut@CQP2EditorViewport@@AAEXXZ":
-    movd 8(%ecx), %xmm0
-    flds 0x25c(%ecx)
-    movss 0x260(%ecx), %xmm1
-    fstps 0x25c(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@bb03126f", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x260(%ecx)
-    retl
 
 .section .rdata,"dr",discard,"__real@bb03126f"
 .p2align 2
@@ -5331,77 +5179,17 @@ L557_34:
 "__real@bb03126f":
     .byte 0x6f, 0x12, 0x03, 0xbb
 
-.section .text,"xr",one_only,"?NudgeViewOrbitLeft@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewOrbitLeft@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewOrbitLeft@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewOrbitLeft@CQP2EditorViewport@@AAEXXZ":
-    movd 4(%ecx), %xmm0
-    flds 0x250(%ecx)
-    movss 0x24c(%ecx), %xmm1
-    fstps 0x250(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@3b23d70a", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x24c(%ecx)
-    retl
-
 .section .rdata,"dr",discard,"__real@3b23d70a"
 .p2align 2
 .globl "__real@3b23d70a"
 "__real@3b23d70a":
     .byte 0x0a, 0xd7, 0x23, 0x3b
 
-.section .text,"xr",one_only,"?NudgeViewOrbitRight@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewOrbitRight@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewOrbitRight@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewOrbitRight@CQP2EditorViewport@@AAEXXZ":
-    movd 4(%ecx), %xmm0
-    flds 0x250(%ecx)
-    movss 0x24c(%ecx), %xmm1
-    fstps 0x250(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@bb23d70a", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x24c(%ecx)
-    retl
-
 .section .rdata,"dr",discard,"__real@bb23d70a"
 .p2align 2
 .globl "__real@bb23d70a"
 "__real@bb23d70a":
     .byte 0x0a, 0xd7, 0x23, 0xbb
-
-.section .text,"xr",one_only,"?NudgeViewOrbitUp@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewOrbitUp@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewOrbitUp@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewOrbitUp@CQP2EditorViewport@@AAEXXZ":
-    movd 8(%ecx), %xmm0
-    flds 0x24c(%ecx)
-    movss 0x250(%ecx), %xmm1
-    fstps 0x24c(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@3b23d70a", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x250(%ecx)
-    retl
-
-.section .text,"xr",one_only,"?NudgeViewOrbitDown@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?NudgeViewOrbitDown@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?NudgeViewOrbitDown@CQP2EditorViewport@@AAEXXZ"
-"?NudgeViewOrbitDown@CQP2EditorViewport@@AAEXXZ":
-    movd 8(%ecx), %xmm0
-    flds 0x24c(%ecx)
-    movss 0x250(%ecx), %xmm1
-    fstps 0x24c(%ecx)
-    cvtdq2ps %xmm0, %xmm0
-    mulss "__real@bb23d70a", %xmm0
-    addss %xmm0, %xmm1
-    movss %xmm1, 0x250(%ecx)
-    retl
 
 .section .text,"xr",one_only,"?SelectAllVolume@CQP2EditorViewport@@QAEXXZ"
 .p2align 4
@@ -9833,43 +9621,6 @@ L948_53:
     popl %ebp
     retl $0x18
 
-.section .text,"xr",one_only,"?DragOrbitUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"
-.p2align 4
-.def "?DragOrbitUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"; .scl 2; .type 32; .endef
-.globl "?DragOrbitUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"
-"?DragOrbitUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movss (%eax), %xmm1
-    movd 4(%ecx), %xmm0
-    cvtdq2ps %xmm0, %xmm0
-    divss %xmm0, %xmm1
-    mulss "__real@439b0000", %xmm1
-    addss 0xc(%ecx), %xmm1
-    movss %xmm1, 0xc(%ecx)
-    movd 8(%ecx), %xmm1
-    movss 4(%eax), %xmm0
-    cvtdq2ps %xmm1, %xmm1
-    divss %xmm1, %xmm0
-    mulss "__real@42f00000", %xmm0
-    addss 0x10(%ecx), %xmm0
-    movsd "__real@c056800000000000", %xmm1
-    movss %xmm0, 0x10(%ecx)
-    cvtps2pd %xmm0, %xmm0
-    comisd %xmm0, %xmm1
-    ja L950_6a
-    movsd "__real@4056800000000000", %xmm1
-    comisd %xmm1, %xmm0
-    jbe L950_6e
-L950_6a:
-    movapd %xmm1, %xmm0
-L950_6e:
-    cvtpd2ps %xmm0, %xmm0
-    movss %xmm0, 0x10(%ecx)
-    popl %ebp
-    retl $4
-
 .section .rdata,"dr",discard,"__real@4056800000000000"
 .p2align 3
 .globl "__real@4056800000000000"
@@ -9932,37 +9683,6 @@ L950_6e:
     subl %eax, %eax
     movss %xmm0, 0x244(%ecx)
     xorps %xmm1, %xmm1
-    cvtsi2ssl %eax, %xmm1
-    movss %xmm1, 0x248(%ecx)
-    movl 0x234(%ecx), %edx
-    movl %edx, 0x234(%ecx)
-    movl 0x238(%ecx), %eax
-    movl %eax, 0x238(%ecx)
-    retl
-
-.section .text,"xr",one_only,"?ZeroKineticMotion@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?ZeroKineticMotion@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ZeroKineticMotion@CQP2EditorViewport@@AAEXXZ"
-"?ZeroKineticMotion@CQP2EditorViewport@@AAEXXZ":
-    xorps %xmm0, %xmm0
-    movss %xmm0, 0x24c(%ecx)
-    movss %xmm0, 0x250(%ecx)
-    movss %xmm0, 0x254(%ecx)
-    movss %xmm0, 0x258(%ecx)
-    movss %xmm0, 0x25c(%ecx)
-    movss %xmm0, 0x260(%ecx)
-    flds 0xc(%ecx)
-    fstps 0x264(%ecx)
-    movb $0, 0x270(%ecx)
-    flds 0x10(%ecx)
-    xorps %xmm1, %xmm1
-    fstps 0x268(%ecx)
-    flds 0x14(%ecx)
-    fstps 0x26c(%ecx)
-    movl 0x238(%ecx), %eax
-    subl %eax, %eax
-    movss %xmm0, 0x244(%ecx)
     cvtsi2ssl %eax, %xmm1
     movss %xmm1, 0x248(%ecx)
     movl 0x234(%ecx), %edx
@@ -18543,268 +18263,6 @@ L1399_33:
     popl %esi
     retl
 
-.section .text,"xr",one_only,"?DragOrbitStart@CQP2EditorViewport@@AAEX_N@Z"
-.p2align 4
-.def "?DragOrbitStart@CQP2EditorViewport@@AAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?DragOrbitStart@CQP2EditorViewport@@AAEX_N@Z"
-"?DragOrbitStart@CQP2EditorViewport@@AAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xa58(%esi), %eax
-    movl 0x28(%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    xorl %edx, %edx
-    cmpb %dl, 8(%ebp)
-    movl $2, 0x220(%esi)
-    setneb %dl
-    incl %edx
-    movl %edx, 0x21c(%esi)
-    movl "?g_nOpState@@3W4ViewportOperationState_t@@A", %eax
-    movl %eax, "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A"
-    movl $0xd, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?DragOrbitEnd@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DragOrbitEnd@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DragOrbitEnd@CQP2EditorViewport@@AAEXXZ"
-"?DragOrbitEnd@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xa58(%esi), %eax
-    movl 0x24(%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    xorl %eax, %eax
-    movl %eax, 0x21c(%esi)
-    movl %eax, 0x220(%esi)
-    movl "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A", %eax
-    popl %esi
-    cmpl $6, %eax
-    jne L1403_36
-    movl %eax, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-L1403_36:
-    xorl %edx, %edx
-    cmpl $0x12, %eax
-    setneb %dl
-    decl %edx
-    andl $0x12, %edx
-    movl %edx, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-
-.section .text,"xr",one_only,"?DragPanStart@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DragPanStart@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DragPanStart@CQP2EditorViewport@@AAEXXZ"
-"?DragPanStart@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xa58(%esi), %eax
-    movl 0x20(%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    movl $3, 0x21c(%esi)
-    movl $2, 0x220(%esi)
-    movl "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A", %eax
-    popl %esi
-    cmpl $6, %eax
-    je L1405_47
-    cmpl $0x12, %eax
-    je L1405_47
-    movl "?g_nOpState@@3W4ViewportOperationState_t@@A", %edx
-    movl %edx, "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A"
-L1405_47:
-    movl $0xe, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-
-.section .text,"xr",one_only,"?DragPanEnd@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DragPanEnd@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DragPanEnd@CQP2EditorViewport@@AAEXXZ"
-"?DragPanEnd@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xa58(%esi), %eax
-    movl 0x1c(%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    xorl %eax, %eax
-    movl %eax, 0x21c(%esi)
-    movl %eax, 0x220(%esi)
-    movl "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A", %eax
-    popl %esi
-    cmpl $6, %eax
-    jne L1407_36
-    movl %eax, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-L1407_36:
-    xorl %edx, %edx
-    cmpl $0x12, %eax
-    setneb %dl
-    decl %edx
-    andl $0x12, %edx
-    movl %edx, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-
-.section .text,"xr",one_only,"?DragZoomStart@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DragZoomStart@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DragZoomStart@CQP2EditorViewport@@AAEXXZ"
-"?DragZoomStart@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xa58(%esi), %eax
-    movl 0x18(%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    movl $4, 0x21c(%esi)
-    movl $2, 0x220(%esi)
-    movl "?g_nOpState@@3W4ViewportOperationState_t@@A", %edx
-    movl %edx, "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A"
-    movl $0xf, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    popl %esi
-    retl
-
-.section .text,"xr",one_only,"?DragZoomEnd@CQP2EditorViewport@@AAEXXZ"
-.p2align 4
-.def "?DragZoomEnd@CQP2EditorViewport@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DragZoomEnd@CQP2EditorViewport@@AAEXXZ"
-"?DragZoomEnd@CQP2EditorViewport@@AAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xa58(%esi), %eax
-    movl (%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    xorl %eax, %eax
-    movl %eax, 0x21c(%esi)
-    movl %eax, 0x220(%esi)
-    movl "?g_nOpState_BeforeView@@3W4ViewportOperationState_t@@A", %eax
-    popl %esi
-    cmpl $6, %eax
-    jne L1411_35
-    movl %eax, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-L1411_35:
-    xorl %edx, %edx
-    cmpl $0x12, %eax
-    setneb %dl
-    decl %edx
-    andl $0x12, %edx
-    movl %edx, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    retl
-
-.section .text,"xr",one_only,"?InitKineticFlick@CQP2EditorViewport@@AAE_NXZ"
-.p2align 4
-.def "?InitKineticFlick@CQP2EditorViewport@@AAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?InitKineticFlick@CQP2EditorViewport@@AAE_NXZ"
-"?InitKineticFlick@CQP2EditorViewport@@AAE_NXZ":
-    pushl %ebx
-    movl %esp, %ebx
-    subl $8, %esp
-    andl $0xfffffff0, %esp
-    addl $4, %esp
-    pushl %ebp
-    movl 4(%ebx), %ebp
-    movl %ebp, 4(%esp)
-    movl %esp, %ebp
-    subl $0x28, %esp
-    pushl %esi
-    movl %ecx, %esi
-    movss 0x248(%esi), %xmm0
-    movss 0x244(%esi), %xmm1
-    mulss %xmm0, %xmm0
-    mulss %xmm1, %xmm1
-    addss %xmm0, %xmm1
-    xorps %xmm0, %xmm0
-    movss %xmm1, %xmm0
-    sqrtss %xmm0, %xmm0
-    movaps %xmm0, -0x20(%ebp)
-    movss -0x20(%ebp), %xmm0
-    comiss "__real@3f800000", %xmm0
-    pushl %edi
-    movb $1, -1(%ebp)
-    ja L1413_5e
-    movb $0, -1(%ebp)
-L1413_5e:
-    movl "?g_nOpState@@3W4ViewportOperationState_t@@A", %edi
-    movl %edi, %eax
-    subl $0xd, %eax
-    je L1413_8a
-    decl %eax
-    je L1413_83
-    decl %eax
-    je L1413_7c
-    xorb %al, %al
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    movl %ebx, %esp
-    popl %ebx
-    retl
-L1413_7c:
-    calll "?DragZoomEnd@CQP2EditorViewport@@AAEXXZ"
-    jmp L1413_8f
-L1413_83:
-    calll "?DragPanEnd@CQP2EditorViewport@@AAEXXZ"
-    jmp L1413_8f
-L1413_8a:
-    calll "?DragOrbitEnd@CQP2EditorViewport@@AAEXXZ"
-L1413_8f:
-    cmpb $0, -1(%ebp)
-    je L1413_101
-    movl %edi, %eax
-    subl $0xd, %eax
-    je L1413_d6
-    decl %eax
-    je L1413_bc
-    decl %eax
-    jne L1413_ee
-    flds 0x244(%esi)
-    fstps 0x25c(%esi)
-    flds 0x248(%esi)
-    fstps 0x260(%esi)
-    jmp L1413_ee
-L1413_bc:
-    flds 0x244(%esi)
-    fstps 0x254(%esi)
-    flds 0x248(%esi)
-    fstps 0x258(%esi)
-    jmp L1413_ee
-L1413_d6:
-    flds 0x244(%esi)
-    fstps 0x24c(%esi)
-    flds 0x248(%esi)
-    fstps 0x250(%esi)
-L1413_ee:
-    movl 0xa58(%esi), %eax
-    movl (%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-L1413_101:
-    movb -1(%ebp), %al
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    movl %ebx, %esp
-    popl %ebx
-    retl
-
 .section .text,"xr",one_only,"?DrawHandles@CQP2EditorViewport@@AAEXPBVCEditorItemBase@@@Z"
 .p2align 4
 .def "?DrawHandles@CQP2EditorViewport@@AAEXPBVCEditorItemBase@@@Z"; .scl 2; .type 32; .endef
@@ -23030,68 +22488,6 @@ L1621_b7:
     movl %ebp, %esp
     popl %ebp
     retl
-
-.section .text,"xr",one_only,"?DragPanUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"
-.p2align 4
-.def "?DragPanUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"; .scl 2; .type 32; .endef
-.globl "?DragPanUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"
-"?DragPanUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movss 4(%eax), %xmm1
-    pushl %esi
-    movl %ecx, %esi
-    movss 0x20(%esi), %xmm0
-    mulss 0x14(%esi), %xmm0
-    mulss 0xc4(%esi), %xmm0
-    mulss %xmm0, %xmm1
-    subl $8, %esp
-    movss %xmm1, 4(%esp)
-    movss (%eax), %xmm1
-    mulss %xmm0, %xmm1
-    movss %xmm1, (%esp)
-    calll "?Pan@CQP2EditorViewport@@AAEXMM@Z"
-    movl %esi, %ecx
-    calll "?ConstrainPan@CQP2EditorViewport@@AAEXXZ"
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?DragZoomUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"
-.p2align 4
-.def "?DragZoomUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"; .scl 2; .type 32; .endef
-.globl "?DragZoomUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z"
-"?DragZoomUpdate@CQP2EditorViewport@@AAEXABVQVector2D@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movss 4(%eax), %xmm1
-    pushl %esi
-    movl %ecx, %esi
-    movd 8(%esi), %xmm0
-    cvtdq2ps %xmm0, %xmm0
-    divss %xmm0, %xmm1
-    mulss "__real@404cac08", %xmm1
-    movss "__real@3f800000", %xmm0
-    subss %xmm1, %xmm0
-    mulss 0x14(%esi), %xmm0
-    movss %xmm0, 0x14(%esi)
-    calll "?ConstrainPan@CQP2EditorViewport@@AAEXXZ"
-    movss 0x1c(%esi), %xmm0
-    movss 0x14(%esi), %xmm1
-    comiss %xmm0, %xmm1
-    jbe L1625_51
-    movss %xmm0, 0x14(%esi)
-L1625_51:
-    movss 0x18(%esi), %xmm0
-    comiss 0x14(%esi), %xmm0
-    jbe L1625_61
-    movss %xmm0, 0x14(%esi)
-L1625_61:
-    popl %esi
-    popl %ebp
-    retl $4
 
 .section .rdata,"dr",discard,"__real@404cac08"
 .p2align 2

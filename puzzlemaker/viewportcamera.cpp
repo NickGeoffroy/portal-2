@@ -34,6 +34,12 @@ namespace
 		return g_TestChamber.m_ivChamberSize.ToQVector3D() * 0.5f;
 	}
 
+	bool ResumeAfterDrag( ViewportOperationState_t state )
+	{
+		// Only these two operations survive a temporary change of view.
+		return state == 6 || state == VWPT_PALETTE_SUPPRESSED;
+	}
+
 
 }
 
@@ -128,4 +134,110 @@ void CQP2EditorViewport::ConstrainPan()
 	const float dx = excessX > 0 ? x / fabsf( x ) * excessX : 0;
 	const float dy = excessY > 0 ? y / fabsf( y ) * excessY : 0;
 	if ( dx != 0 || dy != 0 ) Pan( -dx, dy );
+}
+void CQP2EditorViewport::NudgeViewUp() { m_panVelocity.v[1] -= m_widgetHeight * 0.0028f; }
+void CQP2EditorViewport::NudgeViewDown() { m_panVelocity.v[1] += m_widgetHeight * 0.0028f; }
+void CQP2EditorViewport::NudgeViewLeft() { m_panVelocity.v[0] += m_widgetWidth * 0.003f; }
+void CQP2EditorViewport::NudgeViewRight() { m_panVelocity.v[0] -= m_widgetWidth * 0.003f; }
+void CQP2EditorViewport::NudgeViewIn() { m_zoomVelocity.v[1] += m_widgetHeight * 0.002f; }
+void CQP2EditorViewport::NudgeViewOut() { m_zoomVelocity.v[1] -= m_widgetHeight * 0.002f; }
+void CQP2EditorViewport::NudgeViewOrbitUp() { m_orbitVelocity.v[1] += m_widgetHeight * 0.0025f; }
+void CQP2EditorViewport::NudgeViewOrbitDown() { m_orbitVelocity.v[1] -= m_widgetHeight * 0.0025f; }
+void CQP2EditorViewport::NudgeViewOrbitLeft() { m_orbitVelocity.v[0] += m_widgetWidth * 0.0025f; }
+void CQP2EditorViewport::NudgeViewOrbitRight() { m_orbitVelocity.v[0] -= m_widgetWidth * 0.0025f; }
+
+void CQP2EditorViewport::DragOrbitStart( bool background )
+{
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( 10 ).shape() );
+	m_dragState = 2;
+	m_nViewState = background ? VIEW_ORBIT_BACKGROUND : VIEW_ORBIT;
+	g_nOpState_BeforeView = g_nOpState;
+	g_nOpState = VWPT_PRESS_ORBIT;
+}
+
+void CQP2EditorViewport::DragOrbitUpdate( const QVector2D &delta )
+{
+	m_cameraYaw += delta.x() / m_widgetWidth * 310;
+	m_cameraPitch += delta.y() / m_widgetHeight * 120;
+	if ( m_cameraPitch < -90 ) m_cameraPitch = -90;
+	if ( m_cameraPitch > 90 ) m_cameraPitch = 90;
+}
+
+void CQP2EditorViewport::DragPanStart()
+{
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( 8 ).shape() );
+	m_dragState = 2;
+	m_nViewState = VIEW_PAN;
+	if ( !ResumeAfterDrag( g_nOpState_BeforeView ) ) g_nOpState_BeforeView = g_nOpState;
+	g_nOpState = VWPT_PRESS_PAN;
+}
+
+void CQP2EditorViewport::DragPanUpdate( const QVector2D &delta )
+{
+	const float scale = GetZoomFactor() * m_camera.pixelScale;
+	Pan( delta.x() * scale, delta.y() * scale );
+	ConstrainPan();
+}
+
+void CQP2EditorViewport::DragZoomStart()
+{
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( 6 ).shape() );
+	m_dragState = 2;
+	m_nViewState = VIEW_ZOOM;
+	g_nOpState_BeforeView = g_nOpState;
+	g_nOpState = VWPT_PRESS_ZOOM;
+}
+
+void CQP2EditorViewport::DragZoomUpdate( const QVector2D &delta )
+{
+	cameraDistance *= 1.0f - delta.y() / m_widgetHeight * 3.198f;
+	ConstrainPan();
+	ConstrainZoom();
+}
+
+void CQP2EditorViewport::EndViewDrag( int cursor )
+{
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( cursor ).shape() );
+	m_nViewState = VIEW_READY;
+	m_dragState = 0;
+	g_nOpState = ResumeAfterDrag( g_nOpState_BeforeView ) ? g_nOpState_BeforeView : OPRT_READY;
+}
+
+void CQP2EditorViewport::DragOrbitEnd() { EndViewDrag( 9 ); }
+void CQP2EditorViewport::DragPanEnd() { EndViewDrag( 7 ); }
+void CQP2EditorViewport::DragZoomEnd() { EndViewDrag( 0 ); }
+
+void CQP2EditorViewport::ZeroKineticMotion()
+{
+	m_dragDelta = m_panVelocity = m_zoomVelocity = m_orbitVelocity = QVector2D();
+	m_targetYaw = m_cameraYaw;
+	m_targetPitch = m_cameraPitch;
+	m_targetDistance = cameraDistance;
+	m_easingOrbit = false;
+}
+
+bool CQP2EditorViewport::InitKineticFlick()
+{
+	const auto operation = g_nOpState;
+	const bool moving = m_dragDelta.length() > 1;
+	QVector2D *velocity;
+	switch ( operation )
+	{
+	case VWPT_PRESS_ORBIT: DragOrbitEnd(); velocity = &m_orbitVelocity; break;
+	case VWPT_PRESS_PAN: DragPanEnd(); velocity = &m_panVelocity; break;
+	case VWPT_PRESS_ZOOM: DragZoomEnd(); velocity = &m_zoomVelocity; break;
+	default: return false;
+	}
+	if ( moving )
+	{
+		*velocity = m_dragDelta;
+		g_PuzzleMaker.SetMouseCursor( Cursors().at( 0 ).shape() );
+	}
+	return moving;
+}
+
+void CQP2EditorViewport::ApplyKineticFlickDecay( float halfLife, float elapsed, QVector2D &velocity )
+{
+	const float factor = float( exp( double( -0.69314718f * elapsed / halfLife ) ) );
+	velocity = QVector2D( velocity.x() * factor, velocity.y() * factor );
 }
