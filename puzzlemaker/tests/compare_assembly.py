@@ -285,7 +285,7 @@ def startup_symbol(name, key):
                                    "?AddToTail@", "?ResetDbgInfo@", "?IsExternallyAllocated@"))
         if re.match(r"\?(initializeGL|resizeGL|LoadOpenGLTexture|LoadOpenGLModel)@CQP2EditorViewport@@", key):
             return True
-    return False
+    return re.match(r"(?:\?\?[04]|\?\w+@)QColor@@", key)
 
 
 def compare(name):
@@ -310,7 +310,7 @@ def compare(name):
         owners["viewportcursors.obj"] = cursors
     owners["editorwidgets.obj"] = widgets - statics - cursors
     startup = {k for k in old.public() if startup_symbol(name, k)}
-    assert len(startup) == {"puzzlemaker_internal": 0, "viewport": 67, "datamodel": 0}[name]
+    assert len(startup) == {"puzzlemaker_internal": 9, "viewport": 80, "datamodel": 6}[name]
     owners["viewportinit.obj"] = startup
     moved = statics.copy()
     for owner, keys in owners.items():

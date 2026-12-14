@@ -96,6 +96,17 @@ public:
 	QColor() : rgba( 0xffffffffu ) {}
 	QColor( unsigned value ) : rgba( value ) {}
 	QColor( int r, int g, int b, int a );
+	QColor &operator=( const QColor &other ) { rgba = other.rgba; return *this; }
+	int red() const;
+	int green() const;
+	int blue() const;
+	int alpha() const;
+	float redF() const;
+	float greenF() const;
+	float blueF() const;
+	float alphaF() const;
+	void setAlphaF( float );
+	QColor lighter( int factor ) const;
 	unsigned rgba;
 };
 

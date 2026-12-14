@@ -126,3 +126,31 @@ void CQP2EditorViewport::initializeGL()
 	glFogf( 0x54534746, 50.0f ); // start
 	glFogf( 0x44454746, 200.0f ); // end
 }
+
+QColor::QColor( int r, int g, int b, int a )
+	: rgba( ( r & 255 ) | ( ( g & 255 ) << 8 ) | ( ( b & 255 ) << 16 ) | ( unsigned( a ) << 24 ) ) {}
+
+int QColor::red() const { return rgba & 255; }
+int QColor::green() const { return ( rgba >> 8 ) & 255; }
+int QColor::blue() const { return ( rgba >> 16 ) & 255; }
+int QColor::alpha() const { return rgba >> 24; }
+float QColor::redF() const { return red() * ( 1.0f / 255 ); }
+float QColor::greenF() const { return green() * ( 1.0f / 255 ); }
+float QColor::blueF() const { return blue() * ( 1.0f / 255 ); }
+float QColor::alphaF() const { return alpha() * ( 1.0f / 255 ); }
+
+void QColor::setAlphaF( float value )
+{
+	// Win32 truncates to a byte and maps exactly 1.0 to 255.
+	rgba = ( rgba & 0x00ffffff ) | ( unsigned( int( value * 255.999f ) ) << 24 );
+}
+
+QColor QColor::lighter( int factor ) const
+{
+	const float scale = factor * 0.01f;
+	auto channel = [scale]( int c ) {
+		const int value = int( c * scale + 0.5f );
+		return value < 0 ? 0 : value > 255 ? 255 : value;
+	};
+	return QColor( channel( red() ), channel( green() ), channel( blue() ), alpha() );
+}

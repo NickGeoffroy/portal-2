@@ -913,91 +913,11 @@ L127_1e:
     flds 8(%ecx)
     retl
 
-.section .text,"xr",discard,"?red@QColor@@QBEHXZ"
-.p2align 4
-.def "?red@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?red@QColor@@QBEHXZ"
-"?red@QColor@@QBEHXZ":
-    movzbl (%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?green@QColor@@QBEHXZ"
-.p2align 4
-.def "?green@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?green@QColor@@QBEHXZ"
-"?green@QColor@@QBEHXZ":
-    movzbl 1(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?blue@QColor@@QBEHXZ"
-.p2align 4
-.def "?blue@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?blue@QColor@@QBEHXZ"
-"?blue@QColor@@QBEHXZ":
-    movzbl 2(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?alpha@QColor@@QBEHXZ"
-.p2align 4
-.def "?alpha@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?alpha@QColor@@QBEHXZ"
-"?alpha@QColor@@QBEHXZ":
-    movzbl 3(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?redF@QColor@@QBEMXZ"
-.p2align 4
-.def "?redF@QColor@@QBEMXZ"; .scl 2; .type 32; .endef
-.globl "?redF@QColor@@QBEMXZ"
-"?redF@QColor@@QBEMXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    movzbl (%ecx), %eax
-    movl %eax, -4(%ebp)
-    fildl -4(%ebp)
-    fmuls "__real@3b808081"
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
 .section .rdata,"dr",discard,"__real@3b808081"
 .p2align 2
 .globl "__real@3b808081"
 "__real@3b808081":
     .byte 0x81, 0x80, 0x80, 0x3b
-
-.section .text,"xr",discard,"?greenF@QColor@@QBEMXZ"
-.p2align 4
-.def "?greenF@QColor@@QBEMXZ"; .scl 2; .type 32; .endef
-.globl "?greenF@QColor@@QBEMXZ"
-"?greenF@QColor@@QBEMXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    movzbl 1(%ecx), %eax
-    movl %eax, -4(%ebp)
-    fildl -4(%ebp)
-    fmuls "__real@3b808081"
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
-.section .text,"xr",discard,"?blueF@QColor@@QBEMXZ"
-.p2align 4
-.def "?blueF@QColor@@QBEMXZ"; .scl 2; .type 32; .endef
-.globl "?blueF@QColor@@QBEMXZ"
-"?blueF@QColor@@QBEMXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    movzbl 2(%ecx), %eax
-    movl %eax, -4(%ebp)
-    fildl -4(%ebp)
-    fmuls "__real@3b808081"
-    movl %ebp, %esp
-    popl %ebp
-    retl
 
 .section .text,"xr",discard,"??4QString@@QAEAAV0@ABV0@@Z"
 .p2align 4
@@ -4873,34 +4793,6 @@ L681_52:
 .globl "?buf@?1??replace@QString@@QAEAAV2@ABV2@0W4CaseSensitivity@Qt@@@Z@4PADA"
 "?buf@?1??replace@QString@@QAEAAV2@ABV2@0W4CaseSensitivity@Qt@@@Z@4PADA":
     .zero 4096
-
-.section .text,"xr",discard,"??0QColor@@QAE@XZ"
-.p2align 4
-.def "??0QColor@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QColor@@QAE@XZ"
-"??0QColor@@QAE@XZ":
-    movl %ecx, %eax
-    movl $0xffffffff, (%eax)
-    retl
-
-.section .text,"xr",discard,"??0QColor@@QAE@HHHH@Z"
-.p2align 4
-.def "??0QColor@@QAE@HHHH@Z"; .scl 2; .type 32; .endef
-.globl "??0QColor@@QAE@HHHH@Z"
-"??0QColor@@QAE@HHHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 0xc(%ebp), %dl
-    movl %ecx, %eax
-    movb 8(%ebp), %cl
-    movb %cl, (%eax)
-    movb 0x10(%ebp), %cl
-    movb %dl, 1(%eax)
-    movb 0x14(%ebp), %dl
-    movb %cl, 2(%eax)
-    movb %dl, 3(%eax)
-    popl %ebp
-    retl $0x10
 
 .section .text,"xr",discard,"??0QMatrix4x4@@QAE@XZ"
 .p2align 4

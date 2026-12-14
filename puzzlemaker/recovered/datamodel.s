@@ -1110,30 +1110,6 @@ L119_1e:
     popl %ebp
     retl
 
-.section .text,"xr",discard,"?red@QColor@@QBEHXZ"
-.p2align 4
-.def "?red@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?red@QColor@@QBEHXZ"
-"?red@QColor@@QBEHXZ":
-    movzbl (%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?green@QColor@@QBEHXZ"
-.p2align 4
-.def "?green@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?green@QColor@@QBEHXZ"
-"?green@QColor@@QBEHXZ":
-    movzbl 1(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?blue@QColor@@QBEHXZ"
-.p2align 4
-.def "?blue@QColor@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?blue@QColor@@QBEHXZ"
-"?blue@QColor@@QBEHXZ":
-    movzbl 2(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"??4QString@@QAEAAV0@ABV0@@Z"
 .p2align 4
 .def "??4QString@@QAEAAV0@ABV0@@Z"; .scl 2; .type 32; .endef
@@ -1756,20 +1732,6 @@ L232_18:
     fstps 4(%eax)
     flds 8(%ecx)
     fstps 8(%eax)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"??4QColor@@QAEAAV0@ABV0@@Z"
-.p2align 4
-.def "??4QColor@@QAEAAV0@ABV0@@Z"; .scl 2; .type 32; .endef
-.globl "??4QColor@@QAEAAV0@ABV0@@Z"
-"??4QColor@@QAEAAV0@ABV0@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    movl (%ecx), %edx
-    movl %edx, (%eax)
     popl %ebp
     retl $4
 
@@ -7570,34 +7532,6 @@ L584_1c:
     sbbl %eax, %eax
     incl %eax
     retl
-
-.section .text,"xr",discard,"??0QColor@@QAE@XZ"
-.p2align 4
-.def "??0QColor@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0QColor@@QAE@XZ"
-"??0QColor@@QAE@XZ":
-    movl %ecx, %eax
-    movl $0xffffffff, (%eax)
-    retl
-
-.section .text,"xr",discard,"??0QColor@@QAE@HHHH@Z"
-.p2align 4
-.def "??0QColor@@QAE@HHHH@Z"; .scl 2; .type 32; .endef
-.globl "??0QColor@@QAE@HHHH@Z"
-"??0QColor@@QAE@HHHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 0xc(%ebp), %dl
-    movl %ecx, %eax
-    movb 8(%ebp), %cl
-    movb %cl, (%eax)
-    movb 0x10(%ebp), %cl
-    movb %dl, 1(%eax)
-    movb 0x14(%ebp), %dl
-    movb %cl, 2(%eax)
-    movb %dl, 3(%eax)
-    popl %ebp
-    retl $0x10
 
 .section .text,"xr",discard,"?status@QDataStream@@QAE?AW4Status@1@XZ"
 .p2align 4
