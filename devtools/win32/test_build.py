@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import audit_libraries
 import build
@@ -31,6 +32,34 @@ class DependencyTest(unittest.TestCase):
             for path in spec.get("libraries", []):
                 if Path(path).stem in available:
                     self.fail(f"{target} uses {path} despite a local build recipe")
+
+
+class ImportLibraryTest(unittest.TestCase):
+    def test_stdcall_and_data_names(self):
+        direct3d = {"imports": ["_Direct3DCreate9@4"], "undecorate": True}
+        self.assertEqual(build.import_names(direct3d), (["Direct3DCreate9"], ["_Direct3DCreate9@4"]))
+        miles = {"imports": ["_AIL_startup@0"]}
+        self.assertEqual(build.import_names(miles), (["_AIL_startup@0"], ["_AIL_startup@0"]))
+        steam = {"imports": ["SteamClient", "g_pSteamClientGameServer DATA"]}
+        self.assertEqual(build.import_names(steam), (steam["imports"], []))
+
+    def test_invalid_or_ambiguous_names(self):
+        for spec in ({"imports": []}, {"imports": ["Bad name"]},
+                     {"imports": ["X", "X DATA"]},
+                     {"imports": ["_Foo@4", "_Foo@8"], "undecorate": True}):
+            with self.subTest(spec=spec), self.assertRaises(ValueError):
+                build.import_names(spec)
+
+    @patch.object(build.sp, "check_output")
+    def test_installed_exports(self, dump):
+        dll = Path(__file__)
+        dump.return_value = "    14C machine (x86)\n   1  0  00004200  _BinkOpen@8\n"
+        build.verify_exports(dll, ["_BinkOpen@8"], dll.parent)
+        with self.assertRaisesRegex(ValueError, "lacks required exports"):
+            build.verify_exports(dll, ["BinkOpen"], dll.parent)
+        dump.return_value = "    8664 machine (x64)\n"
+        with self.assertRaisesRegex(ValueError, "x86 DLL"):
+            build.verify_exports(dll, ["BinkOpen"], dll.parent)
 
 
 class LibraryAuditTest(unittest.TestCase):

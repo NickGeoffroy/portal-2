@@ -5,6 +5,7 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess as sp
 import sys
@@ -83,6 +84,58 @@ def run(args, log, cwd=ROOT, env=None):
         errors = [line for line in lines if "error " in line.lower()]
         print("\n".join(errors[:12] or lines[-12:]))
         raise RuntimeError(f"{args[0]} failed ({result.returncode}), see {log}")
+
+
+def import_names(spec):
+    """Return DLL export lines and x86 stdcall symbols for the librarian."""
+    exports, symbols = [], []
+    for entry in spec["imports"]:
+        match = re.fullmatch(r"(_[A-Za-z0-9_]+)@(\d+)", entry)
+        if match:
+            symbols.append(entry)
+            exports.append(match[1][1:] if spec.get("undecorate") else entry)
+        elif not spec.get("undecorate") and re.fullmatch(r"[A-Za-z_]\w*( DATA)?", entry):
+            exports.append(entry)
+        else:
+            raise ValueError(f"Invalid x86 import {entry}")
+    if not exports or len({s.split()[0] for s in exports}) != len(exports):
+        raise ValueError("Empty or duplicate DLL exports")
+    return exports, symbols
+
+
+def verify_exports(dll, exports, tools):
+    if not dll.is_file():
+        raise FileNotFoundError(f"Missing import source {dll}")
+    text = sp.check_output([tools / "dumpbin.exe", "/nologo", "/headers", "/exports", dll],
+                           encoding="mbcs", errors="replace")
+    if not re.search(r"^\s*14C machine \(x86\)", text, re.M | re.I):
+        raise ValueError(f"Expected an x86 DLL: {dll}")
+    names = set(re.findall(r"^\s*\d+\s+[0-9A-F]+\s+[0-9A-F]{8}\s+(\S+)", text, re.M))
+    missing = [line.split()[0] for line in exports if line.split()[0] not in names]
+    if missing:
+        raise ValueError(f"{dll} lacks required exports: {', '.join(missing)}")
+    print(f"Verified {len(exports)} exports in {dll}")
+
+
+def build_import(name, spec, out, tools):
+    work = out / name
+    work.mkdir()
+    exports, symbols = import_names(spec)
+    definition = work / f"{name}.def"
+    definition.write_text(f"LIBRARY {name}.dll\nEXPORTS\n    " + "\n    ".join(exports) + "\n",
+                          encoding="ascii")
+    args = [tools / "lib.exe", "/nologo", "/machine:x86", f"/def:{definition.name}",
+            f"/out:{out / 'lib' / name}.lib"]
+    if symbols:
+        # LIB needs the decorated public names to distinguish _Foo@4 from Foo.
+        # These absolute symbols supply spelling only. No function code is emitted.
+        source = [".386", ".model flat", "option casemap:none"]
+        for symbol in symbols:
+            source.extend([f"public {symbol}", f"{symbol} equ 0"])
+        (work / "names.asm").write_text("\n".join(source + ["end", ""]), encoding="ascii")
+        run([tools / "ml.exe", "/nologo", "/safeseh", "/c", "names.asm"], work / "names.log", work)
+        args.append("names.obj")
+    run(args, work / "import.log", work)
 
 
 def message_sources(targets):
@@ -279,6 +332,8 @@ def main():
     parser.add_argument("--with-mfc", action="store_true", help="also build the MFC file dialog")
     parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true", help="check inputs without compiling")
+    parser.add_argument("--import-dir", type=Path,
+                        help="verify import definitions against installed x86 DLLs in the game bin directory")
     parser.add_argument("--game-dir", type=Path, help="custom installation to compare against Steam")
     parser.add_argument("--steam-dir", type=Path, help="Steam installation to use as the reference")
     args = parser.parse_args()
@@ -322,6 +377,17 @@ def main():
         if name == "jpeglib_mfc":
             spec["compiler"] = "msvc2022"
         specs[name] = spec
+        if "imports" in spec:
+            exports, symbols = import_names(spec)
+            if symbols:
+                needed.append(tools / "ml.exe")
+            if args.import_dir:
+                folder = args.import_dir
+                if name == "d3d9":
+                    windows = Path(os.environ["SystemRoot"])
+                    folder = windows / ("SysWOW64" if (windows / "SysWOW64").is_dir() else "System32")
+                verify_exports(folder / f"{name}.dll", exports, tools)
+            continue
         if spec.get("mfc"):
             mfc = mfc_root(tools)
             needed += [mfc / "include/afx.h", mfc / "include/afxres.h", mfc / "lib/x86/nafxcw.lib"]
@@ -355,11 +421,13 @@ def main():
         print(f"Building {target}")
         if target in HELPERS:
             helper(target, out)
+        elif "imports" in specs[target]:
+            build_import(target, specs[target], out, tools)
         elif target == "vphysics":
             build_physics(out)
         else:
             build(target, specs[target], out, tools, args.jobs)
-    static = [name + ".lib" for name in order if name not in targets]
+    static = [name + ".lib" for name in order if name not in targets and "imports" not in specs.get(name, {})]
     inventory.write_build(out, targets, specs, static)
     if args.game_dir:
         inventory.compare(out, args.game_dir, args.steam_dir)
