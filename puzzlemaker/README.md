@@ -17,9 +17,9 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Seven more objects implement widgets, vectors, viewport cursors,
-startup, camera controls, transforms and projection. The library contains
-83 objects from 80 C++ and three assembly sources.
+three. Eight more objects implement widgets, vectors, viewport cursors,
+startup, camera controls, transforms, projection and selection. The library
+contains 84 objects from 81 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -103,6 +103,19 @@ The C++ code also intersects drag rays with planes and handles surface
 visibility, outline fading and shadow culling. Drawing the selection pass
 and updating the selection from a hit still use `viewport.s`.
 
+`viewportselection.cpp` handles selection clearing, portalability, filling
+and carving. Surface edits use extrusion batches. Volume edits use the
+selection bounds. The hover code checks the UI and viewport borders before
+picking a face, then chooses a cursor based on the hit and held modifiers.
+Space enables extrusion. A surface whose normal has an absolute dot product
+of 0.97 or more with the camera direction cannot be dragged.
+
+Volume drags project three axes and ignore the shortest when it faces the
+camera or lies within ten degrees of another projected axis. The first
+successful step locks the direction. Dragging back toward the starting point
+undoes one extrusion at a time. Resize handles use a copy of the starting
+selection and clamp each corner to the chamber and the opposite corner.
+
 The C++ service implements the public `IPuzzleMaker` interface. Standalone
 probes use `tests/service_fixture.h` and `tests/viewport_fixture.h` to fail on
 unexpected virtual calls into game services. The comparison build checks the
@@ -160,8 +173,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 60,235 original instructions, 8,634 references
-and 29 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 58,054 original instructions, 8,260 references
+and 28 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -179,7 +192,9 @@ and 14 matrix, transform and frustum definitions across the three original
 objects. The camera object provides the inline 2D
 constructors and assignment operator used by the motion code.
 It checks the nine projection, picking and visibility methods and seven
-cursor movement methods, including removal of two private selection buffers.
+cursor movement methods, including removal of two private selection buffers. It
+also requires the 30 selection, hover, input and drag methods to come from
+`viewportselection.obj`.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -673,7 +688,7 @@ after `WindowServicesProbe::Check()` on the editor thread with an empty
 event queue. This tests same-frame compiler transitions, a simulated VRAD
 failure, publisher cleanup, event ordering, key releases and mouse payloads.
 Run `tests/compare_editorservice.ps1 -Results $results` on the two logs
-named `reference.log` and `candidate.log`. It checks 22 service and event
+named `reference.log` and `candidate.log`. It checks 26 service and event
 results against the expected values, including the 94 mapped keys.
 The cursor probe checks the 31 loaded slots, nested overrides, widget
 dimensions, font copying and elapsed times beyond 32 bits. It substitutes
@@ -710,12 +725,19 @@ hooks and verifies the event constructors, point subtraction, modifier
 changes and combined mouse button flags.
 
 Include `tests/window_file_probe.h` and call `WindowFileProbe::Check(scratch)`
-after the other probes, just before deactivating the disposable test session.
+after the non-destructive viewport checks.
 Give each client a different absolute directory that does not yet exist.
 The probe redirects the game folders, saves and reloads a chamber, exercises
 recovery through a temporary search path and exports a VMF. It clears test
 autosaves and leaves the manual save and export for comparison. The chamber
 and undo history change during this test.
+
+Call `EditorServiceProbe::CheckSelection()` last, after the file probe.
+It checks modifier and button state, pan and orbit startup, hover and
+extrusion eligibility, projected axes, and both resize handles. It also
+extrudes a floor cell and reverses the drag, toggles portalability and
+clears the selection. These checks change the disposable chamber and its
+history after the save and VMF have been captured.
 
 The file probe also calls `WindowCompileProbe::Check` in the same disposable
 directory. Its process recorder captures the tool command lines and working
