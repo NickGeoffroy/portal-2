@@ -20,6 +20,7 @@
 #include "tier1/strtools.h"
 #include "tier0/icommandline.h"
 #include "inputsystem/iinputsystem.h"
+#include "inputsystem/iinputstacksystem.h"
 #include "SteamAppStartup.h"
 #include "console/textconsole.h"
 #include "vgui/vguihelpers.h"
@@ -267,6 +268,7 @@ bool CSys::LoadModules( CDedicatedAppSystemGroup *pAppSystemGroup )
 	{
 		{ "engine.dll",				CVAR_QUERY_INTERFACE_VERSION },	// NOTE: This one must be first!!
 		{ "inputsystem.dll",		INPUTSYSTEM_INTERFACE_VERSION },
+		{ "inputsystem.dll",		INPUTSTACKSYSTEM_INTERFACE_VERSION },
 		{ "materialsystem.dll",		MATERIAL_SYSTEM_INTERFACE_VERSION },
 		{ "studiorender.dll",		STUDIO_RENDER_INTERFACE_VERSION },
 		{ "soundemittersystem.dll", SOUNDEMITTERSYSTEM_INTERFACE_VERSION },
