@@ -1,5 +1,9 @@
 #include "editorevents.h"
 
+// The service constructor and destructor in puzzlemaker_internal.s call
+// the Win32 queue constructor, Pop and Purge by their decorated names.
+template class CTSQueue<IQEvent *>;
+
 QPoint::QPoint() : m_x( 0 ), m_y( 0 ) {}
 QPoint::QPoint( int x, int y ) : m_x( x ), m_y( y ) {}
 int QPoint::x() const { return m_x; }

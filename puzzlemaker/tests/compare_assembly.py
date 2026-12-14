@@ -216,10 +216,11 @@ def event_symbols(name, old):
         return set(), set()
     keys = {key for key in old.public() if re.search(
         r"(?:IQEvent|Q(?:Input|Mouse|Key|Wheel|ContextMenu)?Event|QPoint)@@", key)}
-    keys = {k for k in keys if "PAVIQEvent@@" not in k}
+    # The static CUtlMemory index remains in the assembly data.
+    keys.remove("?INVALID_INDEX@?$CUtlMemory@PAVIQEvent@@H@@2HB")
     keys.remove("?Process@QEvent@@UAEXXZ")
     metadata = {k for k in keys if k.startswith(("??_7", "??_R"))}
-    assert len(keys) == 64 and len(metadata) == 42
+    assert len(keys) == 102 and len(metadata) == 42
     return keys - metadata, metadata
 
 
@@ -239,7 +240,11 @@ def compare(name):
     owners = {"mainwindow.obj": WINDOW_HELPERS.get(name, set())}
     methods, metadata = event_symbols(name, old)
     if name == "puzzlemaker_internal":
-        owners["editorservice.obj"] = SERVICE_METHODS
+        # The deferred list is instantiated where the queue is drained.
+        deferred = {key for key in methods if "PAVIQEvent@@" in key and "CTSQueue" not in key}
+        assert len(deferred) == 24
+        owners["editorservice.obj"] = SERVICE_METHODS | deferred
+        methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
     moved = set()

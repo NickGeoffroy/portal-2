@@ -2746,74 +2746,6 @@ L386_34:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"?End@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@XZ"
-.p2align 4
-.def "?End@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@XZ"; .scl 2; .type 32; .endef
-.globl "?End@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@XZ"
-"?End@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@XZ":
-    movl %ecx, %eax
-    retl
-
-.section .text,"xr",discard,"??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"
-.p2align 4
-.def "??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"
-"??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ":
-    movl %ecx, %eax
-    retl
-
-.section .text,"xr",discard,"??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@ABQAVIQEvent@@@Z"
-.p2align 4
-.def "??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@ABQAVIQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@ABQAVIQEvent@@@Z"
-"??0Node_t@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@ABQAVIQEvent@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl %ecx, %eax
-    movl 8(%ebp), %ecx
-    movl (%ecx), %edx
-    movl %edx, 4(%eax)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?InterlockedCompareExchangeNode@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@PCRAU21@PAU21@1@Z"
-.p2align 4
-.def "?InterlockedCompareExchangeNode@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@PCRAU21@PAU21@1@Z"; .scl 2; .type 32; .endef
-.globl "?InterlockedCompareExchangeNode@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@PCRAU21@PAU21@1@Z"
-"?InterlockedCompareExchangeNode@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAEPAUNode_t@1@PCRAU21@PAU21@1@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %ecx
-    movl 8(%ebp), %edx
-    movl 0x10(%ebp), %eax
-    lock cmpxchgl %ecx, (%edx)
-    popl %ebp
-    retl $0xc
-
-.section .text,"xr",discard,"?InterlockedCompareExchangeNodeLink@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAE_NPCTNodeLink_t@1@ABT21@1@Z"
-.p2align 4
-.def "?InterlockedCompareExchangeNodeLink@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAE_NPCTNodeLink_t@1@ABT21@1@Z"; .scl 2; .type 32; .endef
-.globl "?InterlockedCompareExchangeNodeLink@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAE_NPCTNodeLink_t@1@ABT21@1@Z"
-"?InterlockedCompareExchangeNodeLink@?$CTSQueue@PAVIQEvent@@$0A@$00@@AAE_NPCTNodeLink_t@1@ABT21@1@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x10(%ebp), %eax
-    movl 4(%eax), %ecx
-    movl (%eax), %edx
-    movl 0xc(%ebp), %eax
-    pushl %ecx
-    movl 4(%eax), %ecx
-    pushl %edx
-    movl (%eax), %edx
-    movl 8(%ebp), %eax
-    pushl %ecx
-    pushl %edx
-    pushl %eax
-    calll *"__imp__ThreadInterlockedAssignIf64"
-    addl $0x14, %esp
-    popl %ebp
-    retl $0xc
-
 .section .text,"xr",discard,"??8?$CInterlockedIntT@H@@QBE_NH@Z"
 .p2align 4
 .def "??8?$CInterlockedIntT@H@@QBE_NH@Z"; .scl 2; .type 32; .endef
@@ -2935,14 +2867,6 @@ L422_18:
     fmuls 8(%ebp)
     faddp
     popl %ebp
-    retl
-
-.section .text,"xr",discard,"?Count@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QBEHXZ"
-.p2align 4
-.def "?Count@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?Count@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QBEHXZ"
-"?Count@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QBEHXZ":
-    movl 0xc(%ecx), %eax
     retl
 
 .section .text,"xr",discard,"?pszName@studiohdr2_t@@QAEPADXZ"
@@ -3089,27 +3013,6 @@ L442_2e:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"??A?$CUtlMemory@PAVIQEvent@@H@@QAEAAPAVIQEvent@@H@Z"
-.p2align 4
-.def "??A?$CUtlMemory@PAVIQEvent@@H@@QAEAAPAVIQEvent@@H@Z"; .scl 2; .type 32; .endef
-.globl "??A?$CUtlMemory@PAVIQEvent@@H@@QAEAAPAVIQEvent@@H@Z"
-"??A?$CUtlMemory@PAVIQEvent@@H@@QAEAAPAVIQEvent@@H@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl (%ecx), %eax
-    movl 8(%ebp), %ecx
-    leal (%eax,%ecx,4), %eax
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?Base@?$CUtlMemory@PAVIQEvent@@H@@QAEPAPAVIQEvent@@XZ"
-.p2align 4
-.def "?Base@?$CUtlMemory@PAVIQEvent@@H@@QAEPAPAVIQEvent@@XZ"; .scl 2; .type 32; .endef
-.globl "?Base@?$CUtlMemory@PAVIQEvent@@H@@QAEPAPAVIQEvent@@XZ"
-"?Base@?$CUtlMemory@PAVIQEvent@@H@@QAEPAPAVIQEvent@@XZ":
-    movl (%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?ValidateGrowSize@?$CUtlMemory@PAVCPuzzleModel@@H@@IAEXXZ"
 .p2align 4
 .def "?ValidateGrowSize@?$CUtlMemory@PAVCPuzzleModel@@H@@IAEXXZ"; .scl 2; .type 32; .endef
@@ -3200,13 +3103,6 @@ L470_1b:
     popl %esi
     popl %ebp
     retl $4
-
-.section .text,"xr",discard,"?ValidateGrowSize@?$CUtlMemory@PAVIQEvent@@H@@IAEXXZ"
-.p2align 4
-.def "?ValidateGrowSize@?$CUtlMemory@PAVIQEvent@@H@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ValidateGrowSize@?$CUtlMemory@PAVIQEvent@@H@@IAEXXZ"
-"?ValidateGrowSize@?$CUtlMemory@PAVIQEvent@@H@@IAEXXZ":
-    retl
 
 .section .text,"xr",discard,"??A?$CUtlMemory@MH@@QAEAAMH@Z"
 .p2align 4
@@ -3570,72 +3466,6 @@ L501_15:
     movl (%ecx), %eax
     retl
 
-.section .text,"xr",discard,"?Element@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z"
-.p2align 4
-.def "?Element@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z"; .scl 2; .type 32; .endef
-.globl "?Element@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z"
-"?Element@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl (%ecx), %eax
-    movl 8(%ebp), %ecx
-    leal (%eax,%ecx,4), %eax
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?ShiftElementsRight@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXHH@Z"
-.p2align 4
-.def "?ShiftElementsRight@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXHH@Z"; .scl 2; .type 32; .endef
-.globl "?ShiftElementsRight@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXHH@Z"
-"?ShiftElementsRight@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXHH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ecx), %eax
-    movl 8(%ebp), %edx
-    pushl %esi
-    movl 0xc(%ebp), %esi
-    subl %edx, %eax
-    subl %esi, %eax
-    testl %eax, %eax
-    jle L507_32
-    testl %esi, %esi
-    jle L507_32
-    movl (%ecx), %ecx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    leal (%ecx,%edx,4), %eax
-    addl %esi, %edx
-    pushl %eax
-    leal (%ecx,%edx,4), %ecx
-    pushl %ecx
-    calll "?_V_memmove@@YAXPAXPBXH@Z"
-    addl $0xc, %esp
-L507_32:
-    popl %esi
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"??$CopyConstruct@PAVIQEvent@@@@YAPAPAVIQEvent@@PAPAV0@ABQAV0@@Z"
-.p2align 4
-.def "??$CopyConstruct@PAVIQEvent@@@@YAPAPAVIQEvent@@PAPAV0@ABQAV0@@Z"; .scl 2; .type 32; .endef
-.globl "??$CopyConstruct@PAVIQEvent@@@@YAPAPAVIQEvent@@PAPAV0@ABQAV0@@Z"
-"??$CopyConstruct@PAVIQEvent@@@@YAPAPAVIQEvent@@PAPAV0@ABQAV0@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    testl %eax, %eax
-    je L509_13
-    movl 0xc(%ebp), %ecx
-    movl (%ecx), %edx
-    movl %edx, (%eax)
-    popl %ebp
-    retl
-L509_13:
-    xorl %eax, %eax
-    popl %ebp
-    retl
-
 .section .text,"xr",discard,"?NumAllocated@?$CUtlMemory@MH@@QBEHXZ"
 .p2align 4
 .def "?NumAllocated@?$CUtlMemory@MH@@QBEHXZ"; .scl 2; .type 32; .endef
@@ -3740,31 +3570,6 @@ L509_13:
 .def "??$Destruct@G@@YAXPAG@Z"; .scl 2; .type 32; .endef
 .globl "??$Destruct@G@@YAXPAG@Z"
 "??$Destruct@G@@YAXPAG@Z":
-    retl
-
-.section .text,"xr",discard,"?NumAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBEHXZ"
-.p2align 4
-.def "?NumAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBEHXZ"; .scl 2; .type 32; .endef
-.globl "?NumAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBEHXZ"
-"?NumAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBEHXZ":
-    movl 4(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?IsExternallyAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBE_NXZ"
-.p2align 4
-.def "?IsExternallyAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsExternallyAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBE_NXZ"
-"?IsExternallyAllocated@?$CUtlMemory@PAVIQEvent@@H@@QBE_NXZ":
-    xorl %eax, %eax
-    cmpl %eax, 8(%ecx)
-    setlb %al
-    retl
-
-.section .text,"xr",discard,"??$Destruct@PAVIQEvent@@@@YAXPAPAVIQEvent@@@Z"
-.p2align 4
-.def "??$Destruct@PAVIQEvent@@@@YAXPAPAVIQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "??$Destruct@PAVIQEvent@@@@YAXPAPAVIQEvent@@@Z"
-"??$Destruct@PAVIQEvent@@@@YAXPAPAVIQEvent@@@Z":
     retl
 
 .section .text,"xr",discard,"??0CMDLCacheCriticalSection@@QAE@PAVIMDLCache@@@Z"
@@ -6149,104 +5954,11 @@ L806_1f:
     incl %eax
     retl $4
 
-.section .text,"xr",discard,"?Validate@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NXZ"
-.p2align 4
-.def "?Validate@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?Validate@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NXZ"
-"?Validate@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NXZ":
-    pushl %ebx
-    pushl %esi
-    movl %ecx, %esi
-    movl 0x10(%esi), %eax
-    pushl %edi
-    xorl %edi, %edi
-    movb $1, %bl
-    testl %eax, %eax
-    jne L820_24
-    movl (%esi), %ecx
-    cmpl 8(%esi), %ecx
-    je L820_24
-    calll *"__imp__Plat_IsInDebugSession"
-    testb %al, %al
-    je L820_22
-    int3
-L820_22:
-    xorb %bl, %bl
-L820_24:
-    movl (%esi), %eax
-    cmpl %esi, %eax
-    je L820_37
-    leal (%ebx), %ebx
-L820_30:
-    movl (%eax), %eax
-    incl %edi
-    cmpl %esi, %eax
-    jne L820_30
-L820_37:
-    movl 0x10(%esi), %edx
-    decl %edi
-    cmpl %edx, %edi
-    je L820_60
-    calll *"__imp__Plat_IsInDebugSession"
-    testb %al, %al
-    je L820_4a
-    int3
-L820_4a:
-    pushl $"??_C@_0BJ@JNHCODCK@Corrupt?5CTSQueueDetected?$AA@"
-    xorb %bl, %bl
-    calll *"__imp__Msg"
-    addl $4, %esp
-    popl %edi
-    popl %esi
-    movb %bl, %al
-    popl %ebx
-    retl
-L820_60:
-    testb %bl, %bl
-    jne L820_72
-    pushl $"??_C@_0BJ@JNHCODCK@Corrupt?5CTSQueueDetected?$AA@"
-    calll *"__imp__Msg"
-    addl $4, %esp
-L820_72:
-    popl %edi
-    popl %esi
-    movb %bl, %al
-    popl %ebx
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BJ@JNHCODCK@Corrupt?5CTSQueueDetected?$AA@"
 .p2align 2
 .globl "??_C@_0BJ@JNHCODCK@Corrupt?5CTSQueueDetected?$AA@"
 "??_C@_0BJ@JNHCODCK@Corrupt?5CTSQueueDetected?$AA@":
     .asciz "Corrupt CTSQueueDetected"
-
-.section .text,"xr",discard,"?FinishPush@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXPAUNode_t@1@ABTNodeLink_t@1@@Z"
-.p2align 4
-.def "?FinishPush@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXPAUNode_t@1@ABTNodeLink_t@1@@Z"; .scl 2; .type 32; .endef
-.globl "?FinishPush@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXPAUNode_t@1@ABTNodeLink_t@1@@Z"
-"?FinishPush@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXPAUNode_t@1@ABTNodeLink_t@1@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %edx
-    movl 4(%edx), %eax
-    pushl %esi
-    movl 8(%ebp), %esi
-    pushl %edi
-    movl 4(%edx), %edi
-    movl (%edx), %edx
-    pushl %edi
-    pushl %edx
-    incl %eax
-    pushl %eax
-    addl $8, %ecx
-    pushl %esi
-    pushl %ecx
-    calll *"__imp__ThreadInterlockedAssignIf64"
-    addl $0x14, %esp
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $8
 
 .section .text,"xr",discard,"??A?$CUtlVector@PAVCPuzzleModel@@V?$CUtlMemory@PAVCPuzzleModel@@H@@@@QAEAAPAVCPuzzleModel@@H@Z"
 .p2align 4
@@ -6285,19 +5997,6 @@ L820_72:
     movl (%ecx), %ecx
     leal (%eax,%eax,4), %eax
     leal (%ecx,%eax,4), %eax
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"??A?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z"
-.p2align 4
-.def "??A?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z"; .scl 2; .type 32; .endef
-.globl "??A?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z"
-"??A?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEAAPAVIQEvent@@H@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl (%ecx), %eax
-    movl 8(%ebp), %ecx
-    leal (%eax,%ecx,4), %eax
     popl %ebp
     retl $4
 
@@ -6341,14 +6040,6 @@ L837_22:
     retl
 L837_25:
     leal 0xc(%ecx), %eax
-    retl
-
-.section .text,"xr",discard,"?Base@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEPAPAVIQEvent@@XZ"
-.p2align 4
-.def "?Base@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEPAPAVIQEvent@@XZ"; .scl 2; .type 32; .endef
-.globl "?Base@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEPAPAVIQEvent@@XZ"
-"?Base@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEPAPAVIQEvent@@XZ":
-    movl (%ecx), %eax
     retl
 
 .section .text,"xr",discard,"?Element@?$CUtlVector@MV?$CUtlMemory@MH@@@@QAEAAMH@Z"
@@ -6448,37 +6139,6 @@ L845_32:
     calll *%eax
     movl %eax, (%esi)
 L847_32:
-    movl %esi, %eax
-    popl %esi
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"??0?$CUtlMemory@PAVIQEvent@@H@@QAE@HH@Z"
-.p2align 4
-.def "??0?$CUtlMemory@PAVIQEvent@@H@@QAE@HH@Z"; .scl 2; .type 32; .endef
-.globl "??0?$CUtlMemory@PAVIQEvent@@H@@QAE@HH@Z"
-"??0?$CUtlMemory@PAVIQEvent@@H@@QAE@HH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %eax
-    pushl %esi
-    movl %ecx, %esi
-    movl 8(%ebp), %ecx
-    movl $0, (%esi)
-    movl %eax, 4(%esi)
-    movl %ecx, 8(%esi)
-    testl %eax, %eax
-    je L849_32
-    movl "__imp__g_pMemAlloc", %edx
-    movl (%edx), %ecx
-    movl (%ecx), %edx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    movl 4(%edx), %eax
-    calll *%eax
-    movl %eax, (%esi)
-L849_32:
     movl %esi, %eax
     popl %esi
     popl %ebp
@@ -6706,39 +6366,6 @@ L873_30:
 L875_25:
     movl $0, 4(%esi)
 L875_2c:
-    popl %esi
-    retl
-
-.section .text,"xr",discard,"?RemoveAll@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ"
-.p2align 4
-.def "?RemoveAll@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?RemoveAll@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ"
-"?RemoveAll@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ":
-    movl $0, 0xc(%ecx)
-    retl
-
-.section .text,"xr",discard,"?Purge@?$CUtlMemory@PAVIQEvent@@H@@QAEXXZ"
-.p2align 4
-.def "?Purge@?$CUtlMemory@PAVIQEvent@@H@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?Purge@?$CUtlMemory@PAVIQEvent@@H@@QAEXXZ"
-"?Purge@?$CUtlMemory@PAVIQEvent@@H@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    jl L879_2c
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L879_25
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L879_25:
-    movl $0, 4(%esi)
-L879_2c:
     popl %esi
     retl
 
@@ -7068,89 +6695,6 @@ L887_7f:
     calll *%eax
     movl %eax, (%edi)
 L887_88:
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?Grow@?$CUtlMemory@PAVIQEvent@@H@@QAEXH@Z"
-.p2align 4
-.def "?Grow@?$CUtlMemory@PAVIQEvent@@H@@QAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?Grow@?$CUtlMemory@PAVIQEvent@@H@@QAEXH@Z"
-"?Grow@?$CUtlMemory@PAVIQEvent@@H@@QAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    pushl %edi
-    movl %ecx, %edi
-    movl 8(%edi), %esi
-    testl %esi, %esi
-    js L889_8a
-    movl 4(%edi), %eax
-    movl 8(%ebp), %ecx
-    addl %eax, %ecx
-    testl %esi, %esi
-    je L889_26
-    leal -1(%ecx), %eax
-    cltd
-    idivl %esi
-    incl %eax
-    imull %esi, %eax
-    jmp L889_39
-L889_26:
-    testl %eax, %eax
-    jne L889_2f
-    movl $8, %eax
-L889_2f:
-    cmpl %ecx, %eax
-    jge L889_5b
-L889_33:
-    addl %eax, %eax
-    cmpl %ecx, %eax
-    jl L889_33
-L889_39:
-    cmpl %ecx, %eax
-    jge L889_5b
-    testl %eax, %eax
-    jne L889_50
-    cmpl $0xffffffff, %ecx
-    jg L889_50
-    orl $0xffffffff, %eax
-    jmp L889_5b
-    jmp L889_50
-    leal (%ecx), %ecx
-L889_50:
-    addl %ecx, %eax
-    cltd
-    subl %edx, %eax
-    sarl $1, %eax
-    cmpl %ecx, %eax
-    jl L889_50
-L889_5b:
-    movl (%edi), %edx
-    movl %eax, 4(%edi)
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    testl %edx, %edx
-    je L889_81
-    movl (%ecx), %esi
-    pushl %edx
-    movl 0xc(%esi), %edx
-    calll *%edx
-    movl %eax, (%edi)
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $4
-L889_81:
-    movl (%ecx), %edx
-    movl 4(%edx), %eax
-    calll *%eax
-    movl %eax, (%edi)
-L889_8a:
     popl %edi
     popl %esi
     popl %ebp
@@ -8495,243 +8039,11 @@ L968_9a:
     popl %ebp
     retl
 
-.section .text,"xr",discard,"??0?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"
-.p2align 4
-.def "??0?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"
-"??0?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ":
-    pushl %ebx
-    pushl %esi
-    movl %ecx, %esi
-    leal 0x18(%esi), %ebx
-    pushl %edi
-    movl $0, 0x10(%esi)
-    testb $7, %bl
-    je L970_23
-    pushl $"??_C@_0BO@FDPJCHDE@CTSListBase?3?5Misaligned?5list?6?$AA@"
-    calll *"__imp__Error"
-    addl $4, %esp
-    int3
-L970_23:
-    movl $0, (%ebx)
-    movl $0, 4(%ebx)
-    movl %esi, %ebx
-    andl $7, %ebx
-    je L970_46
-    pushl $"??_C@_0BM@BKFDOOA@CTSQueue?3?5Misaligned?5queue?6?$AA@"
-    calll *"__imp__Error"
-    addl $4, %esp
-    int3
-L970_46:
-    testl %ebx, %ebx
-    je L970_59
-    pushl $"??_C@_0BM@BKFDOOA@CTSQueue?3?5Misaligned?5queue?6?$AA@"
-    calll *"__imp__Error"
-    addl $4, %esp
-    int3
-L970_59:
-    xorl %eax, %eax
-    leal 0x10(%esi), %ecx
-    xchgl %eax, (%ecx)
-    movl 0x10(%esi), %edx
-    xorl %eax, %eax
-    pushl $8
-    movl %eax, 0xc(%esi)
-    movl %eax, 4(%esi)
-    calll "??2@YAPAXI@Z"
-    addl $4, %esp
-    movl %eax, 8(%esi)
-    movl %eax, (%esi)
-    movl %esi, (%eax)
-    popl %edi
-    movl %esi, %eax
-    popl %esi
-    popl %ebx
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BM@BKFDOOA@CTSQueue?3?5Misaligned?5queue?6?$AA@"
 .p2align 2
 .globl "??_C@_0BM@BKFDOOA@CTSQueue?3?5Misaligned?5queue?6?$AA@"
 "??_C@_0BM@BKFDOOA@CTSQueue?3?5Misaligned?5queue?6?$AA@":
     .asciz "CTSQueue: Misaligned queue\n"
-
-.section .text,"xr",discard,"?Push@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@PAU21@@Z"
-.p2align 4
-.def "?Push@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@PAU21@@Z"; .scl 2; .type 32; .endef
-.globl "?Push@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@PAU21@@Z"
-"?Push@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@PAU21@@Z":
-    pushl %ebx
-    movl %esp, %ebx
-    subl $8, %esp
-    andl $0xfffffff8, %esp
-    addl $4, %esp
-    pushl %ebp
-    movl 4(%ebx), %ebp
-    movl %ebp, 4(%esp)
-    movl %esp, %ebp
-    subl $8, %esp
-    movl 8(%ebx), %eax
-    pushl %esi
-    movl %ecx, %esi
-    movl %esi, (%eax)
-    movl 0xc(%esi), %ecx
-    pushl %edi
-    movl 8(%esi), %edi
-    movl %ecx, -4(%ebp)
-    movl %eax, %edx
-    movl %edi, %ecx
-    movl %esi, %eax
-    lock cmpxchgl %edx, (%ecx)
-    cmpl %esi, %eax
-    je L973_70
-    leal (%esp), %esp
-L973_40:
-    movl -4(%ebp), %edx
-    movl (%edi), %eax
-    pushl %edx
-    pushl %edi
-    leal 1(%edx), %ecx
-    pushl %ecx
-    pushl %eax
-    leal 8(%esi), %edi
-    pushl %edi
-    calll *"__imp__ThreadInterlockedAssignIf64"
-    movl 0xc(%esi), %edx
-    movl (%edi), %edi
-    movl 8(%ebx), %ecx
-    movl %edx, -4(%ebp)
-    addl $0x14, %esp
-    movl %edi, %edx
-    movl %esi, %eax
-    lock cmpxchgl %ecx, (%edx)
-    cmpl %esi, %eax
-    jne L973_40
-L973_70:
-    movl -4(%ebp), %ecx
-    pushl %ecx
-    leal 1(%ecx), %eax
-    pushl %edi
-    pushl %eax
-    movl 8(%ebx), %eax
-    pushl %eax
-    leal 8(%esi), %eax
-    pushl %eax
-    calll *"__imp__ThreadInterlockedAssignIf64"
-    addl $0x14, %esp
-    addl $0x10, %esi
-    movl $1, %ecx
-    lock xaddl %ecx, (%esi)
-    movl %edi, %eax
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    movl %ebx, %esp
-    popl %ebx
-    retl $4
-
-.section .text,"xr",discard,"?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ"
-.p2align 4
-.def "?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ"; .scl 2; .type 32; .endef
-.globl "?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ"
-"?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ":
-    pushl %ebx
-    movl %esp, %ebx
-    subl $8, %esp
-    andl $0xfffffff8, %esp
-    addl $4, %esp
-    pushl %ebp
-    movl 4(%ebx), %ebp
-    movl %ebp, 4(%esp)
-    movl %esp, %ebp
-    subl $0x20, %esp
-    pushl %esi
-    movl %ecx, %esi
-    movl %esi, -0x14(%ebp)
-    leal 8(%esi), %eax
-    movl %eax, -4(%ebp)
-    leal 4(%esi), %eax
-    movl %eax, -8(%ebp)
-    movl -4(%ebp), %ecx
-    pushl %edi
-    movl %esi, -0xc(%ebp)
-    movl %ecx, -0x10(%ebp)
-L975_35:
-    movl -8(%ebp), %edx
-    movl (%edx), %eax
-    movl (%esi), %ecx
-    movl -4(%ebp), %edx
-    movl %eax, -0x1c(%ebp)
-    movl %ecx, -0x20(%ebp)
-    movl -0x20(%ebp), %eax
-    movl (%eax), %eax
-    movl 4(%edx), %ecx
-    testl %eax, %eax
-    je L975_35
-    movl -8(%ebp), %edx
-    movl (%edx), %edx
-    cmpl %edx, -0x1c(%ebp)
-    jne L975_35
-    movl -0x10(%ebp), %edx
-    movl (%edx), %edx
-    movl -0x20(%ebp), %edi
-    cmpl %edx, %edi
-    jne L975_81
-    cmpl %esi, %eax
-    je L975_ac
-    pushl %ecx
-    pushl %edi
-    leal 1(%ecx), %edx
-    pushl %edx
-    pushl %eax
-    leal 8(%esi), %eax
-    pushl %eax
-    calll *"__imp__ThreadInterlockedAssignIf64"
-    addl $0x14, %esp
-    jmp L975_35
-L975_81:
-    cmpl %esi, %eax
-    je L975_35
-    movl -0x14(%ebp), %edx
-    movl -0x1c(%ebp), %esi
-    movl -0x1c(%ebp), %ecx
-    movl 4(%eax), %edi
-    pushl %esi
-    movl -0x20(%ebp), %esi
-    pushl %esi
-    incl %ecx
-    pushl %ecx
-    pushl %eax
-    pushl %edx
-    calll *"__imp__ThreadInterlockedAssignIf64"
-    addl $0x14, %esp
-    testb %al, %al
-    jne L975_b7
-    movl -0xc(%ebp), %esi
-    jmp L975_35
-L975_ac:
-    xorl %eax, %eax
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    movl %ebx, %esp
-    popl %ebx
-    retl
-L975_b7:
-    movl -0xc(%ebp), %eax
-    addl $0x10, %eax
-    orl $0xffffffff, %ecx
-    lock xaddl %ecx, (%eax)
-    movl %edi, 4(%esi)
-    popl %edi
-    movl %esi, %eax
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    movl %ebx, %esp
-    popl %ebx
-    retl
 
 .section .text,"xr",discard,"?RemoveAll@?$CUtlVector@MV?$CUtlMemory@MH@@@@QAEXXZ"
 .p2align 4
@@ -8755,15 +8067,6 @@ L975_b7:
 .def "?ResetDbgInfo@?$CUtlVector@PAVCPuzzleTexture@@V?$CUtlMemory@PAVCPuzzleTexture@@H@@@@IAEXXZ"; .scl 2; .type 32; .endef
 .globl "?ResetDbgInfo@?$CUtlVector@PAVCPuzzleTexture@@V?$CUtlMemory@PAVCPuzzleTexture@@H@@@@IAEXXZ"
 "?ResetDbgInfo@?$CUtlVector@PAVCPuzzleTexture@@V?$CUtlMemory@PAVCPuzzleTexture@@H@@@@IAEXXZ":
-    movl (%ecx), %eax
-    movl %eax, 0x10(%ecx)
-    retl
-
-.section .text,"xr",discard,"?ResetDbgInfo@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXXZ"
-.p2align 4
-.def "?ResetDbgInfo@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ResetDbgInfo@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXXZ"
-"?ResetDbgInfo@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXXZ":
     movl (%ecx), %eax
     movl %eax, 0x10(%ecx)
     retl
@@ -8932,63 +8235,6 @@ L995_2c:
     popl %esi
     retl
 
-.section .text,"xr",discard,"?Purge@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ"
-.p2align 4
-.def "?Purge@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?Purge@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ"
-"?Purge@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    movl $0, 0xc(%esi)
-    jl L997_3a
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L997_2c
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L997_2c:
-    movl (%esi), %ecx
-    movl $0, 4(%esi)
-    movl %ecx, 0x10(%esi)
-    popl %esi
-    retl
-L997_3a:
-    movl (%esi), %edx
-    movl %edx, 0x10(%esi)
-    popl %esi
-    retl
-
-.section .text,"xr",discard,"??1?$CUtlMemory@PAVIQEvent@@H@@QAE@XZ"
-.p2align 4
-.def "??1?$CUtlMemory@PAVIQEvent@@H@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1?$CUtlMemory@PAVIQEvent@@H@@QAE@XZ"
-"??1?$CUtlMemory@PAVIQEvent@@H@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    jl L999_2c
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L999_25
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L999_25:
-    movl $0, 4(%esi)
-L999_2c:
-    popl %esi
-    retl
-
 .section .text,"xr",discard,"?ResetDbgInfo@?$CUtlVector@GV?$CUtlMemory@GH@@@@IAEXXZ"
 .p2align 4
 .def "?ResetDbgInfo@?$CUtlVector@GV?$CUtlMemory@GH@@@@IAEXXZ"; .scl 2; .type 32; .endef
@@ -9119,36 +8365,6 @@ L1009_23:
     movl %esi, %ecx
     calll "?Grow@?$CUtlMemory@GH@@QAEXH@Z"
 L1011_23:
-    addl %edi, 0xc(%esi)
-    movl (%esi), %eax
-    popl %edi
-    movl %eax, 0x10(%esi)
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?GrowVector@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXH@Z"
-.p2align 4
-.def "?GrowVector@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXH@Z"; .scl 2; .type 32; .endef
-.globl "?GrowVector@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXH@Z"
-"?GrowVector@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@IAEXH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xc(%esi), %eax
-    movl 4(%esi), %ecx
-    pushl %edi
-    movl 8(%ebp), %edi
-    leal (%eax,%edi), %edx
-    cmpl %ecx, %edx
-    jle L1013_23
-    subl %ecx, %eax
-    addl %edi, %eax
-    pushl %eax
-    movl %esi, %ecx
-    calll "?Grow@?$CUtlMemory@PAVIQEvent@@H@@QAEXH@Z"
-L1013_23:
     addl %edi, 0xc(%esi)
     movl (%esi), %eax
     popl %edi
@@ -11582,138 +10798,6 @@ L1183_72:
     popl %ebp
     retl
 
-.section .text,"xr",discard,"?PushItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXABQAVIQEvent@@@Z"
-.p2align 4
-.def "?PushItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXABQAVIQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "?PushItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXABQAVIQEvent@@@Z"
-"?PushItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXABQAVIQEvent@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    leal 0x18(%esi), %ecx
-    calll "?Pop@CTSListBase@@QAEPAUTSLNodeBase_t@@XZ"
-    testl %eax, %eax
-    jne L1185_20
-    pushl $8
-    calll "??2@YAPAXI@Z"
-    addl $4, %esp
-    testl %eax, %eax
-    je L1185_35
-L1185_20:
-    movl 8(%ebp), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl %esi, %ecx
-    movl %edx, 4(%eax)
-    calll "?Push@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@PAU21@@Z"
-    popl %esi
-    popl %ebp
-    retl $4
-L1185_35:
-    xorl %eax, %eax
-    pushl %eax
-    movl %esi, %ecx
-    calll "?Push@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@PAU21@@Z"
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?PopItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NPAPAVIQEvent@@@Z"
-.p2align 4
-.def "?PopItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NPAPAVIQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "?PopItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NPAPAVIQEvent@@@Z"
-"?PopItem@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE_NPAPAVIQEvent@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    calll "?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ"
-    testl %eax, %eax
-    jne L1187_16
-    xorb %al, %al
-    popl %esi
-    popl %ebp
-    retl $4
-L1187_16:
-    movl 4(%eax), %ecx
-    movl 8(%ebp), %edx
-    movl %ecx, (%edx)
-    pushl %eax
-    leal 0x18(%esi), %ecx
-    calll "?Push@CTSListBase@@QAEPAUTSLNodeBase_t@@PAU2@@Z"
-    movb $1, %al
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?Purge@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXXZ"
-.p2align 4
-.def "?Purge@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?Purge@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXXZ"
-"?Purge@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    pushl %ebx
-    pushl %esi
-    pushl %edi
-    movl %ecx, %edi
-    movl %edi, -4(%ebp)
-    calll "?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ"
-    testl %eax, %eax
-    je L1189_29
-L1189_15:
-    pushl %eax
-    calll "??3@YAXPAX@Z"
-    addl $4, %esp
-    movl %edi, %ecx
-    calll "?Pop@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEPAUNode_t@1@XZ"
-    testl %eax, %eax
-    jne L1189_15
-L1189_29:
-    movl "__imp__ThreadInterlockedAssignIf64", %ebx
-    addl $0x18, %edi
-L1189_32:
-    movl (%edi), %esi
-    movl 4(%edi), %eax
-    testl %esi, %esi
-    je L1189_5e
-    jmp L1189_40
-    leal (%ecx), %ecx
-L1189_40:
-    movl (%esi), %ecx
-    pushl %eax
-    pushl %esi
-    leal -1(%eax), %edx
-    pushl %edx
-    pushl %ecx
-    pushl %edi
-    calll *%ebx
-    addl $0x14, %esp
-    testb %al, %al
-    jne L1189_76
-    pause
-    movl (%edi), %esi
-    movl 4(%edi), %eax
-    testl %esi, %esi
-    jne L1189_40
-L1189_5e:
-    movl -4(%ebp), %eax
-    popl %edi
-    popl %esi
-    movl $0, 4(%eax)
-    movl $0, 0xc(%eax)
-    popl %ebx
-    movl %ebp, %esp
-    popl %ebp
-    retl
-L1189_76:
-    pushl %esi
-    calll "??3@YAXPAX@Z"
-    addl $4, %esp
-    jmp L1189_32
-
 .section .text,"xr",discard,"??0?$CUtlVector@PAVCPuzzleModel@@V?$CUtlMemory@PAVCPuzzleModel@@H@@@@QAE@HH@Z"
 .p2align 4
 .def "??0?$CUtlVector@PAVCPuzzleModel@@V?$CUtlMemory@PAVCPuzzleModel@@H@@@@QAE@HH@Z"; .scl 2; .type 32; .endef
@@ -11863,82 +10947,6 @@ L1197_33:
 L1197_58:
     movl $0, 4(%esi)
 L1197_5f:
-    popl %esi
-    retl
-
-.section .text,"xr",discard,"??0?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@HH@Z"
-.p2align 4
-.def "??0?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@HH@Z"; .scl 2; .type 32; .endef
-.globl "??0?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@HH@Z"
-"??0?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@HH@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0xc(%ebp), %eax
-    pushl %esi
-    movl %ecx, %esi
-    movl 8(%ebp), %ecx
-    movl $0, (%esi)
-    movl %eax, 4(%esi)
-    movl %ecx, 8(%esi)
-    testl %eax, %eax
-    je L1199_32
-    movl "__imp__g_pMemAlloc", %edx
-    movl (%edx), %ecx
-    movl (%ecx), %edx
-    addl %eax, %eax
-    addl %eax, %eax
-    pushl %eax
-    movl 4(%edx), %eax
-    calll *%eax
-    movl %eax, (%esi)
-L1199_32:
-    movl (%esi), %ecx
-    movl $0, 0xc(%esi)
-    movl %ecx, 0x10(%esi)
-    movl %esi, %eax
-    popl %esi
-    popl %ebp
-    retl $8
-
-.section .text,"xr",discard,"??1?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@XZ"
-.p2align 4
-.def "??1?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@XZ"
-"??1?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    cmpl $0, 8(%esi)
-    movl $0, 0xc(%esi)
-    jl L1201_33
-    movl (%esi), %eax
-    testl %eax, %eax
-    je L1201_2c
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L1201_2c:
-    movl $0, 4(%esi)
-L1201_33:
-    cmpl $0, 8(%esi)
-    movl (%esi), %eax
-    movl %eax, 0x10(%esi)
-    jl L1201_5f
-    testl %eax, %eax
-    je L1201_58
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-    movl $0, (%esi)
-L1201_58:
-    movl $0, 4(%esi)
-L1201_5f:
     popl %esi
     retl
 
@@ -12220,60 +11228,6 @@ L1213_3a:
     movl %edx, 0x10(%esi)
     popl %esi
     retl
-
-.section .text,"xr",discard,"?InsertBefore@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHHABQAVIQEvent@@@Z"
-.p2align 4
-.def "?InsertBefore@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHHABQAVIQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "?InsertBefore@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHHABQAVIQEvent@@@Z"
-"?InsertBefore@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHHABQAVIQEvent@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl 0xc(%esi), %eax
-    movl 4(%esi), %ecx
-    leal 1(%eax), %edx
-    pushl %edi
-    cmpl %ecx, %edx
-    jle L1215_1f
-    subl %ecx, %eax
-    incl %eax
-    pushl %eax
-    movl %esi, %ecx
-    calll "?Grow@?$CUtlMemory@PAVIQEvent@@H@@QAEXH@Z"
-L1215_1f:
-    incl 0xc(%esi)
-    movl 0xc(%esi), %eax
-    movl 8(%ebp), %edi
-    movl (%esi), %ecx
-    subl %edi, %eax
-    decl %eax
-    movl %ecx, 0x10(%esi)
-    testl %eax, %eax
-    jle L1215_49
-    addl %eax, %eax
-    addl %eax, %eax
-    leal (%ecx,%edi,4), %ecx
-    pushl %eax
-    pushl %ecx
-    addl $4, %ecx
-    pushl %ecx
-    calll "?_V_memmove@@YAXPAXPBXH@Z"
-    addl $0xc, %esp
-L1215_49:
-    movl (%esi), %ecx
-    leal (%ecx,%edi,4), %eax
-    testl %eax, %eax
-    je L1215_59
-    movl 0xc(%ebp), %edx
-    movl (%edx), %ecx
-    movl %ecx, (%eax)
-L1215_59:
-    movl %edi, %eax
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $8
 
 .section .text,"xr",discard,"??1CUtlString@@QAE@XZ"
 .p2align 4
@@ -14538,22 +13492,6 @@ L1334_67:
     popl %ebp
     retl
 
-.section .text,"xr",discard,"??1?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"
-.p2align 4
-.def "??1?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ"
-"??1?$CTSQueue@PAVIQEvent@@$0A@$00@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    calll "?Purge@?$CTSQueue@PAVIQEvent@@$0A@$00@@QAEXXZ"
-    movl (%esi), %eax
-    pushl %eax
-    calll "??3@YAXPAX@Z"
-    addl $4, %esp
-    leal 0x18(%esi), %ecx
-    popl %esi
-    jmp "?Detach@CTSListBase@@QAEPAUTSLNodeBase_t@@XZ"
-
 .section .text,"xr",discard,"??1?$CUtlVector@MV?$CUtlMemory@MH@@@@QAE@XZ"
 .p2align 4
 .def "??1?$CUtlVector@MV?$CUtlMemory@MH@@@@QAE@XZ"; .scl 2; .type 32; .endef
@@ -14695,21 +13633,6 @@ L1353_5f:
     pushl %eax
     pushl %edx
     calll "?InsertBefore@?$CUtlVector@GV?$CUtlMemory@GH@@@@QAEHHABG@Z"
-    popl %ebp
-    retl $4
-
-.section .text,"xr",discard,"?AddToTail@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHABQAVIQEvent@@@Z"
-.p2align 4
-.def "?AddToTail@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHABQAVIQEvent@@@Z"; .scl 2; .type 32; .endef
-.globl "?AddToTail@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHABQAVIQEvent@@@Z"
-"?AddToTail@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHABQAVIQEvent@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 8(%ebp), %eax
-    movl 0xc(%ecx), %edx
-    pushl %eax
-    pushl %edx
-    calll "?InsertBefore@?$CUtlVector@PAVIQEvent@@V?$CUtlMemory@PAVIQEvent@@H@@@@QAEHHABQAVIQEvent@@@Z"
     popl %ebp
     retl $4
 

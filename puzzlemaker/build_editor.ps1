@@ -413,7 +413,7 @@ try {
         }
         $eventMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorevents\.obj$'
         foreach ($symbol in '??0QEvent@@','??0QKeyEvent@@','??0QMouseEvent@@','??0QWheelEvent@@',
-            '??0QContextMenuEvent@@','?IsReady@QEvent@@') {
+            '??0QContextMenuEvent@@','?IsReady@QEvent@@','??0?$CTSQueue@PAVIQEvent@@','?Purge@?$CTSQueue@PAVIQEvent@@') {
             if (!($eventMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ event symbol $symbol"
             }
