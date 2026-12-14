@@ -185,10 +185,15 @@ private:
 		DataCacheItem_t *m_pFirst;
 		int				m_iThread;
 	};
-	//typedef CThreadLocal<FrameLock_t *> CThreadFrameLock;
+	FrameLock_t *GetCurrentFrameLock();
+	void SetCurrentFrameLock( FrameLock_t *pFrameLock );
 
 	CDataCacheLRU &		m_LRU;
+#if defined( WIN32 ) && !defined( _GAMECONSOLE )
+	CTHREADLOCALPTR( FrameLock_t ) m_pCurrentFrameLock;
+#else
 	FrameLock_t *       m_FrameLocks[MAX_THREADS_SUPPORTED];
+#endif
 	DataCacheStatus_t	m_status;
 	DataCacheLimits_t	m_limits;
 	IDataCacheClient *	m_pClient;

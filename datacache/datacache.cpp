@@ -85,7 +85,9 @@ CDataCacheSection::CDataCacheSection( CDataCache *pSharedCache, IDataCacheClient
 	m_nFrameUnlockCounter( 0 ),
 	m_options( 0 )
 {
+#if !defined( WIN32 ) || defined( _GAMECONSOLE )
 	memset( m_FrameLocks, 0, sizeof( m_FrameLocks ) );
+#endif
 	memset( &m_status, 0, sizeof(m_status) );
 	AssertMsg1( strlen(pszName) <= DC_MAX_CLIENT_NAME, "Cache client name too long \"%s\"", pszName );
 	Q_strncpy( szName, pszName, sizeof(szName) );
@@ -522,14 +524,31 @@ void *CDataCacheSection::GetNoTouch( DataCacheHandle_t handle, bool bFrameLock )
 }
 
 
+CDataCacheSection::FrameLock_t *CDataCacheSection::GetCurrentFrameLock()
+{
+#if defined( WIN32 ) && !defined( _GAMECONSOLE )
+	return m_pCurrentFrameLock;
+#else
+	return m_FrameLocks[g_nThreadID];
+#endif
+}
+
+void CDataCacheSection::SetCurrentFrameLock( FrameLock_t *pFrameLock )
+{
+#if defined( WIN32 ) && !defined( _GAMECONSOLE )
+	m_pCurrentFrameLock = pFrameLock;
+#else
+	m_FrameLocks[g_nThreadID] = pFrameLock;
+#endif
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: "Frame locking" (not game frame). A crude way to manage locks over relatively 
 //			short periods. Does not affect normal locks/unlocks
 //-----------------------------------------------------------------------------
 int CDataCacheSection::BeginFrameLocking()
 {
-	int nThreadID = g_nThreadID;
-	FrameLock_t *pFrameLock = m_FrameLocks[nThreadID];
+	FrameLock_t *pFrameLock = GetCurrentFrameLock();
 	if ( pFrameLock )
 	{
 		pFrameLock->m_iLock++;
@@ -543,7 +562,7 @@ int CDataCacheSection::BeginFrameLocking()
 		}
 		pFrameLock->m_iLock = 1;
 		pFrameLock->m_pFirst = NULL;
-		m_FrameLocks[nThreadID] = pFrameLock;
+		SetCurrentFrameLock( pFrameLock );
 
 	}
 	return pFrameLock->m_iLock;
@@ -555,7 +574,7 @@ int CDataCacheSection::BeginFrameLocking()
 //-----------------------------------------------------------------------------
 bool CDataCacheSection::IsFrameLocking()
 {
-	FrameLock_t *pFrameLock = m_FrameLocks[g_nThreadID];
+	FrameLock_t *pFrameLock = GetCurrentFrameLock();
 	return ( pFrameLock != NULL );
 }
 
@@ -572,7 +591,7 @@ void *CDataCacheSection::FrameLock( DataCacheHandle_t handle )
 #endif
 
 	void *pResult = NULL;
-	FrameLock_t *pFrameLock = m_FrameLocks[g_nThreadID];
+	FrameLock_t *pFrameLock = GetCurrentFrameLock();
 	if ( pFrameLock )
 	{
 		DataCacheItem_t *pItem = m_LRU.LockResource( (memhandle_t)handle );
@@ -601,8 +620,7 @@ void *CDataCacheSection::FrameLock( DataCacheHandle_t handle )
 //-----------------------------------------------------------------------------
 int CDataCacheSection::EndFrameLocking()
 {
-	int nThread = g_nThreadID;
-	FrameLock_t *pFrameLock = m_FrameLocks[nThread];
+	FrameLock_t *pFrameLock = GetCurrentFrameLock();
 	Assert( pFrameLock->m_iLock > 0 );
 
 	if ( pFrameLock->m_iLock == 1 )
@@ -625,8 +643,8 @@ int CDataCacheSection::EndFrameLocking()
 			}
 		}
 
+		SetCurrentFrameLock( NULL );
 		m_FreeFrameLocks.Push( pFrameLock );
-		m_FrameLocks[nThread] = NULL;
 		return 0;
 	}
 	else
@@ -906,7 +924,7 @@ bool CDataCacheSection::DiscardItem( memhandle_t hItem, DataCacheNotificationTyp
 			NoteUnlock( pItem->size );
 		}
 
-		FrameLock_t *pFrameLock = m_FrameLocks[g_nThreadID];
+		FrameLock_t *pFrameLock = GetCurrentFrameLock();
 		if ( pFrameLock )
 		{
 			int iThread = pFrameLock->m_iThread;
