@@ -39,7 +39,7 @@
     "ole32.lib"
   ],
   "libraries": [
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/common/vc8/libmad.lib",
     "lib/common/vc8/lzma.lib",
     "lib/public/mathlib.lib",

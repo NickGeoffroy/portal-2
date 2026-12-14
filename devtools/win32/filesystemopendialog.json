@@ -44,7 +44,7 @@
     "nafxcw.lib"
   ],
   "libraries": [
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "@jpeglib.lib",
     "lib/public/tier0.lib",
     "lib/public/vstdlib.lib"

@@ -66,7 +66,7 @@
   "libraries": [
     "lib/public/appframework.lib",
     "@gcsdk_gc.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/libprotobuf.lib",
     "lib/public/mathlib.lib",
     "lib/public/tier0.lib",

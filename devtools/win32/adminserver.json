@@ -40,7 +40,7 @@
   ],
   "libraries": [
     "@dmxloader.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/mathlib.lib",
     "lib/public/tier0.lib",
     "lib/public/tier1.lib",

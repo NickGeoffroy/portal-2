@@ -72,7 +72,7 @@
     "lib/public/choreoobjects.lib",
     "lib/public/dmxloader.lib",
     "@gcsdk.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/libprotobuf.lib",
     "lib/public/mathlib.lib",
     "lib/public/particles.lib",

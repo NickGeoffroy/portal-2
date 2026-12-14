@@ -38,7 +38,7 @@
     "ole32.lib"
   ],
   "libraries": [
-    "lib/public/interfaces.lib"
+    "@interfaces.lib"
   ],
   "sources": [
     "launcher_main/main.cpp"

@@ -49,7 +49,7 @@
     "@bzip2.lib",
     "dx9sdk/lib/d3d9.lib",
     "dx9sdk/lib/d3dx9.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/mathlib.lib",
     "lib/common/nvapi/nvapi.lib",
     "lib/public/tier0.lib",

@@ -45,7 +45,7 @@
     "dx9sdk/lib/dinput8.lib",
     "dx9sdk/lib/ddraw.lib",
     "lib/public/appframework.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/steam_api.lib",
     "lib/public/tier0.lib",
     "lib/public/tier1.lib",

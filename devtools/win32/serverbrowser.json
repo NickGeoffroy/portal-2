@@ -45,7 +45,7 @@
   ],
   "libraries": [
     "lib/public/dmxloader.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/mathlib.lib",
     "lib/public/steam_api.lib",
     "lib/public/tier0.lib",

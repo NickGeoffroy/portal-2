@@ -53,7 +53,7 @@
   ],
   "libraries": [
     "@gcsdk.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "@matchmakingbase_ds.lib",
     "lib/public/mathlib.lib",
     "lib/public/steam_api.lib",

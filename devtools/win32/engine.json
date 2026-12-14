@@ -70,7 +70,7 @@
     "lib/public/dmxloader.lib",
     "dx9sdk/lib/dsound.lib",
     "dx9sdk/lib/dxguid.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/common/jpeglib.lib",
     "lib/public/mathlib.lib",
     "lib/public/matsys_controls.lib",

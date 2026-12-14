@@ -37,7 +37,7 @@
   "libraries": [
     "dx9sdk/lib/dsound.lib",
     "dx9sdk/lib/dxguid.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/public/mathlib.lib",
     "lib/common/mss32.lib",
     "lib/public/tier0.lib",

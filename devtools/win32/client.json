@@ -83,7 +83,7 @@
     "lib/public/choreoobjects.lib",
     "lib/public/dmxloader.lib",
     "@gcsdk.lib",
-    "lib/public/interfaces.lib",
+    "@interfaces.lib",
     "lib/common/jpeglib.lib",
     "lib/win32/release/libpng.lib",
     "lib/public/libprotobuf.lib",
