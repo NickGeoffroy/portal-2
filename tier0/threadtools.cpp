@@ -1966,6 +1966,88 @@ int64 ThreadInterlockedExchange64( int64 volatile *pDest, int64 value )
 	return Old;
 }
 
+#if defined( PLATFORM_WINDOWS_PC32 )
+int64 ThreadInterlockedAnd64( int64 volatile *pDest, int64 mask )
+{
+	int64 observed = ThreadInterlockedCompareExchange64( pDest, 0, 0 );
+	for ( ;; )
+	{
+		const int64 previous = observed;
+		observed = ThreadInterlockedCompareExchange64( pDest, previous & mask, previous );
+		if ( observed == previous )
+			return previous;
+	}
+}
+
+int64 ThreadInterlockedOr64( int64 volatile *pDest, int64 mask )
+{
+	int64 observed = ThreadInterlockedCompareExchange64( pDest, 0, 0 );
+	for ( ;; )
+	{
+		const int64 previous = observed;
+		observed = ThreadInterlockedCompareExchange64( pDest, previous | mask, previous );
+		if ( observed == previous )
+			return previous;
+	}
+}
+
+int64 ThreadInterlockedExchangeAdd64( int64 volatile *pDest, int64 value )
+{
+	int64 observed = ThreadInterlockedCompareExchange64( pDest, 0, 0 );
+	for ( ;; )
+	{
+		const int64 previous = observed;
+		const int64 next = static_cast<int64>( static_cast<uint64>( previous ) + static_cast<uint64>( value ) );
+		observed = ThreadInterlockedCompareExchange64( pDest, next, previous );
+		if ( observed == previous )
+			return previous;
+	}
+}
+
+int64 ThreadInterlockedIncrement64( int64 volatile *pDest )
+{
+	return static_cast<int64>( static_cast<uint64>( ThreadInterlockedExchangeAdd64( pDest, 1 ) ) + 1 );
+}
+
+int64 ThreadInterlockedDecrement64( int64 volatile *pDest )
+{
+	return static_cast<int64>( static_cast<uint64>( ThreadInterlockedExchangeAdd64( pDest, -1 ) ) - 1 );
+}
+
+enum ThreadInitOnceState_t
+{
+	THREAD_INIT_PENDING = 0,
+	THREAD_INIT_RUNNING,
+	THREAD_INIT_COMPLETE
+};
+
+bool ThreadInitOnce( int32 volatile *pState )
+{
+	int32 previous = ThreadInterlockedCompareExchange( pState, THREAD_INIT_RUNNING, THREAD_INIT_PENDING );
+	while ( previous == THREAD_INIT_RUNNING )
+	{
+		Sleep( 0 );
+		previous = ThreadInterlockedCompareExchange( pState, THREAD_INIT_RUNNING, THREAD_INIT_PENDING );
+	}
+	return previous == THREAD_INIT_PENDING;
+}
+
+int32 ThreadFinishInitOnce( int32 volatile *pState )
+{
+	return ThreadInterlockedCompareExchange( pState, THREAD_INIT_COMPLETE, THREAD_INIT_RUNNING );
+}
+
+void ThreadInitOnceCall( int32 volatile *pState, ThreadInitOnceCallback_t pCallback )
+{
+	if ( !ThreadInitOnce( pState ) )
+		return;
+
+	const bool initialized = pCallback( pState );
+	AssertFatalMsg( initialized, "ThreadInitOnceCall initialization failed\n" );
+	ThreadFinishInitOnce( pState );
+}
+#endif
+
 
 //-----------------------------------------------------------------------------
 

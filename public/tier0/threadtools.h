@@ -368,6 +368,18 @@ PLATFORM_INTERFACE int64 ThreadInterlockedIncrement64( int64 volatile * ) NOINLI
 PLATFORM_INTERFACE int64 ThreadInterlockedDecrement64( int64 volatile * ) NOINLINE;
 PLATFORM_INTERFACE int64 ThreadInterlockedExchangeAdd64( int64 volatile *, int64 value ) NOINLINE;
 
+#if defined( PLATFORM_WINDOWS_PC32 )
+PLATFORM_INTERFACE int64 ThreadInterlockedAnd64( int64 volatile *pDest, int64 mask ) NOINLINE;
+PLATFORM_INTERFACE int64 ThreadInterlockedOr64( int64 volatile *pDest, int64 mask ) NOINLINE;
+
+// A zero-initialized state is advanced to running by the initializing thread
+// and to complete by ThreadFinishInitOnce.
+typedef bool ( *ThreadInitOnceCallback_t )( int32 volatile *pState );
+PLATFORM_INTERFACE bool ThreadInitOnce( int32 volatile *pState );
+PLATFORM_INTERFACE int32 ThreadFinishInitOnce( int32 volatile *pState );
+PLATFORM_INTERFACE void ThreadInitOnceCall( int32 volatile *pState, ThreadInitOnceCallback_t pCallback );
+#endif
+
 inline unsigned ThreadInterlockedExchangeSubtract( uint32 volatile *p, uint32 value )					{ return ThreadInterlockedExchangeAdd( (int32 volatile *)p, value ); }
 
 inline unsigned ThreadInterlockedIncrement( uint32 volatile *p )										{ return ThreadInterlockedIncrement( (int32 volatile *)p ); }
