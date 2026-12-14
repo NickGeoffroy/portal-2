@@ -1,0 +1,40 @@
+--- a/portal2/scripts/vscripts/laser_target/musical_laser_catcher.nut
++++ b/portal2/scripts/vscripts/laser_target/musical_laser_catcher.nut
+@@ -20,4 +20,11 @@
+ }
+ 
++// Puzzle Maker catchers can run without any music entities.
++function FireCatcherMusic( target, action )
++{
++	if ( Entities.FindByName( null, target ) != null )
++		EntFire( target, action, 0, 0 )
++}
++
+ // connect to catcher entity IO
+ self.ConnectOutput( "OnPowered", "CatcherPowerOn" )
+@@ -31,5 +38,5 @@
+ 	::GlobalMusicalCatcherPowered++
+ 	if (DBG) printl("===== Catcher " + self.GetName() + " powered ON!  Playing sound " + self.GetName() + "_music_" + GlobalMusicalCatcherPowered )
+-	EntFire( self.GetName() + "_music_" + GlobalMusicalCatcherPowered, "playsound", 0, 0 )
++	FireCatcherMusic( self.GetName() + "_music_" + GlobalMusicalCatcherPowered, "playsound" )
+ 	QueueAdd()
+ }
+@@ -42,5 +49,5 @@
+ 	::GlobalMusicalCatcherPowered--
+ 	if (DBG) printl("===== Catcher " + self.GetName() + " powered OFF!")
+-	EntFire( self.GetName() + "_music_*", "stopsound", 0, 0 )
++	FireCatcherMusic( self.GetName() + "_music_*", "stopsound" )
+ 	RemoveSelfFromQueue()
+ 	
+@@ -56,9 +63,9 @@
+ 		{
+ 			if (DBG) printl(" =====  SONG " + GlobalCatcherPlayList[index].song + " DOES NOT MATCH " + GlobalCatcherPlayList[index].catcher + "_music_" + (index + 1) + " RESETTING ====" )
+-			EntFire( GlobalCatcherPlayList[index].catcher + "_music_*", "stopsound", 0, 0 )
++			FireCatcherMusic( GlobalCatcherPlayList[index].catcher + "_music_*", "stopsound" )
+ 			
+ 			// playing correct sound
+ 			if (DBG) printl("==== playing correct sound: " + GlobalCatcherPlayList[index].catcher + "_music_" + (index + 1) )
+-			EntFire( GlobalCatcherPlayList[index].catcher + "_music_" + (index + 1), "playsound", 0, 0 )
++			FireCatcherMusic( GlobalCatcherPlayList[index].catcher + "_music_" + (index + 1), "playsound" )
+ 			
+ 			// update table with new song name
