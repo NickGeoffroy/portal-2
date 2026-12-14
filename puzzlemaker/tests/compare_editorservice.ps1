@@ -12,6 +12,7 @@ $expected = @(
     'FLOW deferred=1 order=213 empty=1'
     'FLOW gated=1 keys=94 hash=5bc6de0d payload=1'
     'FLOW mouse=4 payload=1'
+    'FLOW gated=1 routes=EKkMWWPDRCL payload=1 moves=1 wheels=2 closes=1 empty=1'
 )
 foreach ($variant in 'reference','candidate') {
     $rows = @(Get-Content -LiteralPath (Join-Path $Results "$variant.log") | ForEach-Object {
@@ -22,4 +23,4 @@ foreach ($variant in 'reference','candidate') {
         throw "$variant editor service results changed or missing. Found $($rows -join ', ')"
     }
 }
-Write-Host 'Matched eight editor service results including compiler stages and input events.'
+Write-Host 'Matched nine editor service results including input callbacks and viewport dispatch.'

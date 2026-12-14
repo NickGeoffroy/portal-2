@@ -129,6 +129,95 @@ struct EditorServiceProbe
 		Msg( "LINKED_FLOW mouse=%d payload=%d\n", count, valid );
 	}
 
+	// Keep the live camera state for CGLStateScope, but record the virtual
+	// callbacks on a local viewport so the probe cannot edit the chamber.
+	struct Viewport : CQP2EditorViewport
+	{
+		explicit Viewport( const CQP2EditorViewport &source ) : CQP2EditorViewport( source ) {}
+		CUtlString routes;
+		bool valid = true;
+		int moves = 0, wheels = 0;
+
+		void enterEvent( QEvent *e ) override { routes += "E"; valid &= e->m_type == QEvent::Enter; }
+		void leaveEvent( QEvent *e ) override { routes += "L"; valid &= e->m_type == QEvent::Leave; }
+		void keyPressEvent( QKeyEvent *e ) override { routes += "K"; valid &= e->m_key == Qt::Key_A; }
+		void keyReleaseEvent( QKeyEvent *e ) override { routes += "k"; valid &= e->m_key == Qt::Key_A; }
+		void mousePressEvent( QMouseEvent *e ) override { routes += "P"; valid &= e->m_button == Qt::LeftButton; }
+		void mouseDoubleClickEvent( QMouseEvent *e ) override { routes += "D"; valid &= e->m_button == Qt::MiddleButton; }
+		void mouseReleaseEvent( QMouseEvent *e ) override { routes += "R"; valid &= e->m_button == Qt::RightButton; }
+		void contextMenuEvent( QContextMenuEvent *e ) override { routes += "C"; valid &= e->m_type == QEvent::ContextMenu; }
+
+		void mouseMoveEvent( QMouseEvent *e ) override
+		{
+			// A button can also sample a fresh physical cursor position.
+			if ( e->m_position.x == -17 && e->m_position.y == 42 )
+			{
+				routes += "M";
+				++moves;
+				valid &= e->m_button == Qt::NoButton;
+			}
+		}
+
+		void wheelEvent( QWheelEvent *e ) override
+		{
+			routes += "W";
+			valid &= e->m_position.x == -17 && e->m_position.y == 42;
+			valid &= e->m_delta == ( wheels == 0 ? 240 : -120 );
+			++wheels;
+		}
+	};
+
+	struct Window : MainWindowProbe::TestWindow
+	{
+		int closes = 0;
+		void closeEvent( QEvent *e ) override
+		{
+			if ( e->m_type == QEvent::Close ) ++closes;
+		}
+	};
+
+	static void CheckDispatch( CPuzzleMaker &service )
+	{
+		IPuzzleMaker *input = g_pPuzzleMaker;
+		const int oldX = service.m_cursorX, oldY = service.m_cursorY;
+		CQP2EditorMainWindow *live = service.m_window;
+		Viewport viewport( *live->m_pViewport );
+		Window window{};
+		window.m_pViewport = &viewport;
+		service.m_window = &window;
+		service.m_inputEnabled = false;
+		input->OnKeyCodeTyped( KEY_A );
+		input->OnKeyCodeReleased( KEY_A );
+		input->OnMousePressed( MOUSE_LEFT );
+		input->OnMouseDoublePressed( MOUSE_MIDDLE );
+		input->OnMouseReleased( MOUSE_RIGHT );
+		input->OnCursorMoved( -17, 42 );
+		input->OnMouseWheeled( 1 );
+		const bool gated = !service.m_events.Count() && service.m_cursorX == oldX && service.m_cursorY == oldY;
+
+		service.m_inputEnabled = true;
+		service.m_events.PushItem( new QEvent( QEvent::Enter ) );
+		input->OnKeyCodeTyped( KEY_A );
+		input->OnKeyCodeReleased( KEY_A );
+		input->OnCursorMoved( -17, 42 );
+		input->OnCursorMoved( -17, 42 );
+		input->OnMouseWheeled( 2 );
+		input->OnMouseWheeled( -1 );
+		input->OnMousePressed( MOUSE_LEFT );
+		input->OnMouseDoublePressed( MOUSE_MIDDLE );
+		input->OnMouseReleased( MOUSE_RIGHT );
+		service.m_events.PushItem( new QEvent( QEvent::Leave ) );
+		service.m_events.PushItem( new QEvent( QEvent::None ) );
+		service.m_events.PushItem( new QEvent( QEvent::Close ) );
+		service.ProcessQtEventQueue();
+		service.m_window = live;
+		service.m_cursorX = oldX;
+		service.m_cursorY = oldY;
+		Msg( "LINKED_FLOW gated=%d routes=%s payload=%d moves=%d wheels=%d closes=%d empty=%d\n",
+			gated, viewport.routes.Get(), viewport.valid, viewport.moves, viewport.wheels,
+			window.closes, !service.m_events.Count() );
+	}
+
 	static void Check()
 	{
 		auto &service = g_PuzzleMaker;
@@ -142,6 +231,7 @@ struct EditorServiceProbe
 		CheckQueue( service );
 		CheckKeys( service );
 		CheckMouse( service );
+		CheckDispatch( service );
 		service.m_inputEnabled = enabled;
 	}
 };
