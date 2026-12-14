@@ -3,6 +3,7 @@
 #include <string.h>
 #include "gcsdk/gcsdk.h"
 #include "gcsdk/webapi_response.h"
+#include "gcsdk_gcmessages.pb.h"
 #include "tier0/memdbgoff.h"
 
 using namespace GCSDK;
@@ -56,6 +57,20 @@ int main(int argc, char **argv)
     if (strcmp(label.Get(), "quote \" and newline\n")) return 16;
     delete tree;
     puts("GC SDK JSON nesting, types, escapes, and round trip passed");
+
+    CMsgSOSingleObject message, decoded;
+    message.set_owner(0x123456789abcdef0ULL);
+    message.set_type_id(42);
+    message.set_object_data("a\0b", 3);
+    message.set_version(256);
+    std::string bytes;
+    if (!message.SerializeToString(&bytes) || !decoded.ParseFromString(bytes)) return 22;
+    if (decoded.owner() != message.owner() || decoded.type_id() != 42 ||
+        decoded.object_data() != std::string("a\0b", 3) || decoded.version() != 256) return 23;
+    if (decoded.ParseFromArray(bytes.data(), static_cast<int>(bytes.size()) - 1)) return 24;
+    const google::protobuf::Descriptor *messageDescriptor = message.GetDescriptor();
+    if (!messageDescriptor || messageDescriptor->field_count() != 4 || !messageDescriptor->FindFieldByName("object_data")) return 25;
+    puts("Protobuf descriptor, binary round trip and truncated message checks passed");
 
     for (int attempt = 0; attempt < 2; ++attempt)
     {

@@ -32,14 +32,14 @@ def check(out, steam_api):
         libs = []
         if name == "coordinator":
             flags += ["/DGC", "/DRELEASE_ASSERTS"]
-            libs += [out / "lib/gcsdk_gc.lib", ROOT / "lib/public/libprotobuf.lib"]
+            libs += [out / "lib/gcsdk_gc.lib", out / "lib/libprotobuf.lib"]
         flags += [f"/I{p}" for p in [out / "generated", *includes]]
         run([VC / "bin/cl.exe", *flags, HERE / "tests" / f"{name}.cpp",
              ROOT / "public/tier0/memoverride.cpp"], work / f"{name}-compile.log", work, env)
         exe = work / f"{name}.exe"
         run([tools / "link.exe", "/nologo", "/SAFESEH", "/MACHINE:X86", "/OPT:REF",
              "/SUBSYSTEM:CONSOLE", f"/OUT:{exe}", f"{name}.obj", "memoverride.obj", *libs,
-             f"/LIBPATH:{ROOT / 'lib/public'}", "tier1.lib", "tier0.lib", "vstdlib.lib",
+             f"/LIBPATH:{out / 'lib'}", "tier1.lib", "tier0.lib", "vstdlib.lib",
              "interfaces.lib", "mathlib.lib", "user32.lib", "advapi32.lib", "ws2_32.lib"],
             work / f"{name}-link.log", work, env)
         for module in modules:
