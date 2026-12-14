@@ -21,10 +21,11 @@ objects from 71 C++ and three assembly sources. The C++ sources include the
 complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
-and implements the viewport preferences and Win32 file, directory and tool
-launch helpers. The chamber constructor and shared file operations still live
-in `datamodel.s`. The process pipe and close helpers come from
-`puzzlemaker_internal.s`, and the viewport constructor comes from `viewport.s`.
+and implements the puzzle metadata setters, viewport preferences, file path
+handling and Win32 tool launch, polling, pipe reads and cleanup. The chamber
+constructor and shared file operations still live in `datamodel.s`. The
+editor service in `puzzlemaker_internal.s` advances the compiler stages.
+The viewport constructor comes from `viewport.s`.
 The chamber owns the per-cell collision lists. Headless unit tests use
 `tests/chamber_fixture.h` to supply their own chamber without game services.
 
@@ -79,8 +80,10 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 72,657 original instructions, 10,126 references
-and 33 embedded table regions.
+The remaining assembly has 72,138 original instructions, 10,068 references
+and 33 embedded table regions. The checker verifies that `mainwindow.obj`
+defines all 21 methods moved from these objects, including six metadata
+setters previously emitted by both the editor service and the chamber.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -562,6 +565,12 @@ Include `tests/mainwindow_probe.h` and run `MainWindowProbe::Check()` after
 window and unstarted process wrappers to check metadata, file naming, timers,
 preferences, the five compile states and failure reporting. It does not launch
 any compiler or publish a chamber.
+
+Include `tests/window_services_probe.h` and call `WindowServicesProbe::Check()`
+with the editor active. Compare all four `LINKED_SERVICE` lines. The probe
+simulates a running tool, separate and merged output streams, completion
+during a poll and cancellation. It also checks metadata, viewport preferences
+and file names with multiple dots or no extension.
 
 Include `tests/window_file_probe.h` and call `WindowFileProbe::Check(scratch)`
 after the other probes, just before deactivating the disposable test session.
