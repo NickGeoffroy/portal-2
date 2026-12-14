@@ -22,7 +22,7 @@ TARGETS = (
     "engine", "server", "client",
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
-    "materialsystem", "shaderapidx9",
+    "materialsystem", "shaderapidx9", "stdshader_dbg",
 )
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",

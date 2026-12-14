@@ -1,0 +1,67 @@
+{
+  "project": "materialsystem/stdshaders",
+  "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1",
+    "materialsystem/stdshaders/fxctmp9",
+    "materialsystem/stdshaders/vshtmp9",
+    "dx9sdk/include",
+    "materialsystem"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_WINDOWS",
+    "_USRDLL",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "DLLNAME=stdshader_dbg",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "MEMOVERRIDE_MODULE=stdshader_dbg",
+    "_DLL_EXT=.dll",
+    "BINK_VIDEO",
+    "AVI_VIDEO",
+    "WMV_VIDEO",
+    "STDSHADER_DBG_DLL_EXPORT",
+    "FAST_MATERIALVAR_ACCESS",
+    "_EXTERNAL_DLL_EXT=.dll",
+    "VPCGAMECAPS=PORTAL2",
+    "VPCGAME=portal2",
+    "SOURCE1=1"
+  ],
+  "system_libraries": [
+    "shell32.lib",
+    "user32.lib",
+    "advapi32.lib",
+    "gdi32.lib",
+    "comdlg32.lib",
+    "ole32.lib",
+    "version.lib",
+    "winmm.lib"
+  ],
+  "libraries": [
+    "dx9sdk/lib/d3dx9.lib",
+    "lib/public/interfaces.lib",
+    "lib/public/mathlib.lib",
+    "lib/public/shaderlib.lib",
+    "lib/public/tier0.lib",
+    "lib/public/tier1.lib",
+    "lib/public/vstdlib.lib"
+  ],
+  "sources": [
+    "materialsystem/stdshaders/basevsshader.cpp",
+    "common/debug_dll_check.cpp",
+    "materialsystem/stdshaders/debugdepth.cpp",
+    "materialsystem/stdshaders/debugdrawenvmapmask.cpp",
+    "materialsystem/stdshaders/debugluxel.cpp",
+    "materialsystem/stdshaders/debugnormalmap.cpp",
+    "materialsystem/stdshaders/debugtangentspace.cpp",
+    "materialsystem/stdshaders/fillrate.cpp",
+    "public/tier0/memoverride.cpp",
+    "materialsystem/shader_dll_verify.cpp"
+  ]
+}
