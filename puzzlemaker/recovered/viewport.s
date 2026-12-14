@@ -3802,14 +3802,6 @@ L536_fc:
 "__real@bb23d70a":
     .byte 0x0a, 0xd7, 0x23, 0xbb
 
-.section .text,"xr",one_only,"?SelectAllVolume@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?SelectAllVolume@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?SelectAllVolume@CQP2EditorViewport@@QAEXXZ"
-"?SelectAllVolume@CQP2EditorViewport@@QAEXXZ":
-    movl $"?g_TestChamber@@3VCVoxelTestChamber@@A", %ecx
-    jmp "?SetSelectionAllVolume@CVoxelTestChamber@@QAEXXZ"
-
 .section .rdata,"dr",discard,"__real@40000000"
 .p2align 2
 .globl "__real@40000000"
@@ -3848,39 +3840,6 @@ Lcopy_stamp_done:
 L606_3b:
     popl %edi
     retl
-
-.section .text,"xr",one_only,"?UndoActions@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?UndoActions@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?UndoActions@CQP2EditorViewport@@QAEXXZ"
-"?UndoActions@CQP2EditorViewport@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movb $0, 0x9b6(%esi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %esi, %ecx
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    popl %esi
-    testb %al, %al
-    jne L612_2d
-    calll "?Get@CActionFactory@@SAPAV1@XZ"
-    movl %eax, %ecx
-    jmp "?UndoActions@CActionFactory@@QAEXXZ"
-L612_2d:
-    retl
-
-.section .text,"xr",one_only,"?RedoActions@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?RedoActions@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?RedoActions@CQP2EditorViewport@@QAEXXZ"
-"?RedoActions@CQP2EditorViewport@@QAEXXZ":
-    movb $0, 0x9b6(%ecx)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    calll "?Get@CActionFactory@@SAPAV1@XZ"
-    movl %eax, %ecx
-    jmp "?RedoActions@CActionFactory@@QAEXXZ"
 
 .section .text,"xr",one_only,"?ScreenCapture@CQP2EditorViewport@@QAE_NABVQString@@@Z"
 .p2align 4
@@ -10095,107 +10054,6 @@ L1048_19b:
 .globl "__real@42200000"
 "__real@42200000":
     .byte 0x00, 0x00, 0x20, 0x42
-
-.section .text,"xr",one_only,"?DeleteItemsInSelection@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?DeleteItemsInSelection@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?DeleteItemsInSelection@CQP2EditorViewport@@QAEXXZ"
-"?DeleteItemsInSelection@CQP2EditorViewport@@QAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    pushl %esi
-    pushl %edi
-    movl %ecx, %edi
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    calll "?GetSelectedItem@CEditorItemFactory@@QAEPAVCEditorItemBase@@XZ"
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    movl %eax, %esi
-    calll "?GetSelectedItem@CEditorItemFactory@@QAEPAVCEditorItemBase@@XZ"
-    testl %eax, %eax
-    je L1071_50
-    cmpb $0, 0x1f8(%eax)
-    jne L1071_50
-    movl %edi, %ecx
-    calll "?CancelPendingActions@CQP2EditorViewport@@QAE_NXZ"
-    movb $0, 0x9b6(%edi)
-    movl "?g_pUIManager@@3PAVCEditorUIManager@@A", %ecx
-    calll "?DisableMenus@CEditorUIManager@@QAE_NXZ"
-    movl %edi, %ecx
-    calll "?ClearSelection@CQP2EditorViewport@@QAE_NXZ"
-    jmp L1071_fa
-L1071_50:
-    testl %esi, %esi
-    je L1071_ee
-    movl %esi, %ecx
-    calll "?IsDeletable@CEditorItemBase@@QBE_NXZ"
-    testb %al, %al
-    je L1071_ee
-    pushl $0x3c
-    calll "??2@YAPAXI@Z"
-    addl $4, %esp
-    testl %eax, %eax
-    je L1071_81
-    pushl %esi
-    pushl $0
-    movl %eax, %ecx
-    calll "??0CAddObject@@QAE@_NPAVCEditorItemBase@@@Z"
-    jmp L1071_83
-L1071_81:
-    xorl %eax, %eax
-L1071_83:
-    pushl %eax
-    calll "?Get@CActionFactory@@SAPAV1@XZ"
-    movl %eax, %ecx
-    calll "?AddAction@CActionFactory@@QAEXPAVIEditorAction@@@Z"
-    pushl $3
-    movl %esi, %ecx
-    calll "?EmitSound@CEditorItemBase@@QAEXW4ItemSoundEvent_t@@@Z"
-    movl %esi, %ecx
-    calll "?IsMarkedAsDeleted@CEditorItemBase@@QBE_NXZ"
-    testb %al, %al
-    je L1071_b6
-    leal -4(%ebp), %eax
-    pushl %eax
-    movl %esi, %ecx
-    movl $0xa, -4(%ebp)
-    calll "?DeleteAllConnectionsOfType@CEditorItemBase@@QAEXABW4ConnectionType_t@@@Z"
-L1071_b6:
-    pushl $0x18
-    calll "??2@YAPAXI@Z"
-    addl $4, %esp
-    testl %eax, %eax
-    je L1071_dd
-    pushl $0
-    pushl %esi
-    movl %eax, %ecx
-    calll "??0CSelectItem@@QAE@PAVCEditorItemBase@@W4SelectState_t@@@Z"
-    pushl %eax
-    calll "?Get@CActionFactory@@SAPAV1@XZ"
-    movl %eax, %ecx
-    calll "?AddAction@CActionFactory@@QAEXPAVIEditorAction@@@Z"
-    jmp L1071_fa
-L1071_dd:
-    xorl %eax, %eax
-    pushl %eax
-    calll "?Get@CActionFactory@@SAPAV1@XZ"
-    movl %eax, %ecx
-    calll "?AddAction@CActionFactory@@QAEXPAVIEditorAction@@@Z"
-    jmp L1071_fa
-L1071_ee:
-    pushl $1
-    movl $"?g_TestChamber@@3VCVoxelTestChamber@@A", %ecx
-    calll "?DeleteSelection@CVoxelTestChamber@@QAEX_N@Z"
-L1071_fa:
-    cmpb $0, "?g_ItemManager@@3VCEditorItemFactory@@A"+3649
-    popl %edi
-    popl %esi
-    jne L1071_10c
-    movb $1, "?g_ItemManager@@3VCEditorItemFactory@@A"+3648
-L1071_10c:
-    movl %ebp, %esp
-    popl %ebp
-    retl
 
 .section .text,"xr",one_only,"?DrawUI@CQP2EditorViewport@@AAEXXZ"
 .p2align 4

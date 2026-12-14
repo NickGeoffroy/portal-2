@@ -207,3 +207,36 @@ void CQP2EditorViewport::KeyAction_Quit( PuzzleMakerQuitReason_t reason )
 	V_snprintf( command, sizeof( command ), "puzzlemaker_quit %d", int( reason ) );
 	g_PuzzleMaker.ClientCmd( command );
 }
+
+void CQP2EditorViewport::UndoActions()
+{
+	CloseMenus();
+	if ( !CancelPendingActions() ) CActionFactory::Get()->UndoActions();
+}
+
+void CQP2EditorViewport::RedoActions()
+{
+	CloseMenus();
+	CActionFactory::Get()->RedoActions();
+}
+
+void CQP2EditorViewport::SelectAllVolume()
+{
+	g_TestChamber.SetSelectionAllVolume();
+}
+
+void CQP2EditorViewport::DeleteItemsInSelection()
+{
+	auto *item = g_ItemManager.GetSelectedItem();
+	if ( IsItemBeingCreated() ) CancelCurrentAction();
+	else if ( item && item->IsDeletable() )
+	{
+		auto *actions = CActionFactory::Get();
+		actions->AddAction( new CAddObject( false, item ) );
+		item->EmitSound( ITEM_SOUND_DELETE );
+		if ( item->IsMarkedAsDeleted() ) item->DeleteAllConnectionsOfType( CONNECTION_TYPE_ANY );
+		actions->AddAction( new CSelectItem( item, SELECT_STATE_UNSELECTED ) );
+	}
+	else g_TestChamber.DeleteSelection( true );
+	g_ItemManager.ItemsNeedUpdating();
+}

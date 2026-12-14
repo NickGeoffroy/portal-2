@@ -389,6 +389,7 @@ def compare(name):
             "NudgeCarat", "NudgeCaratLeft", "NudgeCaratRight", "NudgeCaratTop", "NudgeCaratBottom",
             "KeyAction_FileSave", "KeyAction_FileSaveAs", "KeyAction_FileOpen", "KeyAction_FileNew",
             "KeyAction_FilePreview", "KeyAction_FileExport", "KeyAction_GameView", "KeyAction_Quit", "FilePublish",
+            "UndoActions", "RedoActions", "SelectAllVolume", "DeleteItemsInSelection",
         }
         keyboard = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                     and k[1:].split("@", 1)[0] in keyboard_methods}

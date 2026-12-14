@@ -78,7 +78,7 @@ enum EditorSoundEvent_t
 	SOUND_MOVE_LOCKED = 16, SOUND_ERROR_CORRECTED = 17, SOUND_SELECT = 18, SOUND_DOUBLE_CLICK = 19, SOUND_DROPPER_ENABLED = 20, SOUND_DROPPER_DISABLED,
 	EDITOR_SOUND_COUNT
 };
-enum ItemSoundEvent_t { ITEM_SOUND_EDITING_DEACTIVATE = 2 };
+enum ItemSoundEvent_t { ITEM_SOUND_EDITING_DEACTIVATE = 2, ITEM_SOUND_DELETE = 3 };
 enum KeyAction_t : int;
 enum DesiredOrientation_t { DESIRES_ANYTHING, DESIRES_UP, DESIRES_DOWN, DESIRES_HORIZONTAL };
 enum SelectState_t { SELECT_STATE_UNSELECTED, SELECT_STATE_HOVER, SELECT_STATE_SOLE_SELECTION, SELECT_STATE_ONE_OF_MANY };
@@ -354,6 +354,10 @@ public:
 	void ExtrudeToVoid();
 	void SelectionSolid();
 	void SelectionVoid();
+	void UndoActions();
+	void RedoActions();
+	void SelectAllVolume();
+	void DeleteItemsInSelection();
 	void ConnectSelectedTo();
 	bool IsItemBeingCreated() const;
 	void ReviseItemMoveInProgressToCopy();
