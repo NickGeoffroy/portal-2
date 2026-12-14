@@ -15,7 +15,11 @@
 #pragma warning(disable:4005)
 #pragma warning(disable:4201)		// nameless struct/union (mmssystem.h has this)
 
+#ifdef WIN32
+#include "miles_win32_abi.h"
+#else
 #include "miles/mss.h"
+#endif
 
 class CProvider
 {

@@ -5,11 +5,38 @@
 // $NoKeywords: $
 //=============================================================================//
 
+#ifdef WIN32
+#include "winlite.h"
+#endif
 #include "milesbase.h"
 #include "tier0/dbg.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
+
+#ifdef WIN32
+template <typename Function>
+static Function FindMilesExport( const char *pName )
+{
+	HMODULE module = GetModuleHandleA( "mss32.dll" );
+	return module ? reinterpret_cast<Function>( GetProcAddress( module, pName ) ) : NULL;
+}
+
+void RIB_free_provider_library( HPROVIDER provider )
+{
+	typedef void ( AILCALLBACK *FreeProviderFn )( HPROVIDER );
+	FreeProviderFn release = FindMilesExport<FreeProviderFn>( "_RIB_free_provider_library@4" );
+	if ( release )
+		release( provider );
+}
+
+RIBRESULT RIB_request_interface( HPROVIDER provider, const char *pInterface, U32 count, const RIB_INTERFACE_ENTRY *pEntries )
+{
+	typedef RIBRESULT ( AILCALLBACK *RequestInterfaceFn )( HPROVIDER, const char *, U32, const RIB_INTERFACE_ENTRY * );
+	RequestInterfaceFn request = FindMilesExport<RequestInterfaceFn>( "_RIB_request_interface@16" );
+	return request ? request( provider, pInterface, count, pEntries ) : 1;
+}
+#endif
 
 static int s_MilesRefCount = 0;
 
@@ -139,8 +166,11 @@ void ASISTRUCT::Clear()
 	ASI_stream_seek = NULL;
 	OUTPUT_BITS = NULL;
 	OUTPUT_CHANNELS = NULL;
+	OUTPUT_RATE = NULL;
 	INPUT_BITS = NULL;
 	INPUT_CHANNELS = NULL;
+	INPUT_RATE = NULL;
+	INPUT_BLOCK_SIZE = NULL;
 	POSITION = NULL;
 	m_stream = NULL;
 }
@@ -200,9 +230,19 @@ bool ASISTRUCT::Init( void *pCallbackObject, const char *pInputFileType, const c
 
 
 
+#ifdef WIN32
+	// These callbacks are exported by the shipped runtime and absent from the bundled import library.
+	MSSAllocInfoFn allocate = FindMilesExport<MSSAllocInfoFn>( "_MSS_alloc_info@16" );
+	MSSFreeInfoFn release = FindMilesExport<MSSFreeInfoFn>( "_MSS_free_info@16" );
+	if ( !allocate || !release )
+		return false;
+
+	m_stream = ASI_stream_open( allocate, release, reinterpret_cast<UINTa>( pCallbackObject ), cb, 0 );
+#else
 	m_stream = ASI_stream_open( (MSS_ALLOC_TYPE *)MSS_CALLBACK_ALIGNED_NAME( MSS_alloc_info ), 
 								(MSS_FREE_TYPE *)MSS_CALLBACK_ALIGNED_NAME( MSS_free_info ),
 								(U32)pCallbackObject, cb, 0);
+#endif
 	if(!m_stream)
 		return false;
 

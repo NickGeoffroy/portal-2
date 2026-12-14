@@ -37,7 +37,8 @@ $Project "VAudio_Miles"
 		$File	"$SRCDIR\public\tier1\interface.h"
 		$File	"$SRCDIR\public\vaudio\ivaudio.h"
 		$File	"milesbase.h"
-		$File	"$SRCDIR\common\miles\mss.h"
+		$File	"miles_win32_abi.h" [$WIN32]
+		$File	"$SRCDIR\common\miles\mss.h" [!$WIN32]
 	}
 
 	$Folder	"Link Libraries"
