@@ -27,9 +27,7 @@
     "VPCGAME=portal2",
     "SOURCE1=1"
   ],
-  "libraries": [
-    "lib/public/ati_compress_mt_vc8.lib"
-  ],
+  "libraries": [],
   "sources": [
     "bitmap/bitmap.cpp",
     "bitmap/colorconversion.cpp",
@@ -45,6 +43,7 @@
     "bitmap/psd.cpp",
     "bitmap/psheet.cpp",
     "bitmap/resample.cpp",
+    "bitmap/texture_compressor.cpp",
     "bitmap/texturepacker.cpp",
     "bitmap/tgaloader.cpp",
     "bitmap/tgawriter.cpp"
