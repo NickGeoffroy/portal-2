@@ -1,6 +1,7 @@
 #pragma once
 #include "intvector.h"
 #include "carat.h"
+#include "editoritemconnection.h"
 #include "tier1/utlvector.h"
 #include "tier1/utlstring.h"
 
@@ -135,6 +136,7 @@ public:
 	void FixUpWorldSize();
 	void SetPieceConfigValue( CEditorItemBase *, int );
 	bool MovePiece( CEditorItemBase *, const IntVector3D &, const QVector3D &, const IntVector3D & );
+	void AddConnection( CEditorItemBase *, CEditorItemBase *, ConnectionType_t );
 	void OnDoubleClicked();
 	void DeleteSelection( bool );
 	void SetSelectionSurfacePortalable( bool );

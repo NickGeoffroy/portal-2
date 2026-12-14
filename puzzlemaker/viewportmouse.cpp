@@ -418,3 +418,33 @@ void CQP2EditorViewport::MouseReleaseRMB( QMouseEvent *event )
 	}
 	else ClearSelectionIfFloatingItem();
 }
+
+static_assert( offsetof( CQP2EditorViewport, m_previewSubType ) == 0x3cc &&
+	offsetof( CQP2EditorViewport, m_previewIndex ) == 0x3dc &&
+	offsetof( CEditorItemBase, m_droppedIn ) == 0x1f8, "Win32 item placement state" );
+
+void CQP2EditorViewport::ConnectSelectedTo()
+{
+	if ( !g_TestChamber.IsAtCurrentCarat( g_TestChamber.m_carat.GetStartCarat().m_ivVoxelPos ) ) return;
+	m_connectionSource = g_ItemManager.GetSelectedItem();
+	if ( !m_connectionSource ) return;
+	reinterpret_cast<CEditorUIManager *>( uiStorage )->BeginConnectionView();
+	g_nOpState = VWPT_CONNECT;
+	g_PuzzleMaker.SetMouseCursor( 1 );
+}
+
+void CQP2EditorViewport::CreateConnectionPickTargetEnd( const QPoint &mouse )
+{
+	reinterpret_cast<CEditorUIManager *>( uiStorage )->EndConnectionView();
+	g_PuzzleMaker.SetMouseCursor( Cursors().at( 0 ).shape() );
+	g_nOpState = OPRT_READY;
+	CEditorItemBase *target = nullptr;
+	if ( int( GetFaceIDAtPositionUpdateCarat( mouse, true, true ) ) != -1 )
+	{
+		target = m_pHoveringItem;
+		g_ItemManager.SetSelectedItem( target );
+		if ( target && !UTIL_CanConnectItems( m_connectionSource, target, false ) ) target = nullptr;
+	}
+	g_ItemManager.EndConnectingItems( m_connectionSource, target );
+	if ( target ) g_TestChamber.AddConnection( m_connectionSource, target, CONNECTION_STANDARD );
+}

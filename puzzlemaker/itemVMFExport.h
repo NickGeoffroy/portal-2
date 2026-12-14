@@ -178,6 +178,8 @@ class CQP2EditorViewport
 	}
 	void MoveSelectedPiece( const QPoint & );
 	void MoveItemHandle( const QPoint & );
+	void CreateConnectionPickTargetEnd( const QPoint & );
+	void CommitItemDragCreation();
 	void UpdateItemDragCreation( int, int );
 	bool PlaceItemLandOnSurface();
 	void DragCatapultHandle( const QPoint & );
@@ -328,6 +330,7 @@ public:
 	void ExtrudeToVoid();
 	void SelectionSolid();
 	void SelectionVoid();
+	void ConnectSelectedTo();
 	bool IsItemBeingCreated() const;
 	void ReviseItemCopyInProgressToStampCopy();
 	void PlaceItemAtMouseCursor( int index, int subType );
@@ -390,9 +393,10 @@ public:
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
 	unsigned char inputState[5];
 	bool m_stampCopy;
-	unsigned char copyState[7];
+	unsigned char copyState[3];
+	int m_previewSubType;
 	ModelHandle_t m_previewModel;
-	unsigned char previewState[4];
+	int m_previewIndex;
 	float m_animationAngle, m_pulse;
 	bool m_pulseFalling;
 	unsigned char animationState[3];

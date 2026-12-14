@@ -3944,35 +3944,6 @@ L538_1a:
     movl $"?g_TestChamber@@3VCVoxelTestChamber@@A", %ecx
     jmp "?SetSelectionAllVolume@CVoxelTestChamber@@QAEXXZ"
 
-.section .text,"xr",one_only,"?ConnectSelectedTo@CQP2EditorViewport@@QAEXXZ"
-.p2align 4
-.def "?ConnectSelectedTo@CQP2EditorViewport@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ConnectSelectedTo@CQP2EditorViewport@@QAEXXZ"
-"?ConnectSelectedTo@CQP2EditorViewport@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl $"?g_TestChamber@@3VCVoxelTestChamber@@A"+8, %ecx
-    calll "?GetStartCarat@CCarat@@QAEABUCaratData_t@@XZ"
-    pushl %eax
-    movl $"?g_TestChamber@@3VCVoxelTestChamber@@A", %ecx
-    calll "?IsAtCurrentCarat@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z"
-    testb %al, %al
-    je L589_51
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    calll "?GetSelectedItem@CEditorItemFactory@@QAEPAVCEditorItemBase@@XZ"
-    movl %eax, 0x398(%esi)
-    testl %eax, %eax
-    je L589_51
-    leal 0x3ec(%esi), %ecx
-    calll "?BeginConnectionView@CEditorUIManager@@QAEXXZ"
-    pushl $1
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    movl $2, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-L589_51:
-    popl %esi
-    retl
-
 .section .rdata,"dr",discard,"__real@40000000"
 .p2align 2
 .globl "__real@40000000"
@@ -24124,80 +24095,6 @@ L1925_2b3:
 .globl "__real@40e00000"
 "__real@40e00000":
     .byte 0x00, 0x00, 0xe0, 0x40
-
-.section .text,"xr",one_only,"?CreateConnectionPickTargetEnd@CQP2EditorViewport@@AAEXABVQPoint@@@Z"
-.p2align 4
-.def "?CreateConnectionPickTargetEnd@CQP2EditorViewport@@AAEXABVQPoint@@@Z"; .scl 2; .type 32; .endef
-.globl "?CreateConnectionPickTargetEnd@CQP2EditorViewport@@AAEXABVQPoint@@@Z"
-"?CreateConnectionPickTargetEnd@CQP2EditorViewport@@AAEXABVQPoint@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    leal 0x3ec(%esi), %ecx
-    calll "?EndConnectionView@CEditorUIManager@@QAEXXZ"
-    movl 0xa58(%esi), %eax
-    movl (%eax), %ecx
-    pushl %ecx
-    movl $"?g_PuzzleMaker@@3VCPuzzleMaker@@A", %ecx
-    calll "?SetMouseCursor@CPuzzleMaker@@QAEXI@Z"
-    movl 8(%ebp), %edx
-    pushl $1
-    pushl $1
-    pushl %edx
-    movl %esi, %ecx
-    movl $0, "?g_nOpState@@3W4ViewportOperationState_t@@A"
-    calll "?GetFaceIDAtPositionUpdateCarat@CQP2EditorViewport@@AAE?AW4RenderName_t@@ABVQPoint@@_N1@Z"
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    cmpl $0xffffffff, %eax
-    jne L1932_5a
-    movl 0x398(%esi), %eax
-    pushl $0
-    pushl %eax
-    calll "?EndConnectingItems@CEditorItemFactory@@QAEXPAVCEditorItemBase@@0@Z"
-    popl %esi
-    popl %ebp
-    retl $4
-L1932_5a:
-    pushl %edi
-    movl 0xa1c(%esi), %edi
-    pushl %edi
-    calll "?SetSelectedItem@CEditorItemFactory@@QAEXPAVCEditorItemBase@@@Z"
-    testl %edi, %edi
-    je L1932_ad
-    movl 0x398(%esi), %ecx
-    pushl $0
-    pushl %edi
-    pushl %ecx
-    calll "?UTIL_CanConnectItems@@YA_NPAVCEditorItemBase@@0_N@Z"
-    addl $0xc, %esp
-    testb %al, %al
-    je L1932_ad
-    movl 0x398(%esi), %edx
-    pushl %edi
-    pushl %edx
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    calll "?EndConnectingItems@CEditorItemFactory@@QAEXPAVCEditorItemBase@@0@Z"
-    movl 0x398(%esi), %eax
-    pushl $0
-    pushl %edi
-    pushl %eax
-    movl $"?g_TestChamber@@3VCVoxelTestChamber@@A", %ecx
-    calll "?AddConnection@CVoxelTestChamber@@QAEXPAVCEditorItemBase@@0W4ConnectionType_t@@@Z"
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $4
-L1932_ad:
-    movl 0x398(%esi), %ecx
-    pushl $0
-    pushl %ecx
-    movl $"?g_ItemManager@@3VCEditorItemFactory@@A", %ecx
-    calll "?EndConnectingItems@CEditorItemFactory@@QAEXPAVCEditorItemBase@@0@Z"
-    popl %edi
-    popl %esi
-    popl %ebp
-    retl $4
 
 .section .text,"xr",one_only,"?PlaceItemDuplicateSelected@CQP2EditorViewport@@QAEXXZ"
 .p2align 4
