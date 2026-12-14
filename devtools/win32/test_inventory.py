@@ -1,4 +1,5 @@
 import csv
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -78,6 +79,27 @@ class InventoryTest(unittest.TestCase):
         rows = read_rows(self.out / "Installed binaries.csv")
         self.assertEqual(rows["srcds.exe"]["Matches build"], "Yes")
         self.assertEqual(rows["lib/common/jpeglib.lib"]["Matches build"], "Yes")
+
+    def test_launcher_matchmaking_and_coordinator_paths(self):
+        products = {
+            "portal2": "portal2.exe",
+            "matchmaking": "portal2/bin/matchmaking.dll",
+            "matchmaking_ds": "portal2/bin/matchmaking_ds.dll",
+            "gc": "portal2/bin/gc/gc.dll",
+        }
+        specs = {}
+        for name, path in products.items():
+            spec = json.loads(Path(__file__).with_name(f"{name}.json").read_text(encoding="utf-8"))
+            specs[name] = {key: spec[key] for key in ("output_dir", "executable") if key in spec}
+            for folder in (self.out, self.game):
+                put(folder / path, name.encode())
+            if path.endswith(".dll"):
+                put(self.out / f"lib/{name}.lib", b"import")
+        inventory.write_build(self.out, list(specs), specs, [])
+        inventory.compare(self.out, self.game, self.steam)
+        rows = read_rows(self.out / "Installed binaries.csv")
+        for path in products.values():
+            self.assertEqual(rows[path]["Matches build"], "Yes", path)
 
     def test_map_tools_and_physics(self):
         for name in ("vbsp", "vrad"):
