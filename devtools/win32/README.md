@@ -170,7 +170,7 @@ length and code page limits. The tested setup uses
 - The x86 Visual C++ 2010 compiler and Windows SDK 7.1 headers and libraries.
   Use the extracted SDK layout shown below. Keep all support files, including
   the IDE DLLs, with the compiler.
-- Zig 0.13.0 with its distribution files for the four Puzzle Maker assembly
+- Zig 0.13.0 with its distribution files for the three Puzzle Maker assembly
   sources. Only the client needs Zig.
 
 ```text

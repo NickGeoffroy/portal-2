@@ -17,8 +17,16 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The library contains 74
-objects from 70 C++ and four assembly sources. The C++ sources include the
+objects from 71 C++ and three assembly sources. The C++ sources include the
 complete item factory and item base.
+
+`mainwindow.cpp` constructs the game window, initializes the editor globals
+and implements the viewport preferences and Win32 file, directory and tool
+launch helpers. The chamber constructor and shared file operations still live
+in `datamodel.s`. The process pipe and close helpers come from
+`puzzlemaker_internal.s`, and the viewport constructor comes from `viewport.s`.
+The chamber owns the per-cell collision lists. Headless unit tests use
+`tests/chamber_fixture.h` to supply their own chamber without game services.
 
 `mainwindow_state.cpp` implements all 58 named, non-inline main-window
 methods. These cover timers, preferences, chamber creation and loading, manual
@@ -26,7 +34,7 @@ saves, autosaves and recovery, binary copying, VMF export, the VBSP, VVIS
 and VRAD pipeline, preview and publishing controls, and the close event.
 The game has no desktop geometry or file-picker backend. The corresponding
 hooks preserve the behavior of the supplied Win32 build. The build compares
-the combined set of decorated method names against the original and verifies
+the constructor and decorated method names against the original and verifies
 the linked client map. The remaining assembly is editable under `recovered/`.
 
 The Win32 startup check looks for `puzzles\autosave.p2c.p2c`. The normal
@@ -39,7 +47,6 @@ truncated by the 260-byte Win32 path buffer.
 | --- | --- |
 | `viewport.s` | Viewport interaction and drawing |
 | `puzzlemaker_internal.s` | Editor service and internal integration |
-| `mainwindow.s` | Window constructor, inline accessors, Qt compatibility helpers, globals and runtime support |
 | `datamodel.s` | Chamber data model |
 
 The assembly uses AT&T syntax and MSVC linkage names from the supplied
@@ -71,9 +78,8 @@ links the probe programs against the supplied archive and again against the
 new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
-widths, x87 register spellings and section offsets. The build writes
-`window-methods.txt` to identify the 58 functions now supplied by C++.
-The remaining assembly has 77,420 original instructions, 10,804 references
+widths, x87 register spellings and section offsets.
+The remaining assembly has 72,657 original instructions, 10,126 references
 and 33 embedded table regions.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
@@ -91,6 +97,19 @@ The JPEG probe uses the client's SafeSEH-compatible bitmap library under
 
 ```powershell
 powershell -NoProfile -File .\puzzlemaker\build_editor.ps1
+```
+
+To test a client produced by `build_all.bat`, pass its linker response file
+and the matching bitmap library. The relink writes the DLL and symbol map
+to a fresh directory. Keep the referenced client objects available. The
+script checks all 73 editor objects in the link map, excluding the common
+debug library check. It verifies the C++ window constructor, globals,
+viewport preferences, file and process helpers, and window methods.
+It does not launch the game.
+
+```powershell
+$build = Join-Path .\out\win32 (Get-Content .\out\win32\latest.txt -Raw).Trim()
+powershell -NoProfile -File .\puzzlemaker\build_editor.ps1 -SdkRoot "$PWD\.build-tools\sdk" -Zig "$PWD\.build-tools\zig\zig.exe" -BitmapLibrary "$PWD\$build\lib\bitmap.lib" -ClientLinkResponse "$PWD\$build\client\link.rsp"
 ```
 
 The script prints the temporary output directory and compares 4,721 lines
@@ -425,13 +444,6 @@ The barrier anchor has 53 slots including `GetBarrierType`.
 The six door classes have 56 or 58 slots. The build compares both base
 classes with `itemexitdoor.obj` and the four concrete classes with the
 tables in the supplied `editoritemfactory.obj`. The other item classes have 52 slots.
-
-To relink a test client, add `-ClientLinkResponse` with the absolute path
-to a SafeSEH client link response file. The client objects referenced by
-that file must still exist. The script checks the link map for all 72
-editor objects and selected item base methods. The common library check
-is counted in the archive and excluded from this map check. The script
-does not launch the game.
 
 ### Item factory build
 
