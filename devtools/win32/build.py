@@ -34,6 +34,7 @@ TARGETS = (
     "mdllib", "bsppack", "vtex_dll", "texturecompile_dll",
     "bugreporter_public", "bugreporter_filequeue", "unitlib", "traceperf", "simdtest",
 )
+OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
     "responserules_runtime": "responserules/runtime/build_runtime.ps1",
@@ -55,6 +56,12 @@ def find_tools():
     vc = Path(vs) / "VC"
     version = (vc / "Auxiliary/Build/Microsoft.VCToolsVersion.default.txt").read_text().strip()
     return vc / "Tools/MSVC" / version / "bin/Hostx64/x86"
+
+
+def mfc_root(tools):
+    local = ROOT / ".build-tools/atlmfc"
+    default = local if local.is_dir() else tools.parents[2] / "atlmfc"
+    return Path(os.environ.get("PORTAL2_MFC", default)).resolve()
 
 
 def resource_compiler():
@@ -134,6 +141,10 @@ def build(name, spec, out, tools, jobs):
         env["LIB"] = os.pathsep.join(map(str, [
             tools.parents[2] / "lib/x86", libs10 / "ucrt/x86", libs10 / "um/x86"]))
         env["PATH"] = os.environ["PATH"]
+    if spec.get("mfc"):
+        mfc = mfc_root(tools)
+        env["INCLUDE"] += os.pathsep + str(mfc / "include")
+        env["LIB"] += os.pathsep + str(mfc / "lib/x86")
 
     def invoke(step, exe, options):
         rsp = work / f"{step}.rsp"
@@ -145,6 +156,8 @@ def build(name, spec, out, tools, jobs):
     flags += ["/W3", "/Ob1"] if spec["project"].startswith("ivp/") else ["/W4", "/Ob2"]
     if modern:
         flags.append("/Zc:inline")
+    if spec.get("mfc"):
+        flags.append("/EHsc")
     flags += ["/arch:SSE" if name == "engine" else "/arch:SSE2",
               f'/Fo"{work}//"', f'/D"PROJECTDIR={project}"']
     if name == "client":
@@ -190,7 +203,7 @@ def build(name, spec, out, tools, jobs):
              "/i", out / "generated", "/fo", res, ROOT / spec["resource"]],
             work / "resource.log", project, env)
         inputs.insert(0, f'"{res}"')
-    if name not in TARGETS:
+    if name not in TARGETS + OPTIONAL_TARGETS:
         invoke("archive", tools / "lib.exe",
                ["/nologo", "/machine:x86", f'/out:"{out / "lib" / name}.lib"'] + inputs)
         return
@@ -215,9 +228,10 @@ def build(name, spec, out, tools, jobs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=TARGETS + ("vphysics",), action="append",
+    parser.add_argument("--target", choices=TARGETS + OPTIONAL_TARGETS, action="append",
                         help="repeat to select multiple targets")
     parser.add_argument("--with-physics", action="store_true", help="also build the optional VPhysics wrapper")
+    parser.add_argument("--with-mfc", action="store_true", help="also build the MFC file dialog")
     parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true", help="check inputs without compiling")
     parser.add_argument("--game-dir", type=Path, help="custom installation to compare against Steam")
@@ -230,6 +244,8 @@ def main():
     targets = list(dict.fromkeys(args.target or TARGETS))
     if args.with_physics and "vphysics" not in targets:
         targets.append("vphysics")
+    if args.with_mfc and "filesystemopendialog" not in targets:
+        targets.append("filesystemopendialog")
     tools = find_tools()
     needed = [tools / "link.exe", tools / "lib.exe", tools / "cl.exe", VC / "bin/cl.exe",
               VC / "include/stdio.h", VC / "lib/libcmt.lib", WIN / "Include/windows.h",
@@ -255,6 +271,9 @@ def main():
             continue
         spec = json.loads((HERE / f"{name}.json").read_text())
         specs[name] = spec
+        if spec.get("mfc"):
+            mfc = mfc_root(tools)
+            needed += [mfc / "include/afx.h", mfc / "include/afxres.h", mfc / "lib/x86/nafxcw.lib"]
         if spec.get("compiler") == "msvc2022":
             needed += [KITS / "Include" / SDK10 / "ucrt/stdio.h",
                        KITS / "Lib" / SDK10 / "um/x86/kernel32.lib"]

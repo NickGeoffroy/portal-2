@@ -1,0 +1,60 @@
+{
+  "project": "utils/FileSystemOpenDialog",
+  "includes": [
+    "common",
+    "public",
+    "public/tier0",
+    "public/tier1",
+    "utils/filesystemopendialog",
+    "utils/common"
+  ],
+  "defines": [
+    "WIN32",
+    "_WIN32",
+    "NDEBUG",
+    "_WINDOWS",
+    "_USRDLL",
+    "_CRT_SECURE_NO_DEPRECATE",
+    "_CRT_NONSTDC_NO_DEPRECATE",
+    "DLLNAME=FileSystemOpenDialog",
+    "COMPILER_MSVC32",
+    "COMPILER_MSVC",
+    "MEMOVERRIDE_MODULE=FileSystemOpenDialog",
+    "_DLL_EXT=.dll",
+    "BINK_VIDEO",
+    "AVI_VIDEO",
+    "WMV_VIDEO",
+    "NO_WARN_MBCS_MFC_DEPRECATION",
+    "WINVER=0x502",
+    "_EXTERNAL_DLL_EXT=.dll",
+    "VPCGAMECAPS=PORTAL2",
+    "SOURCE1=1",
+    "VPCGAME=portal2"
+  ],
+  "compiler": "msvc2022",
+  "resource": "utils/FileSystemOpenDialog/FileSystemOpenDialog.rc",
+  "mfc": true,
+  "system_libraries": [
+    "shell32.lib",
+    "user32.lib",
+    "advapi32.lib",
+    "gdi32.lib",
+    "comdlg32.lib",
+    "ole32.lib",
+    "nafxcw.lib"
+  ],
+  "libraries": [
+    "lib/public/interfaces.lib",
+    "@jpeglib.lib",
+    "lib/public/tier0.lib",
+    "lib/public/vstdlib.lib"
+  ],
+  "sources": [
+    "common/debug_dll_check.cpp",
+    "utils/FileSystemOpenDialog/FileDialogApp.cpp",
+    "utils/FileSystemOpenDialog/FileSystemOpenDlg.cpp",
+    "tier1/interface.cpp",
+    "utils/FileSystemOpenDialog/StdAfx.cpp",
+    "tier1/strtools.cpp"
+  ]
+}
