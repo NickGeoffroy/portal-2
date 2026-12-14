@@ -6,8 +6,8 @@
 ## Building this fork
 
 See the [Win32 build guide](devtools/win32/README.md) for the local toolchain
-and `build_all.bat`. The current build covers the engine, client and server
-DLLs and four supporting libraries. It still uses precompiled dependencies.
+and `build_all.bat`. The current build produces 17 DLLs and four supporting
+libraries. Each run lists its outputs and precompiled inputs in a CSV file.
 
 ## Original archive notes
 

@@ -7,11 +7,16 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates `bin\engine.dll`, `portal2\bin\server.dll` and
-`portal2\bin\client.dll`. It also builds the bitmap, bzip2, response runtime and
+The default build creates 17 DLLs plus the bitmap, bzip2, response runtime and
 Puzzle Maker libraries. Other dependencies include precompiled libraries from
-the repository. This command does not produce a launcher or game assets, install
-DLLs, change the Steam installation or start the game.
+the repository. The command leaves the installed game untouched. It builds
+`launcher.dll` but still requires an existing game executable and assets to play.
+
+| Output directory | DLL targets |
+| --- | --- |
+| `portal2\bin` | client, server |
+| `bin` | engine, launcher, filesystem_stdio, datacache, inputsystem, scenefilecache, soundemittersystem, vstdlib |
+| `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, stdshader_dbg, stdshader_dx9 |
 
 ## Local prerequisites
 
@@ -61,9 +66,9 @@ selected VScript file as bytes with a terminating zero.
   included indirectly by C++ sources.
 - `--jobs` sets the VC10 parallel compile limit, which defaults to the smaller
   of 12 and the logical processor count.
-- Every run starts in a new `out\win32\<run>` directory. Allow about 1.3 GiB
+- Every run starts in a new `out\win32\<run>` directory. Allow about 2 GiB
   per full build. The console prints the path. Only a successful build of all
-  three targets updates `out\win32\latest.txt`. To find the last full build,
+  17 targets updates `out\win32\latest.txt`. To find the last full build,
   run
 
 ```powershell
@@ -75,6 +80,32 @@ Each run keeps `lib\`, `generated\` and per-project directories with build
 logs and intermediates. Each DLL's project directory contains its PDB, map
 and response files. Failed runs keep their logs. Older run directories can be
 removed when no longer needed.
+
+## Checking the inventory
+
+Every successful run writes `Build inventory.csv` in its output directory.
+Filter **Kind** for built DLLs, import libraries, static libraries or precompiled
+inputs. Output paths are relative to the run. Precompiled paths are relative
+to the checkout and cover explicit repository libraries in the manifests.
+The list excludes system and compiler libraries.
+
+To compare installed binaries during a build, specify both game directories.
+To repeat the comparison for the last full build without compiling, use the
+second command. It defaults to the same two directories shown here.
+
+```powershell
+.\build_all.bat --game-dir C:\Portal2 --steam-dir "C:\Program Files (x86)\Steam\steamapps\common\Portal 2"
+python devtools\win32\inventory.py
+```
+
+The comparison writes `Installed binaries.csv` beside the build inventory.
+It scans DLLs, EXEs and LIBs in the game root and under `bin`, `portal2\bin`
+and `lib`. **Installed status** compares the local and Steam files by SHA-256.
+**Matches build** compares the local file with this run's recorded output hash.
+A blank indicates the run did not build that file. A mismatch alone cannot
+identify who compiled a file. Build paths and timestamps can change hashes.
+Use `--run <directory>` with `inventory.py` for a partial or older build that
+has an inventory. Neither report replaces files in the game directories.
 
 ## Updating the manifests
 
