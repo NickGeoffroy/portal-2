@@ -11,7 +11,7 @@ void CCarat::SetCurrentCarat( const CaratData_t &v ) { m_current = v; }
 const CaratData_t &CCarat::GetStartCarat() { return m_start; }
 const CaratData_t &CCarat::GetCurrentCarat() { return m_current; }
 
-CVoxelTestChamber g_TestChamber;
+#include "chamber_fixture.h"
 CEditorItemFactory g_ItemManager;
 // This headless probe supplies its own window without linking the editor UI.
 void CQP2EditorMainWindow::closeEvent( QEvent * ) {}

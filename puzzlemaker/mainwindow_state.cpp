@@ -1,6 +1,6 @@
 #include "editorclient.h"
 #include "editoractions.h"
-#include "tier1/utlbuffer.h"
+#include "editorfiles.h"
 #include "editorprocess.h"
 #include "editoruimanager.h"
 #include "editoruipalette.h"
@@ -24,67 +24,6 @@ static_assert( sizeof( Window ) == 0x128 && offsetof( Window, width ) == 8 &&
 	offsetof( Window, m_autoSaveFrequency ) == 0xe0 && offsetof( Window, m_canPlaySounds ) == 0xe8 &&
 	offsetof( Window, m_compileCanceled ) == 0xfc && offsetof( Window, m_vbsp ) == 0x104 &&
 	offsetof( Window, m_now ) == 0x118, "Win32 editor window layout" );
-
-// The game provides these Qt compatibility functions in the retained object.
-// Storage belongs to the corresponding Win32 constructor and destructor.
-class QWidget;
-class QFileInfo
-{
-public:
-	explicit QFileInfo( const QString & );
-	~QFileInfo();
-	const QString &fileName() const;
-	const QString &path() const;
-	const QString &completeBaseName() const;
-private:
-	QString fields[5];
-};
-class QIODevice
-{
-public:
-	enum OpenModeFlag { ReadOnly = 1, WriteOnly = 2 };
-};
-class QFile
-{
-public:
-	explicit QFile( const char * );
-	~QFile();
-	bool exists() const;
-	bool open( QIODevice::OpenModeFlag );
-	void close();
-	bool remove();
-
-	QString name;
-	bool isOpen;
-	CUtlBuffer buffer;
-	QIODevice::OpenModeFlag mode;
-};
-static_assert( offsetof( QFile, buffer ) == 0x14 && offsetof( QFile, mode ) == 0x44,
-	"Win32 file buffer layout" );
-class QDir
-{
-public:
-	explicit QDir( const char * );
-	~QDir();
-	bool mkpath( const QString & );
-	static QString currentPath();
-	QString absolutePath();
-private:
-	alignas(4) unsigned char data[16];
-};
-namespace Qt { enum CursorShape { WaitCursor = 2 }; }
-class QApplication
-{
-public:
-	static void setOverrideCursor( Qt::CursorShape );
-	static void restoreOverrideCursor();
-};
-class QMessageBox
-{
-public:
-	enum StandardButtons { NoButton, Ok = 0x400, SaveDiscardCancel = 0xc00800 };
-	static void warning( QWidget *, const QString &, const QString &, StandardButtons, StandardButtons );
-};
 
 static void EditorWarning( Window *window, const QString &message, const char *title = "Portal2 Puzzle Editor",
 	QMessageBox::StandardButtons buttons = QMessageBox::Ok )

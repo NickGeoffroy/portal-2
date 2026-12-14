@@ -113,9 +113,12 @@ struct Camera_t
 };
 
 // Fields accessed by placement, movement and the editor UI in the Win32 viewport.
+class QWidget;
 class CQP2EditorViewport
 {
 public:
+	CQP2EditorViewport() = default;
+	explicit CQP2EditorViewport( QWidget * );
 	void FrameUpdate();
 	void ResetTestChamber();
 	void Reset();
@@ -174,7 +177,13 @@ public:
 	int gratingTexture;
 	unsigned char textureState[46];
 	unsigned short m_textureCount;
-	unsigned char textureAndInputState[1712];
+	unsigned char textureAndInputState[176];
+	bool m_diagonalNudge, m_screenSpaceNudge;
+	unsigned char nudgeSettings[6];
+	bool m_fullOutline;
+	unsigned char outlineSettings[11];
+	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
+	unsigned char inputState[1513];
 	int GetTextureCount() const;
 	int m_nCurWidth, m_nCurHeight;
 	unsigned char pickingState[104];
@@ -473,9 +482,11 @@ struct CollisionEntry_t { CEditorItemBase *m_pItem; CEditorItemFactory::Occupied
 
 enum AnimationAction_t : int { ANIM_HIDE_AFTER_COMPLETE, ANIM_NO_ACTION };
 
+class CQP2EditorMainWindow;
 class CPuzzleMaker
 {
 public:
+	CQP2EditorMainWindow *GetMainWindow();
 	wchar_t *FindLocalizedString( const char * );
 	void ClientCmd( const char * );
 	void PrecacheSounds();
@@ -764,6 +775,8 @@ class QStringList;
 class CQP2EditorMainWindow
 {
 public:
+	CQP2EditorMainWindow() = default;
+	explicit CQP2EditorMainWindow( QWidget * );
 	const PuzzleFilesInfo_t &GetPuzzleInfo() const;
 	void ResetPuzzleData();
 	void Initialize();
@@ -827,7 +840,7 @@ protected:
 	void DestroyProcess( QProcess **, const char *, int );
 
 public:
-	// Win32 layout shared with the retained constructor, viewport and compiler.
+	// Win32 layout shared with the viewport and compiler.
 	// MSVC aligns the first field to 8 bytes after the closeEvent vtable pointer.
 	int width, height;
 	bool m_modified;

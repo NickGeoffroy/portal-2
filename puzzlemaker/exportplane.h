@@ -1,6 +1,7 @@
 #pragma once
 #include "intvector.h"
 #include "carat.h"
+#include "tier1/utlvector.h"
 #include "tier1/utlstring.h"
 
 class QString : public CUtlString
@@ -81,9 +82,19 @@ struct ExportLimitData_t
 	int m_nEntityCount, m_nBrushCount, m_nBrushSideCount, m_nOverlayCount;
 };
 
+struct AdditionalFace_t
+{
+	unsigned id;
+	IntVector3D position;
+	Orientation_t side;
+};
+static_assert( sizeof( AdditionalFace_t ) == 20, "Win32 export face layout" );
+
 class CVoxelTestChamber
 {
 public:
+	CVoxelTestChamber(); // Implemented in the chamber data model.
+	~CVoxelTestChamber();
 	bool GetChamberDirty() const;
 	void MarkPreviewDirty( bool );
 	void MarkChamberDirty( bool );
@@ -132,7 +143,9 @@ public:
 	enum { GridSize = 95, GridOrigin = 35, ChamberSize = 26 };
 	unsigned char chamberState[8];
 	CCarat m_carat;
-	unsigned char chamberSettings[28];
+	float chamberSetting;
+	CUtlVector<CEditorItemBase *> chamberItems;
+	unsigned nextExportID;
 	VoxelData_t voxels[ChamberSize][ChamberSize][ChamberSize];
 	bool IsFullySubmerged( const IntVector3D &pos ) const
 	{
@@ -146,7 +159,8 @@ public:
 		if ( x < 0 || y < 0 || z < 0 || x >= GridSize || y >= GridSize || z >= GridSize ) return nullptr;
 		return m_extraVoxelData[x][y][z];
 	}
-	unsigned char markedVoxelsAndFaces[40];
+	CUtlVector<IntVector3D> markedVoxels;
+	CUtlVector<AdditionalFace_t> additionalFaces;
 	IntVector3D m_ivChamberSize;
 	unsigned char preview[9];
 	bool m_bDoneGeneratingAntLineMap, m_bDoneNeighboringSurfaces;

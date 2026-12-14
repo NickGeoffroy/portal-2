@@ -2,7 +2,7 @@
 #include "item_base_probe.h"
 
 double g_flCurTime;
-CVoxelTestChamber g_TestChamber;
+#include "chamber_fixture.h"
 CEditorItemFactory g_ItemManager;
 static int blocking, capabilities;
 static bool unbounded;

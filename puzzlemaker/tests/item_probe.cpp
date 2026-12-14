@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 // A small deterministic chamber for both versions of the exporter.
-CVoxelTestChamber g_TestChamber;
+#include "chamber_fixture.h"
 CEditorItemFactory g_ItemManager;
 // This headless probe supplies its own window without linking the editor UI.
 void CQP2EditorMainWindow::closeEvent( QEvent * ) {}

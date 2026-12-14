@@ -106,8 +106,8 @@ try {
         'itemlightbridge','itemstairs','itemangledpanel','itempanelflip','itempistonplatform','itempistonplatformextent',
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
-    $assemblyNames = 'viewport','puzzlemaker_internal','mainwindow','datamodel'
-    $names = @('mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $assemblyNames = 'viewport','puzzlemaker_internal','datamodel'
+    $names = @('mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -158,7 +158,7 @@ try {
             if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
-            if ($object -eq 'editoritemfactory.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
+            if ($object -in 'editoritemfactory.obj','mainwindow.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
                 & $librarian /nologo "/extract:$($match[0])" "/out:original-$object" $reference
                 Assert-BuildStep "Extract comparison reference for $object"
             }
@@ -293,14 +293,20 @@ try {
         }
         $oldWindow = @(Get-WindowMethods 'original-mainwindow.obj')
         $cppWindow = @(Get-WindowMethods 'mainwindow_state.obj')
-        $asmWindow = @(Get-WindowMethods 'mainwindow.obj')
-        if ($oldWindow.Count -ne 58 -or $cppWindow.Count -ne 58 -or $asmWindow.Count -ne 0 -or
-            (Compare-Object $oldWindow ($cppWindow + $asmWindow) -CaseSensitive)) {
+        if ($oldWindow.Count -ne 58 -or $cppWindow.Count -ne 58 -or
+            (Compare-Object $oldWindow $cppWindow -CaseSensitive)) {
             throw 'Main window method set changed'
         }
-        Write-Host "Matched $($cppWindow.Count) C++ and $($asmWindow.Count) assembly window methods."
+        $constructor = '??0CQP2EditorMainWindow@@QAE@PAVQWidget@@@Z'
+        foreach ($object in 'original-mainwindow.obj','mainwindow.obj') {
+            $symbols = & $dumpbin /nologo /symbols $object
+            Assert-BuildStep "Read window constructor in $object"
+            if (!($symbols -cmatch (' SECT\w+ .*External\s+\| ' + [regex]::Escape($constructor)))) {
+                throw "Missing window constructor in $object"
+            }
+        }
+        Write-Host "Matched the constructor and $($cppWindow.Count) C++ window methods."
         if ($CheckAssembly) {
-            $cppWindow | Set-Content -Encoding ASCII window-methods.txt
             & python "$PSScriptRoot\tests\compare_assembly.py" @assemblyNames
             Assert-BuildStep 'Compare recovered x86 code and data'
         }

@@ -150,27 +150,18 @@ def decode(section, start, end=None, count=None, guard=None):
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
-    ported = set()
-    if name == "mainwindow":
-        # The build checks these exact decorated names against the reference.
-        ported = set(Path("window-methods.txt").read_text(encoding="ascii").splitlines())
-        assert len(ported) == 58 and all("@CQP2EditorMainWindow@@" in key for key in ported)
-    assert old.public() - new.public() == ported and not new.public() - old.public(), name
+    assert old.public() == new.public(), name
     symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
                for i in sec.symbols}
     guards = COPY_GUARDS.copy() if name == "viewport" else {}
     addresses = {}
     pairs = []
-    instructions = tables = ported_refs = 0
+    instructions = tables = 0
     for k, section in old.sections.items():
         if not section.size:
             continue
         first, *rest = section.symbols
         key = old.source_name(first)
-        if key in ported:
-            assert section.name.startswith(".text") and not rest, key
-            ported_refs += len(section.relocations)
-            continue
         target = symbols[key]
         j = target.section
         rebuilt = new.sections[j]
@@ -217,7 +208,7 @@ def compare(name):
     assert not guards, guards
     # Every reference must point to the same named symbol and addend, or to the
     # corresponding local instruction/table byte when assemblers use section offsets.
-    assert len(pairs) + ported_refs == sum(len(s.relocations) for s in old.sections.values())
+    assert len(pairs) == sum(len(s.relocations) for s in old.sections.values())
     assert len(pairs) == sum(len(s.relocations) for s in new.sections.values())
     fallback_paths = 0
     for k, a, j, b in pairs:

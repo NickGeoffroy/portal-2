@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 // Stand-ins for chamber services so the test runs without a map or game.
-CVoxelTestChamber g_TestChamber;
+#include "chamber_fixture.h"
 unsigned CVoxelTestChamber::GetNextExportID() { static unsigned id = 0; return ++id; }
 #ifndef TEST_VBSP_SIDE_COUNTS
 int GetBrushSideCountFromSolid( CExportSolid *solid ) { return solid->m_bBeveled ? 12 : 6; }

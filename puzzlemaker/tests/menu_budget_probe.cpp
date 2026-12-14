@@ -201,7 +201,7 @@ static void TestSubMenu( bool animate, bool flip )
 // This probe reads only the chamber's export counters. Keep the selection
 // helpers and their full editor dependencies out of the test executable.
 CCarat::CCarat() {}
-CVoxelTestChamber g_TestChamber;
+#include "chamber_fixture.h"
 // This headless probe supplies its own window without linking the editor UI.
 void CQP2EditorMainWindow::closeEvent( QEvent * ) {}
 static CQP2EditorMainWindow window;
