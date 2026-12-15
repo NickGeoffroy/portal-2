@@ -138,6 +138,7 @@ try {
     $tests += "$PSScriptRoot\tests\voxels_probe.cpp"
     $tests += "$PSScriptRoot\tests\dispatch_probe.cpp"
     $tests += "$PSScriptRoot\tests\startup_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editormodel_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorbackend_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorresources_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorstate_probe.cpp"
@@ -408,6 +409,10 @@ try {
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
+        & $linker @linkFlags /out:editormodel.exe editormodel_probe.obj editormodelsetup.obj editormodelrender.obj
+        Assert-BuildStep 'Link the model and pose probe'
+        & "$work\editormodel.exe"
+        Assert-BuildStep 'Verify model paths, selection draws, bounds and bone setup'
         & $linker @linkFlags /out:editorbackend.exe editorbackend_probe.obj editortexture.obj editormodel.obj editorgraphics.obj editorrenderstate.obj
         Assert-BuildStep 'Link the editor backend probe'
         & "$work\editorbackend.exe"
