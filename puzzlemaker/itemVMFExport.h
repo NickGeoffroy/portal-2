@@ -241,6 +241,7 @@ class CQP2EditorViewport
 	QColor SetSurfaceColor( const IntVector3D &, Orientation_t, const QColor &, const QColor &, bool );
 	void DrawSelectionResizeHandles( bool );
 	void DrawBackfaceSelection( const IntVector3D &, Orientation_t );
+	void DrawHandles( const CEditorItemBase * );
 	void DrawHandleSelectionQuad( float, float, float, float, float, bool, float );
 	void DrawHandleSelection4Way( const QVector3D &, const IntVector3D & );
 	void DrawHandleSelection5Way( const QVector3D &, const IntVector3D & );

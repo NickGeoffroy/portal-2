@@ -433,6 +433,13 @@ def compare(name):
                  and k[1:].split("@", 1)[0] in voxels_methods}
         assert len(voxels) == len(voxels_methods)
         owners["viewportvoxels.obj"] = voxels
+        dispatch_methods = {
+            "DrawHandles",
+        }
+        dispatch = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                 and k[1:].split("@", 1)[0] in dispatch_methods}
+        assert len(dispatch) == len(dispatch_methods)
+        owners["viewportdispatch.obj"] = dispatch
     elif name == "datamodel":
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
