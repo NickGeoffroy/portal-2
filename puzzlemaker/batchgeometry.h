@@ -23,6 +23,11 @@ protected:
 public:
 	void AddQuad( const QVector3D (&v)[4], QColor a, QColor b, const float ( *uv )[2] = nullptr, int texture = 0 )
 	{
+		const QColor colors[] = { a, b, b, a, a };
+		AddQuad( v, colors, uv, texture );
+	}
+	void AddQuad( const QVector3D (&v)[4], const QColor (&colors)[5], const float ( *uv )[2], int texture )
+	{
 		if ( !lists.IsValidIndex( texture ) ) return;
 		auto &list = lists[texture];
 		if ( ( list.Count()+1 ) * vertsPerItem >= 32768 ) Submit( texture );
@@ -30,10 +35,10 @@ public:
 		for ( int i = 0; i < 4; ++i )
 		{
 			quad.positions[i] = v[i];
-			quad.colors[i] = ( i == 1 || i == 2 ) ? b : a;
+			quad.colors[i] = colors[i];
 			for ( int j = 0; j < 2; ++j ) quad.uv[i][j] = uv ? uv[i][j] : 0.f;
 		}
-		quad.colors[4] = a;
+		quad.colors[4] = colors[4];
 	}
 	void Draw()
 	{
@@ -71,9 +76,12 @@ class CBatchGeometrySurfaceTexturePrivate : public CBatchGeometry
 	friend class CItemBarrierAnchor;
 	friend class CEditorItemBase;
 	friend class BatchGeometryProbe;
+	friend class CBatchGeometrySubmitter<CBatchGeometrySurfaceTexturePrivate>;
 	CBatchGeometrySurfaceTexturePrivate();
 	void Submit( int ) override;
 };
+static_assert( sizeof( CBatchGeometrySubmitter<CBatchGeometrySurfaceTexturePrivate> ) == 28, "Win32 surface batch" );
+
 class CBatchGeometryTrianglePrivate : public CBatchGeometry
 {
 	friend class BatchGeometryProbe;
