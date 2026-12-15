@@ -17,11 +17,11 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Sixteen more objects implement widgets, vectors, viewport cursors,
+three. Seventeen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
-voxel shading and textured surfaces. The library contains 92 objects from
-89 C++ and three assembly sources.
+voxel shading, textured surfaces and scene dispatch. The library contains
+93 objects from 90 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -103,8 +103,9 @@ pass. The nearest depth maps back to a world position, with (-1, -1, -1)
 for a miss. Face picking prioritizes handles over ordinary geometry.
 Each query bounds the variable-length hit records to 1,024 words.
 The C++ code also intersects drag rays with planes and handles surface
-visibility, outline fading and shadow culling. The renderer in `viewport.s` still
-coordinates the selection pass. C++ decodes the resulting names into a model or
+visibility, outline fading and shadow culling. The renderer in
+`viewportdispatch.cpp` coordinates the selection pass. The viewport
+decodes the resulting names into a model or
 surface, cell coordinates, barrier offset and optional side override. A
 new selection sets both endpoints. Extending a valid selection keeps its
 original anchor. Hover queries leave the selection and handle index alone.
@@ -213,9 +214,19 @@ The picking pass emits the face quad with four nested names for orientation
 and cell coordinates. The shadow pass emits a box 0.15 cells thick. Dragging
 an item handle or extruding a selection suppresses voxel picking.
 
-The two named viewport methods still in assembly are `DrawHandles` and
-`Draw3DScene`.
-The viewport and camera constructors also remain there.
+`viewportdispatch.cpp` draws item handles and coordinates the 3D scene.
+Directional and position grips fade as the camera approaches their
+mounting plane. Picking while dragging uses the corresponding selection
+mesh. Shift selects the 45-degree rotation guide. The catapult grip
+uses the connected plate's handle position and requires a valid link.
+
+The scene refreshes dirty voxel data before starting a render pass. It
+draws the chamber, sorts the items once, then reuses that order for
+opaque, translucent and obscured geometry and the final icons. Selection
+and resize handles also run during picking. Connections, debug overlays
+and extrusion hints precede the icons. The cursor preview is omitted
+during picking. The viewport and camera constructors, compiler-generated
+helpers and startup data remain in `viewport.s`.
 
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
@@ -253,7 +264,7 @@ truncated by the 260-byte Win32 path buffer.
 
 | Assembly source | Editor component |
 | --- | --- |
-| `viewport.s` | Constructors, handles and scene dispatch |
+| `viewport.s` | Viewport and camera constructors, supporting routines and startup data |
 | `puzzlemaker_internal.s` | Editor service and internal integration |
 | `datamodel.s` | Chamber data model |
 
@@ -287,8 +298,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 43,739 original instructions, 5,907 references
-and 18 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 42,489 original instructions, 5,758 references
+and 16 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -329,7 +340,8 @@ The archive and client map must both resolve `VertexShading` and
 `DrawOutline` to `viewportshading.obj`. They also check that
 `DrawTexturedSquareXYShaded` and `DrawOpaqueVoxels` come from
 `viewportvoxels.obj`. Constant tables replace the two local wall color
-helpers and their cached palettes.
+helpers and their cached palettes. Both `DrawHandles` and `Draw3DScene`
+must resolve to `viewportdispatch.obj`.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -890,7 +902,18 @@ and nonportalable faces, goo, all 256 corner shading combinations, picking
 and shadow geometry. A sparse chamber checks all 128 geometry masks and
 19 operation states, including hidden faces and batch submission order.
 
-The dispatch probe uses a local copy of the active viewport to record the
+The standalone `dispatch_probe.cpp` compares 13 command traces with the
+original Win32 viewport. The eight handle cases cover the six handle types,
+no handle and an unknown type. They vary camera angle, local position,
+configuration, operation, Shift and the catapult link. The other five
+traces exercise the render passes with 256 combinations of scene state.
+Each case runs twice to cover the transition from dirty to cached voxels.
+The checks include item order, deleted connections, matrix balance and
+the geometry flags left after each pass.
+
+The live editor service probe uses a local copy of the active viewport
+with its own sorted item list. This lets picking rebuild the depth order
+without releasing the live viewport's list. The probe records the
 callbacks without editing the live chamber. It checks disabled input, cursor
 deduplication, wheel direction and scale, right-click menu ordering, ignored
 events and the window close route. The test drives the input and shutdown
