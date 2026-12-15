@@ -1,9 +1,9 @@
 #pragma once
 
-class IMaterial;
+#include "itemVMFExport.h"
+#include "materialsystem/materialsystemutil.h"
 
-// Storage sizes from the Win32 resource allocators. Construction, rendering
-// and destruction still live in the recovered graphics backend.
+// Model construction and rendering still use the Win32 backend.
 class CPuzzleModel
 {
 public:
@@ -19,10 +19,15 @@ class CPuzzleTexture
 {
 public:
 	CPuzzleTexture( const char *, bool );
+	virtual ~CPuzzleTexture();
+	bool LoadTexture();
+	void UnloadTexture();
 	IMaterial *GetMaterial();
 
 private:
-	alignas(4) unsigned char storage[0x20];
+	QString m_path;
+	bool m_resolve;
+	CMaterialReference m_unlit, m_lit;
 };
 
 static_assert( sizeof( CPuzzleModel ) == 0x158 && sizeof( CPuzzleTexture ) == 0x20,

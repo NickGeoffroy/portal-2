@@ -19,6 +19,10 @@ CPuzzleModel::CPuzzleModel( const char *name, bool flag )
 	expectedModel = this;
 }
 
+CMaterialReference::CMaterialReference( const char *, const char *, bool ) : m_pMaterial( nullptr ) {}
+CMaterialReference::~CMaterialReference() = default;
+CPuzzleTexture::~CPuzzleTexture() = default;
+
 CPuzzleTexture::CPuzzleTexture( const char *name, bool flag )
 {
 	CHECK( flag && !strcmp( name, expectedPath ) );

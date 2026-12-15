@@ -64,10 +64,12 @@ class Object:
             self.symbols[i] = Symbol(name, value, section, kind, storage)
             if storage == 105:  # MSVC weak externals use the linked destructor variant.
                 target, search = struct.unpack_from("<II", data, pos + 18)
-                # Current MSVC uses SEARCH_NOLIBRARY for the event destructor
+                # Current MSVC uses SEARCH_NOLIBRARY for some destructor
                 # aliases. The reference uses SEARCH_LIBRARY for those slots.
                 if search == 1 and Path(path).name == "editorevents.obj":
                     assert name.startswith("??_EQ") and "Event@@" in name, name
+                elif search == 1 and Path(path).name == "editortexture.obj":
+                    assert name == "??_ECPuzzleTexture@@UAEPAXI@Z", name
                 else:
                     assert search == 2
                 self.fallback[i] = target
@@ -368,6 +370,11 @@ def compare(name):
             "?glBegin_RenderState@@YAXXZ", "?glEnd_RenderState@@YAXXZ", "?glClear@@YAXI@Z",
             "?glLoadName@@YAXI@Z", "?glPushName@@YAXI@Z", "?glPopName@@YAXXZ", "?glRenderMode@@YAHI@Z",
         }
+        owners["editortexture.obj"] = {
+            "??0CPuzzleTexture@@QAE@PBD_N@Z", "??1CPuzzleTexture@@UAE@XZ", "??_GCPuzzleTexture@@UAEPAXI@Z",
+            "?LoadTexture@CPuzzleTexture@@QAE_NXZ", "?UnloadTexture@CPuzzleTexture@@QAEXXZ",
+            "?GetMaterial@CPuzzleTexture@@QAEPAVIMaterial@@XZ",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
@@ -379,6 +386,11 @@ def compare(name):
     if name == "viewport":
         owners["viewportcursors.obj"] = cursors
     owners["editorwidgets.obj"] = widgets - statics - cursors
+    if name == "puzzlemaker_internal":
+        texture_metadata = {k for k in old.public() if k.startswith(("??_7", "??_R")) and "CPuzzleTexture@@" in k}
+        assert len(texture_metadata) == 6
+        owners["editortexture.obj"] |= texture_metadata
+        metadata |= texture_metadata
     startup = {k for k in old.public() if startup_symbol(name, k)}
     assert len(startup) == {"puzzlemaker_internal": 9, "viewport": 80, "datamodel": 6}[name]
     owners["viewportinit.obj"] = startup
