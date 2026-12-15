@@ -109,7 +109,7 @@ try {
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
     $assemblyNames = 'puzzlemaker_internal','datamodel'
-    $names = @('editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $names = @('editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -163,7 +163,7 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 96 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    if ($built.Count -ne 97 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
     Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
 
     if (!$BuildOnly) {
@@ -172,7 +172,7 @@ try {
         Assert-BuildStep 'Read supplied archive'
         $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
-            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','viewportstartup.obj') { continue } # split reference objects
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
             if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
@@ -476,6 +476,16 @@ try {
             'UpdateSaveFileVersion','DoAutosave','IsSaving','UpdateScreenshotAsync') {
             if (!($editorstateMap | Where-Object { $_.Line.Contains(" ?$method@CPuzzleMaker@@") })) {
                 throw "Missing linked C++ editorstate method $method"
+            }
+        }
+        $editorpresentationMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorpresentation\.obj$'
+        foreach ($method in 'Connect','ClientCmd','IsInCoopSession','GetTextSize',
+            'FindLocalizedString','PrecacheSounds','PlaySound','RestartSounds',
+            'StopSounds','Show','LevelInitPostEntity','GetActive',
+            'SetActive','IsVisible','ShouldRenderWorld','CanShowInGameMenu',
+            'CanQuitGame','RequestQuitGame','QuitGame') {
+            if (!($editorpresentationMap | Where-Object { $_.Line.Contains(" ?$method@CPuzzleMaker@@") })) {
+                throw "Missing linked C++ editorpresentation method $method"
             }
         }
         $eventMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorevents\.obj$'

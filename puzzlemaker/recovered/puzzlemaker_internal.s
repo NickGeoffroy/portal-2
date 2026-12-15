@@ -1223,13 +1223,6 @@ L238_3e:
     .byte 0x40, 0x00, 0x00, 0x00
     .long "??_R3IPuzzleMaker@@8"
 
-.section .text,"xr",one_only,"?Connect@CPuzzleMaker@@UAEXPAVIFileSystem@@PAVIVEngineClient@@PAVIMaterialSystem@@PAVCGlobalVarsBase@@PAVIMDLCache@@PAVIVModelInfoClient@@PAVIVModelRender@@PAVIStudioRender@@PAVISurface@vgui@@PAVIInput@vgui@@PAVIVGUILocalize@vgui@@PAVIProcessUtils@@PAVICvar@@PAVIGameEventManager2@@@Z"
-.p2align 4
-.def "?Connect@CPuzzleMaker@@UAEXPAVIFileSystem@@PAVIVEngineClient@@PAVIMaterialSystem@@PAVCGlobalVarsBase@@PAVIMDLCache@@PAVIVModelInfoClient@@PAVIVModelRender@@PAVIStudioRender@@PAVISurface@vgui@@PAVIInput@vgui@@PAVIVGUILocalize@vgui@@PAVIProcessUtils@@PAVICvar@@PAVIGameEventManager2@@@Z"; .scl 2; .type 32; .endef
-.globl "?Connect@CPuzzleMaker@@UAEXPAVIFileSystem@@PAVIVEngineClient@@PAVIMaterialSystem@@PAVCGlobalVarsBase@@PAVIMDLCache@@PAVIVModelInfoClient@@PAVIVModelRender@@PAVIStudioRender@@PAVISurface@vgui@@PAVIInput@vgui@@PAVIVGUILocalize@vgui@@PAVIProcessUtils@@PAVICvar@@PAVIGameEventManager2@@@Z"
-"?Connect@CPuzzleMaker@@UAEXPAVIFileSystem@@PAVIVEngineClient@@PAVIMaterialSystem@@PAVCGlobalVarsBase@@PAVIMDLCache@@PAVIVModelInfoClient@@PAVIVModelRender@@PAVIStudioRender@@PAVISurface@vgui@@PAVIInput@vgui@@PAVIVGUILocalize@vgui@@PAVIProcessUtils@@PAVICvar@@PAVIGameEventManager2@@@Z":
-    retl $0x38
-
 .section .text,"xr",one_only,"?PostInit@CPuzzleMaker@@UAEXPAVCPuzzleMakerFrame@@@Z"
 .p2align 4
 .def "?PostInit@CPuzzleMaker@@UAEXPAVCPuzzleMakerFrame@@@Z"; .scl 2; .type 32; .endef
@@ -1610,110 +1603,6 @@ L252_136:
 "??_C@_0BG@OLHIIDON@FriendsListStatusLine?$AA@":
     .asciz "FriendsListStatusLine"
 
-.section .text,"xr",one_only,"?IsInCoopSession@CPuzzleMaker@@UAE_NXZ"
-.p2align 4
-.def "?IsInCoopSession@CPuzzleMaker@@UAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsInCoopSession@CPuzzleMaker@@UAE_NXZ"
-"?IsInCoopSession@CPuzzleMaker@@UAE_NXZ":
-    movl "?engine@@3PAVIVEngineClient@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x50(%eax), %edx
-    calll *%edx
-    xorl %ecx, %ecx
-    cmpl $1, %eax
-    setgb %al
-    retl
-
-.section .text,"xr",one_only,"?GetActive@CPuzzleMaker@@UBE_NXZ"
-.p2align 4
-.def "?GetActive@CPuzzleMaker@@UBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?GetActive@CPuzzleMaker@@UBE_NXZ"
-"?GetActive@CPuzzleMaker@@UBE_NXZ":
-    movb 5(%ecx), %al
-    retl
-
-.section .text,"xr",one_only,"?RequestQuitGame@CPuzzleMaker@@UAE_NW4PuzzleMakerQuitReason_t@@@Z"
-.p2align 4
-.def "?RequestQuitGame@CPuzzleMaker@@UAE_NW4PuzzleMakerQuitReason_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?RequestQuitGame@CPuzzleMaker@@UAE_NW4PuzzleMakerQuitReason_t@@@Z"
-"?RequestQuitGame@CPuzzleMaker@@UAE_NW4PuzzleMakerQuitReason_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %esi
-    movl %ecx, %esi
-    movl (%esi), %eax
-    movl 0xa0(%eax), %edx
-    calll *%edx
-    testb %al, %al
-    jne L292_45
-    movl (%esi), %eax
-    movl 0x68(%eax), %edx
-    movl %esi, %ecx
-    calll *%edx
-    testb %al, %al
-    je L292_3a
-    movl 8(%ebp), %eax
-    movl 0x20(%esi), %ecx
-    movl 0x9c(%ecx), %ecx
-    pushl %eax
-    calll "?KeyAction_Quit@CQP2EditorViewport@@IAEXW4PuzzleMakerQuitReason_t@@@Z"
-    xorb %al, %al
-    popl %esi
-    popl %ebp
-    retl $4
-L292_3a:
-    movl (%esi), %edx
-    movl 0x60(%edx), %eax
-    pushl $0
-    movl %esi, %ecx
-    calll *%eax
-L292_45:
-    movb $1, %al
-    popl %esi
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?CanQuitGame@CPuzzleMaker@@UAE_NXZ"
-.p2align 4
-.def "?CanQuitGame@CPuzzleMaker@@UAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?CanQuitGame@CPuzzleMaker@@UAE_NXZ"
-"?CanQuitGame@CPuzzleMaker@@UAE_NXZ":
-    cmpb $0, 0x19(%ecx)
-    jne L294_20
-    cmpb $0, 5(%ecx)
-    je L294_20
-    movl "?engine@@3PAVIVEngineClient@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x64(%eax), %edx
-    calll *%edx
-    testb %al, %al
-    je L294_20
-    xorl %eax, %eax
-    retl
-L294_20:
-    movl $1, %eax
-    retl
-
-.section .text,"xr",one_only,"?QuitGame@CPuzzleMaker@@UAEXXZ"
-.p2align 4
-.def "?QuitGame@CPuzzleMaker@@UAEXXZ"; .scl 2; .type 32; .endef
-.globl "?QuitGame@CPuzzleMaker@@UAEXXZ"
-"?QuitGame@CPuzzleMaker@@UAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    movl (%esi), %eax
-    movl 0x60(%eax), %edx
-    pushl $0
-    calll *%edx
-    movb $1, 0x19(%esi)
-    movl "?engine@@3PAVIVEngineClient@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x1b0(%eax), %edx
-    pushl $"??_C@_04KNNLNNGO@quit?$AA@"
-    calll *%edx
-    popl %esi
-    retl
-
 .section .rdata,"dr",discard,"??_C@_04KNNLNNGO@quit?$AA@"
 .p2align 2
 .globl "??_C@_04KNNLNNGO@quit?$AA@"
@@ -1725,112 +1614,6 @@ L294_20:
 .globl "__real@4000000000000000"
 "__real@4000000000000000":
     .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40
-
-.section .text,"xr",one_only,"?CanShowInGameMenu@CPuzzleMaker@@UAE_NXZ"
-.p2align 4
-.def "?CanShowInGameMenu@CPuzzleMaker@@UAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?CanShowInGameMenu@CPuzzleMaker@@UAE_NXZ"
-"?CanShowInGameMenu@CPuzzleMaker@@UAE_NXZ":
-    cmpb $0, 5(%ecx)
-    je L320_22
-    cmpb $0, 4(%ecx)
-    je L320_22
-    movl 0x20(%ecx), %eax
-    movl 0x9c(%eax), %ecx
-    calll "?CancelCurrentAction@CQP2EditorViewport@@QAE_NXZ"
-    xorl %ecx, %ecx
-    testb %al, %al
-    seteb %al
-    retl
-L320_22:
-    movb $1, %al
-    retl
-
-.section .text,"xr",one_only,"?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-.p2align 4
-.def "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"; .scl 2; .type 32; .endef
-.globl "?ClientCmd@CPuzzleMaker@@QAEXPBD@Z"
-"?ClientCmd@CPuzzleMaker@@QAEXPBD@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl "?engine@@3PAVIVEngineClient@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x1b0(%eax), %eax
-    popl %ebp
-    jmpl *%eax
-
-.section .text,"xr",one_only,"?GetTextSize@CPuzzleMaker@@QAEXKPB_WAAH1@Z"
-.p2align 4
-.def "?GetTextSize@CPuzzleMaker@@QAEXKPB_WAAH1@Z"; .scl 2; .type 32; .endef
-.globl "?GetTextSize@CPuzzleMaker@@QAEXKPB_WAAH1@Z"
-"?GetTextSize@CPuzzleMaker@@QAEXKPB_WAAH1@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl "?g_pVGuiSurface@@3PAVISurface@vgui@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x134(%eax), %eax
-    popl %ebp
-    jmpl *%eax
-
-.section .text,"xr",one_only,"?PrecacheSounds@CPuzzleMaker@@QAEXXZ"
-.p2align 4
-.def "?PrecacheSounds@CPuzzleMaker@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?PrecacheSounds@CPuzzleMaker@@QAEXXZ"
-"?PrecacheSounds@CPuzzleMaker@@QAEXXZ":
-    pushl %ebx
-    pushl %esi
-    pushl $0x24
-    movl %ecx, %ebx
-    calll "??2KeyValues@@SAPAXI@Z"
-    addl $4, %esp
-    testl %eax, %eax
-    je L326_22
-    pushl $"??_C@_0BH@KKJEEKBH@game_sounds_editor?4txt?$AA@"
-    movl %eax, %ecx
-    calll "??0KeyValues@@QAE@PBD@Z"
-    movl %eax, %esi
-    jmp L326_24
-L326_22:
-    xorl %esi, %esi
-L326_24:
-    movl "?g_pFullFileSystem@@3PAVIFileSystem@@A", %eax
-    testl %eax, %eax
-    je L326_32
-    addl $4, %eax
-    jmp L326_34
-L326_32:
-    xorl %eax, %eax
-L326_34:
-    pushl $0
-    pushl $"??_C@_03FIBGOAPP@MOD?$AA@"
-    pushl $"??_C@_0BP@LOMGOIMH@scripts?1game_sounds_editor?4txt?$AA@"
-    pushl %eax
-    movl %esi, %ecx
-    calll "?LoadFromFile@KeyValues@@QAE_NPAVIBaseFileSystem@@PBD1P6A_N1@Z@Z"
-    testb %al, %al
-    je L326_77
-    testl %esi, %esi
-    je L326_77
-    pushl %edi
-L326_51:
-    movl 0x28(%ebx), %eax
-    movl (%eax), %edi
-    movl %esi, %ecx
-    calll "?GetName@KeyValues@@QBEPBDXZ"
-    movl 0x28(%ebx), %ecx
-    movl 0x3ec(%edi), %edx
-    pushl %eax
-    calll *%edx
-    movl %esi, %ecx
-    calll "?GetNextKey@KeyValues@@QAEPAV1@XZ"
-    movl %eax, %esi
-    testl %esi, %esi
-    jne L326_51
-    popl %edi
-L326_77:
-    popl %esi
-    popl %ebx
-    retl
 
 .section .rdata,"dr",discard,"??_C@_0BP@LOMGOIMH@scripts?1game_sounds_editor?4txt?$AA@"
 .p2align 2
@@ -1850,125 +1633,17 @@ L326_77:
 "??_C@_0BH@KKJEEKBH@game_sounds_editor?4txt?$AA@":
     .asciz "game_sounds_editor.txt"
 
-.section .text,"xr",one_only,"?PlaySound@CPuzzleMaker@@QAEXPBD@Z"
-.p2align 4
-.def "?PlaySound@CPuzzleMaker@@QAEXPBD@Z"; .scl 2; .type 32; .endef
-.globl "?PlaySound@CPuzzleMaker@@QAEXPBD@Z"
-"?PlaySound@CPuzzleMaker@@QAEXPBD@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x28(%ecx), %ecx
-    movl (%ecx), %eax
-    movl 0x3f0(%eax), %eax
-    popl %ebp
-    jmpl *%eax
-
-.section .text,"xr",one_only,"?RestartSounds@CPuzzleMaker@@UAEXXZ"
-.p2align 4
-.def "?RestartSounds@CPuzzleMaker@@UAEXXZ"; .scl 2; .type 32; .endef
-.globl "?RestartSounds@CPuzzleMaker@@UAEXXZ"
-"?RestartSounds@CPuzzleMaker@@UAEXXZ":
-    cmpb $0, 5(%ecx)
-    je L333_24
-    cmpb $0, 4(%ecx)
-    je L333_24
-    cmpb $0, 0x18(%ecx)
-    je L333_24
-    movl 0x28(%ecx), %ecx
-    movl (%ecx), %eax
-    movl 0x3f0(%eax), %edx
-    pushl $"??_C@_0BJ@OFEDLGKG@P2Editor?4OnEditorStartup?$AA@"
-    calll *%edx
-L333_24:
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BJ@OFEDLGKG@P2Editor?4OnEditorStartup?$AA@"
 .p2align 2
 .globl "??_C@_0BJ@OFEDLGKG@P2Editor?4OnEditorStartup?$AA@"
 "??_C@_0BJ@OFEDLGKG@P2Editor?4OnEditorStartup?$AA@":
     .asciz "P2Editor.OnEditorStartup"
 
-.section .text,"xr",one_only,"?StopSounds@CPuzzleMaker@@UAEXXZ"
-.p2align 4
-.def "?StopSounds@CPuzzleMaker@@UAEXXZ"; .scl 2; .type 32; .endef
-.globl "?StopSounds@CPuzzleMaker@@UAEXXZ"
-"?StopSounds@CPuzzleMaker@@UAEXXZ":
-    cmpl $0, 0x28(%ecx)
-    je L336_18
-    movl 0x28(%ecx), %ecx
-    movl (%ecx), %eax
-    movl 0x3f0(%eax), %edx
-    pushl $"??_C@_0BG@HCGFKCLF@P2Editor?4OnEditorExit?$AA@"
-    calll *%edx
-L336_18:
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BG@HCGFKCLF@P2Editor?4OnEditorExit?$AA@"
 .p2align 2
 .globl "??_C@_0BG@HCGFKCLF@P2Editor?4OnEditorExit?$AA@"
 "??_C@_0BG@HCGFKCLF@P2Editor?4OnEditorExit?$AA@":
     .asciz "P2Editor.OnEditorExit"
-
-.section .text,"xr",one_only,"?FindLocalizedString@CPuzzleMaker@@QAEPA_WPBD@Z"
-.p2align 4
-.def "?FindLocalizedString@CPuzzleMaker@@QAEPA_WPBD@Z"; .scl 2; .type 32; .endef
-.globl "?FindLocalizedString@CPuzzleMaker@@QAEPA_WPBD@Z"
-"?FindLocalizedString@CPuzzleMaker@@QAEPA_WPBD@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl "?g_pVGuiLocalize@@3PAVIVGUILocalize@vgui@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x28(%eax), %eax
-    popl %ebp
-    jmpl *%eax
-
-.section .text,"xr",one_only,"?ShouldRenderWorld@CPuzzleMaker@@UAE_NXZ"
-.p2align 4
-.def "?ShouldRenderWorld@CPuzzleMaker@@UAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?ShouldRenderWorld@CPuzzleMaker@@UAE_NXZ"
-"?ShouldRenderWorld@CPuzzleMaker@@UAE_NXZ":
-    cmpb $0, 0x88(%ecx)
-    jne L345_17
-    movl (%ecx), %eax
-    movl 0xc(%eax), %edx
-    calll *%edx
-    testb %al, %al
-    je L345_17
-    xorl %eax, %eax
-    retl
-L345_17:
-    movl $1, %eax
-    retl
-
-.section .text,"xr",one_only,"?IsVisible_Internal@CPuzzleMaker@@AAE_NXZ"
-.p2align 4
-.def "?IsVisible_Internal@CPuzzleMaker@@AAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsVisible_Internal@CPuzzleMaker@@AAE_NXZ"
-"?IsVisible_Internal@CPuzzleMaker@@AAE_NXZ":
-    cmpb $0, 0x18(%ecx)
-    je L347_20
-    cmpb $0, 4(%ecx)
-    jne L347_1a
-    movss 8(%ecx), %xmm0
-    comiss "__real@00000000", %xmm0
-    jbe L347_20
-L347_1a:
-    movl $1, %eax
-    retl
-L347_20:
-    xorl %eax, %eax
-    retl
-
-.section .text,"xr",one_only,"?IsVisible@CPuzzleMaker@@UAE_NXZ"
-.p2align 4
-.def "?IsVisible@CPuzzleMaker@@UAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsVisible@CPuzzleMaker@@UAE_NXZ"
-"?IsVisible@CPuzzleMaker@@UAE_NXZ":
-    movl (%ecx), %eax
-    movl 0x10(%eax), %edx
-    pushl $0
-    calll *%edx
-    retl
 
 .section .text,"xr",one_only,"?qglColor@@YAXABVQColor@@@Z"
 .p2align 4
@@ -4709,83 +4384,6 @@ L758_18:
 L758_1a:
     retl
 
-.section .text,"xr",one_only,"?SetActive@CPuzzleMaker@@UAEX_N@Z"
-.p2align 4
-.def "?SetActive@CPuzzleMaker@@UAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?SetActive@CPuzzleMaker@@UAEX_N@Z"
-"?SetActive@CPuzzleMaker@@UAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x10, %esp
-    pushl %ebx
-    movb 8(%ebp), %bl
-    pushl %esi
-    movl %ecx, %esi
-    cmpb %bl, 5(%esi)
-    je L760_c0
-    pushl $"??_C@_0BD@EPDIHGEA@puzzlemaker_active?$AA@"
-    leal -8(%ebp), %ecx
-    movb %bl, 5(%esi)
-    calll "??0ConVarRef@@QAE@PBD@Z"
-    movl -8(%ebp), %ecx
-    movl (%ecx), %eax
-    movl 4(%eax), %eax
-    xorl %edx, %edx
-    testb %bl, %bl
-    setneb %dl
-    pushl %edx
-    calll *%eax
-    cmpb $0, 5(%esi)
-    jne L760_a4
-    movl "?gameeventmanager@@3PAVIGameEventManager2@@A", %ecx
-    movl (%ecx), %edx
-    movl 0x18(%edx), %eax
-    pushl $0
-    pushl $0
-    pushl $"??_C@_0BE@NCFIJFLJ@puzzlemaker_showing?$AA@"
-    calll *%eax
-    testl %eax, %eax
-    je L760_66
-    movl "?gameeventmanager@@3PAVIGameEventManager2@@A", %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x20(%edx), %eax
-    calll *%eax
-L760_66:
-    movl 0x20(%esi), %ecx
-    calll "?ClearAutoSaveFlag@CQP2EditorMainWindow@@QAEXXZ"
-    pushl $"??_C@_0N@BLFEOJHD@in_forceuser?$AA@"
-    leal -0x10(%ebp), %ecx
-    calll "??0ConVarRef@@QAE@PBD@Z"
-    movl -0x10(%ebp), %ecx
-    movl (%ecx), %edx
-    movl 4(%edx), %eax
-    pushl $0
-    calll *%eax
-    movl "?engine@@3PAVIVEngineClient@@A", %ecx
-    movl (%ecx), %edx
-    movl 0x1a0(%edx), %eax
-    pushl $"??_C@_0BK@GNGOECNH@cl_puzzlemaker_deactivate?$AA@"
-    calll *%eax
-    popl %esi
-    popl %ebx
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
-L760_a4:
-    movl "?engine@@3PAVIVEngineClient@@A", %ecx
-    movl (%ecx), %edx
-    movl 0x1a0(%edx), %eax
-    pushl $"??_C@_0BI@FHDHDIJK@cl_puzzlemaker_activate?$AA@"
-    calll *%eax
-    movb $0, 0xa8(%esi)
-L760_c0:
-    popl %esi
-    popl %ebx
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
-
 .section .rdata,"dr",discard,"??_C@_0BI@FHDHDIJK@cl_puzzlemaker_activate?$AA@"
 .p2align 2
 .globl "??_C@_0BI@FHDHDIJK@cl_puzzlemaker_activate?$AA@"
@@ -6902,40 +6500,6 @@ L946_26:
     popl %esi
     retl
 
-.section .text,"xr",one_only,"?LevelInitPostEntity@CPuzzleMaker@@UAEXXZ"
-.p2align 4
-.def "?LevelInitPostEntity@CPuzzleMaker@@UAEXXZ"; .scl 2; .type 32; .endef
-.globl "?LevelInitPostEntity@CPuzzleMaker@@UAEXXZ"
-"?LevelInitPostEntity@CPuzzleMaker@@UAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $8, %esp
-    pushl %esi
-    movl %ecx, %esi
-    movl (%esi), %eax
-    movl 0x10(%eax), %edx
-    pushl $1
-    movb $1, 0x18(%esi)
-    calll *%edx
-    cmpb $0, 4(%esi)
-    je L948_44
-    pushl $"??_C@_0BI@JIKONGCD@puzzlemaker_play_sounds?$AA@"
-    leal -8(%ebp), %ecx
-    calll "??0ConVarRef@@QAE@PBD@Z"
-    movl -4(%ebp), %eax
-    cmpl $0, 0x30(%eax)
-    je L948_44
-    movl 0x28(%esi), %ecx
-    movl (%ecx), %edx
-    movl 0x3f0(%edx), %eax
-    pushl $"??_C@_0BJ@OFEDLGKG@P2Editor?4OnEditorStartup?$AA@"
-    calll *%eax
-L948_44:
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BI@JIKONGCD@puzzlemaker_play_sounds?$AA@"
 .p2align 2
 .globl "??_C@_0BI@JIKONGCD@puzzlemaker_play_sounds?$AA@"
@@ -7110,50 +6674,6 @@ L958_3e:
     popl %esi
     popl %ebp
     retl $0x10
-
-.section .text,"xr",one_only,"?Show@CPuzzleMaker@@UAEX_N@Z"
-.p2align 4
-.def "?Show@CPuzzleMaker@@UAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?Show@CPuzzleMaker@@UAEX_N@Z"
-"?Show@CPuzzleMaker@@UAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 8(%ebp), %al
-    subl $8, %esp
-    pushl %esi
-    movl %ecx, %esi
-    movb %al, 4(%esi)
-    testb %al, %al
-    jne L960_33
-    movl 0x28(%esi), %ecx
-    movl (%ecx), %eax
-    movl 0x3f0(%eax), %edx
-    pushl $"??_C@_0BG@HCGFKCLF@P2Editor?4OnEditorExit?$AA@"
-    calll *%edx
-    movb $0, 0xa0(%esi)
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
-L960_33:
-    cmpb $0, 0x18(%esi)
-    je L960_61
-    pushl $"??_C@_0BI@JIKONGCD@puzzlemaker_play_sounds?$AA@"
-    leal -8(%ebp), %ecx
-    calll "??0ConVarRef@@QAE@PBD@Z"
-    movl -4(%ebp), %eax
-    cmpl $0, 0x30(%eax)
-    je L960_61
-    movl 0x28(%esi), %ecx
-    movl (%ecx), %edx
-    movl 0x3f0(%edx), %eax
-    pushl $"??_C@_0BJ@OFEDLGKG@P2Editor?4OnEditorStartup?$AA@"
-    calll *%eax
-L960_61:
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
 
 .section .text,"xr",one_only,"?glBegin@@YAXHH@Z"
 .p2align 4

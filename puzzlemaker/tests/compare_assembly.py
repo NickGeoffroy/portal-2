@@ -329,6 +329,14 @@ def compare(name):
             "TakeScreenshotSync", "IsTakingScreenshotASyncNotAutoSave", "UpdateScreenshotAsync",
         }
         owners["editorstate.obj"] = service_symbols(old, editorstate_methods)
+        editorpresentation_methods = {
+            "Connect", "ClientCmd", "IsInCoopSession", "GetTextSize",
+            "FindLocalizedString", "PrecacheSounds", "PlaySound", "RestartSounds",
+            "StopSounds", "Show", "LevelInitPostEntity", "GetActive",
+            "SetActive", "IsVisible_Internal", "IsVisible", "ShouldRenderWorld",
+            "CanShowInGameMenu", "CanQuitGame", "RequestQuitGame", "QuitGame",
+        }
+        owners["editorpresentation.obj"] = service_symbols(old, editorpresentation_methods)
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata

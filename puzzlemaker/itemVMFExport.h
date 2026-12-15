@@ -175,6 +175,7 @@ template <class T> class CBatchGeometrySubmitter;
 class CQP2EditorViewport
 {
 	friend class QEvent;
+	friend class CPuzzleMaker;
 	friend struct EditorServiceProbe;
 	static IntVector3D FaceNormal( int side )
 	{
@@ -909,6 +910,7 @@ public:
 
 private:
 	friend struct EditorServiceProbe;
+	bool IsVisible_Internal();
 	void DoAutosave();
 	void UpdateSaveAsync();
 	void UpdateScreenshotAsync();
@@ -921,21 +923,27 @@ private:
 
 	bool m_visible;
 	bool m_active;
-	unsigned char visibilityState[10];
+	float m_visibility;
+	unsigned char visibilityState[4];
 	bool m_inputEnabled;
-	unsigned char inputState[15];
+	unsigned char inputState[7];
+	bool m_levelReady, m_quitting;
+	unsigned char levelState[6];
 	CQP2EditorMainWindow *m_window;
 	unsigned char renderContext[4];
 	CPuzzleMakerFrame *m_frame;
 	unsigned char frameState[4];
 	CTSQueue<IQEvent *> m_events;
-	unsigned char renderState[64];
+	unsigned char renderState[56];
+	bool m_renderWorld;
+	unsigned char worldState[7];
 	int m_cursorX, m_cursorY;
 	bool m_screenshotPending, m_screenshotAutoSave;
 	ScreenshotCallback_t m_screenshotCallback;
 	bool m_saving;
 	float m_saveStarted;
-	unsigned char remainingState[8];
+	bool m_previewing;
+	unsigned char remainingState[7];
 };
 static_assert( sizeof( CPuzzleMaker ) == 176, "Win32 editor service layout" );
 extern CPuzzleMaker g_PuzzleMaker;
