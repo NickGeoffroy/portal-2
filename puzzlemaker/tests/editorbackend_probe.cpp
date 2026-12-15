@@ -2,6 +2,7 @@
 #include "../editorresources.h"
 #include "studio.h"
 #include "service_fixture.h"
+#include "editormodel_fixture.h"
 #include <stdio.h>
 
 static bool passed = true;

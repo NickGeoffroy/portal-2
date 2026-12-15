@@ -8,34 +8,21 @@
 extern IVModelInfoClient *modelinfo;
 extern IMDLCache *g_pMDLCache;
 
-// The Win32 model constructor and destructor own the embedded studio header.
-CStudioHdr &CPuzzleModel::Studio() const
-{
-	static_assert( offsetof( CPuzzleModel, m_path ) == 0x0c &&
-		offsetof( CPuzzleModel, m_selection ) == 0x1c &&
-		offsetof( CPuzzleModel, m_loaded ) == 0x1f &&
-		offsetof( CPuzzleModel, m_model ) == 0x40 &&
-		offsetof( CPuzzleModel, m_studio ) == 0x48 &&
-		sizeof( CStudioHdr ) == sizeof( m_studio ) &&
-		offsetof( CPuzzleModel, m_mesh ) == 0xac, "Win32 model layout" );
-	return *reinterpret_cast<CStudioHdr *>( m_studio );
-}
-
 bool CPuzzleModel::IsValid() const
 {
-	return m_selection || ( m_model && V_stricmp( Studio().pszName(), "error.mdl" ) != 0 );
+	return m_selection || ( m_model && V_stricmp( m_studio.pszName(), "error.mdl" ) != 0 );
 }
 
 float CPuzzleModel::GetSequenceCycleRate( int sequence )
 {
-	auto &studio = Studio();
+	auto &studio = m_studio;
 	if ( !studio.IsValid() ) return 1.0f;
 	return Studio_CPS( &studio, studio.pSeqdesc( sequence ), sequence, nullptr );
 }
 
 bool CPuzzleModel::IsSequenceLooping( int sequence )
 {
-	auto &studio = Studio();
+	auto &studio = m_studio;
 	return studio.IsValid() && ( studio.pSeqdesc( sequence ).flags & STUDIO_LOOPING ) != 0;
 }
 
@@ -91,7 +78,7 @@ bool CPuzzleModel::LoadModel()
 		if ( model && header )
 		{
 			m_model = model;
-			Studio().Init( header, g_pMDLCache );
+			m_studio.Init( header, g_pMDLCache );
 		}
 	}
 
@@ -108,8 +95,8 @@ void CPuzzleModel::UnloadModel()
 	else
 	{
 		m_model = nullptr;
-		m_modelState = nullptr;
-		Studio().Init( nullptr, nullptr );
+		m_hardware = nullptr;
+		m_studio.Init( nullptr, nullptr );
 	}
 	m_loaded = false;
 }

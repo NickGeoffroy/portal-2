@@ -2,15 +2,24 @@
 
 #include "reader3ds.h"
 
-class CStudioHdr;
-struct model_t;
 #include "materialsystem/materialsystemutil.h"
+#include "iclientrenderable.h"
 
-// Model construction and rendering still use the Win32 backend.
-class CPuzzleModel
+class CPuzzleModel : public CDefaultClientRenderable
 {
 public:
 	CPuzzleModel( const char *, bool );
+	~CPuzzleModel() override;
+	const Vector &GetRenderOrigin() override;
+	const QAngle &GetRenderAngles() override;
+	const model_t *GetModel() const override;
+	bool ShouldDraw() override;
+	int DrawModel( int, const RenderableInstance_t & ) override;
+	const matrix3x4_t &RenderableToWorldTransform() override;
+	void GetRenderBounds( Vector &, Vector & ) override;
+	void GetRenderBoundsWorldspace( Vector &, Vector & ) override;
+	bool SetupBones( matrix3x4a_t *, int, int, float ) override;
+
 	bool LoadModel();
 	void UnloadModel();
 	bool IsValid() const;
@@ -19,17 +28,15 @@ public:
 	bool IsSequenceLooping( int );
 
 private:
-	CStudioHdr &Studio() const;
-	alignas(8) unsigned char renderable[12];
 	QString m_path;
-	bool m_selection, m_prop, m_resolve, m_loaded;
+	bool m_selection, m_handle, m_resolve, m_loaded;
 	Vector m_origin;
 	QAngle m_angles;
 	int m_sequence;
 	float m_cycle;
 	const model_t *m_model;
-	void *m_modelState;
-	alignas(4) mutable unsigned char m_studio[0x64];
+	studiohwdata_t *m_hardware;
+	CStudioHdr m_studio;
 	Reader3DS m_mesh;
 };
 

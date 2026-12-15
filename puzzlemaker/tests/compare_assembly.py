@@ -70,6 +70,9 @@ class Object:
                     assert name.startswith("??_EQ") and "Event@@" in name, name
                 elif search == 1 and Path(path).name == "editortexture.obj":
                     assert name == "??_ECPuzzleTexture@@UAEPAXI@Z", name
+                elif search == 1 and Path(path).name == "editormodelsetup.obj":
+                    assert name in {"??_E" + cls + "@@UAEPAXI@Z" for cls in (
+                        "IHandleEntity", "IClientUnknown", "CDefaultClientRenderable", "CPuzzleModel")}, name
                 else:
                     assert search == 2
                 self.fallback[i] = target
@@ -389,6 +392,17 @@ def compare(name):
         assert len(builders) == 32
         owners["editorgeometry.obj"] |= builders
         owners["render_utils.obj"] = {"?glBeginLines@@YAXHH@Z"}
+        owners["editormodelsetup.obj"] = {
+            "??0CPuzzleModel@@QAE@PBD_N@Z", "??1CPuzzleModel@@UAE@XZ", "??_GCPuzzleModel@@UAEPAXI@Z",
+            "?GetRenderOrigin@CPuzzleModel@@UAEABVVector@@XZ",
+            "?GetRenderAngles@CPuzzleModel@@UAEABVQAngle@@XZ", "?GetModel@CPuzzleModel@@UBEPBUmodel_t@@XZ",
+            "?ShouldDraw@CPuzzleModel@@UAE_NXZ",
+            "?DrawModel@CPuzzleModel@@UAEHHABURenderableInstance_t@@@Z",
+            "?RenderableToWorldTransform@CPuzzleModel@@UAEABUmatrix3x4_t@@XZ",
+            "?GetRenderBounds@CPuzzleModel@@UAEXAAVVector@@0@Z",
+            "?GetRenderBoundsWorldspace@CPuzzleModel@@UAEXAAVVector@@0@Z",
+            "?SetupBones@CPuzzleModel@@UAE_NPAVmatrix3x4a_t@@HHM@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
@@ -405,6 +419,29 @@ def compare(name):
         assert len(texture_metadata) == 6
         owners["editortexture.obj"] |= texture_metadata
         metadata |= texture_metadata
+        renderable = {k for k in old.public() if re.search(
+            r"(?:CDefaultClientRenderable|IClientRenderable|IClientUnknown|IHandleEntity)@@", k)
+            or (k.startswith(("??_7", "??_R")) and "CPuzzleModel@@" in k)}
+        tables = {k for k in renderable if k.startswith(("??_7", "??_R"))}
+        assert len(renderable) == 94 and len(tables) == 35
+        owners["editormodelsetup.obj"] |= renderable
+        metadata |= tables
+        # The identity matrix is local to the new transform accessor. The
+        # original debugger-only sequence override always starts disabled.
+        model_statics = {k for k in old.public() if k.startswith((
+            "?I@?1??RenderableToWorldTransform@CPuzzleModel@@",
+            "??_B?1??RenderableToWorldTransform@CPuzzleModel@@",
+            "?nSequenceOverride@?4??SetupBones@CPuzzleModel@@"))}
+        assert len(model_statics) == 3
+        for key in model_statics:
+            symbol, = [s for s in old.symbols.values() if s.name == key and s.section > 0]
+            section = old.sections[symbol.section]
+            if key.startswith("?nSequenceOverride"):
+                assert section.name == ".data" and section.data == struct.pack("<i", -1)
+            else:
+                assert section.name == ".bss" and section.size == (48 if key.startswith("?I@") else 4)
+            assert not section.relocations
+        statics |= model_statics
     startup = {k for k in old.public() if startup_symbol(name, k)}
     assert len(startup) == {"puzzlemaker_internal": 9, "viewport": 80, "datamodel": 6}[name]
     owners["viewportinit.obj"] = startup
