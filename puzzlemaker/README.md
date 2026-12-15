@@ -17,11 +17,11 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Seventeen more objects implement widgets, vectors, viewport cursors,
+three. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. The library contains
-93 objects from 90 C++ and three assembly sources.
+95 objects from 92 C++ and three assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -92,9 +92,17 @@ and its position from the inverse. The four side planes retain the
 magnitude of their cross products. The fifth plane clips at the near
 distance. The debug drawing helper connects the two rectangles at the
 requested depths with four lines.
-The Puzzle Maker camera constructor remains in `viewport.s`. The material
-controls library also defines a `Camera_t` constructor with the same Win32
-symbol. The client map check verifies that Puzzle Maker keeps its version.
+`editorcamera.cpp` initializes both cameras with a zero transform, a unit
+distance, a 20-degree field of view on each axis and a 1024 by 1024 viewport.
+The constructor takes two dimensions so its Win32 symbol is distinct from
+the unrelated camera in the material controls library. The client map check
+verifies the editor constructor and the viewport constructor separately.
+
+`viewportstartup.cpp` constructs the live 640 by 480 viewport, its two
+resource maps, UI manager and vectors. After resetting the chamber it clears
+the shadow camera dimensions, centers the cursor, initializes timers and
+display options, and indexes picking metadata by render name. The default
+viewport used in test fixtures skips this live editor setup.
 
 `viewportprojection.cpp` projects points with the main or active camera.
 The screen center uses integer division for projection and floating-point
@@ -225,8 +233,8 @@ draws the chamber, sorts the items once, then reuses that order for
 opaque, translucent and obscured geometry and the final icons. Selection
 and resize handles also run during picking. Connections, debug overlays
 and extrusion hints precede the icons. The cursor preview is omitted
-during picking. The viewport and camera constructors, compiler-generated
-helpers and startup data remain in `viewport.s`.
+during picking. The viewport destructor, supporting routines and startup
+data remain in `viewport.s`.
 
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
@@ -264,7 +272,7 @@ truncated by the 260-byte Win32 path buffer.
 
 | Assembly source | Editor component |
 | --- | --- |
-| `viewport.s` | Viewport and camera constructors, supporting routines and startup data |
+| `viewport.s` | Viewport destructor, supporting routines and startup data |
 | `puzzlemaker_internal.s` | Editor service and internal integration |
 | `datamodel.s` | Chamber data model |
 
@@ -298,7 +306,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 42,489 original instructions, 5,758 references
+The remaining assembly has 42,189 original instructions, 5,726 references
 and 16 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
@@ -901,6 +909,12 @@ routines. It exercises all four material indices, both palettes, portalable
 and nonportalable faces, goo, all 256 corner shading combinations, picking
 and shadow geometry. A sparse chamber checks all 128 geometry masks and
 19 operation states, including hidden faces and batch submission order.
+
+The standalone `startup_probe.cpp` checks the viewport constructor with
+zeroed and prefilled storage. It substitutes the chamber reset, UI manager,
+motion and cursor callbacks to check initialization order before rendering.
+It checks both cameras, timer values, case-insensitive resource lookups
+and picking tables with reversed, missing and duplicate entries.
 
 The standalone `dispatch_probe.cpp` compares 13 command traces with the
 original Win32 viewport. The eight handle cases cover the six handle types,
