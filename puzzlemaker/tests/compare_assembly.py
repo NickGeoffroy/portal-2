@@ -278,6 +278,33 @@ def transform_symbol(key):
                     r"|\?DrawCameraFrustum@CQP2EditorViewport@@", key)
 
 
+def check_viewport(old, new, moved):
+    # All viewport methods have C++ owners. Templates and internal constants
+    # are emitted by the compiler wherever they are used.
+    methods = {k for k in old.public() if re.match(r"\?\w+@CQP2EditorViewport@@", k)}
+    assert methods <= moved, methods - moved
+    getter = "?GetViewport@@YAPAVCQP2EditorViewport@@XZ"
+    assert getter in old.public() & new.public()
+    fields = {k for k in old.public() if re.match(r"\?\w+@(?:ShadowTweaks@)?@3", k)}
+    assert len(fields) == 28 and fields <= new.public(), fields - new.public()
+
+    def initial(obj, key, size):
+        symbol, = [s for s in obj.symbols.values() if s.name == key and s.section > 0]
+        section = obj.sections[symbol.section]
+        assert symbol.offset + size <= section.size, key
+        data = bytes(section.size) if section.name.startswith(".bss") else section.data
+        return data[symbol.offset:symbol.offset + size]
+
+    # Global QStrings and picking entries are constructed at startup.
+    # Check those in the running probe and compare static defaults here.
+    scalars = {k for k in fields if not k.endswith(("3VQString@@A", "3PAUPickingInfo_t@@A"))}
+    assert len(scalars) == 23
+    for key in scalars:
+        size = 1 if key.endswith("3_NA") else 4
+        assert initial(old, key, size) == initial(new, key, size), key
+    print(f"viewport matched {len(methods)} methods, GetViewport and {len(fields)} globals")
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -463,6 +490,8 @@ def compare(name):
             assert event_data(old, key) == event_data(obj, key), key
         moved.update(keys)
     assert moved <= old.public(), name
+    if name == "viewport":
+        return check_viewport(old, new, moved)
     assert old.public() - moved == new.public(), name
     moved_refs = 0
     symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
@@ -480,42 +509,6 @@ def compare(name):
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
-            continue
-        # The C++ wheel handler owns the remembered target, cursor and zoom constants.
-        if name == "viewport" and "??wheelEvent@CQP2EditorViewport" in key:
-            sizes = {4479: 1, 4482: 4, 4485: 8, 4488: 4, 4493: 4}
-            assert section.name in (".data", ".bss") and section.size == sizes[int(key.split("_")[1])]
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        # Draw3DScene now owns its normally disabled debug axis switch.
-        if name == "viewport" and key.startswith("local_5227_?drawAxes@"):
-            assert section.name == ".bss" and section.size == 1
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        # The two local Win32 palette functions now use constant tables in viewportvoxels.cpp.
-        if name == "viewport" and key.startswith(("local_2542_?GetWallColor@", "local_2556_?GetSelectedWallColor@")):
-            assert section.name == ".text" and not rest and key not in symbols
-            moved_refs += len(section.relocations)
-            continue
-        if name == "viewport" and ("??GetWallColor@@" in key or "??GetSelectedWallColor@@" in key):
-            sizes = {2545: 24, 2548: 24, 2551: 4, 2559: 24, 2562: 24, 2565: 4}
-            assert section.name == ".bss" and section.size == sizes[int(key.split("_")[1])]
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        # DrawExtrusionHintSide uses a three-cell guide in C++.
-        if name == "viewport" and key.startswith("local_2708_?LENGTH@"):
-            assert section.name == ".data" and section.data == struct.pack("<f", 3.0)
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        # StartRenderPass now owns the five pass masks in C++.
-        if name == "viewport" and key.startswith("local_4225_?s_RenderPassGeomTypes@"):
-            assert section.name == ".data" and section.data == struct.pack("<5I", 15, 17, 33, 65, 1)
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        # All 1024-word pick buffers are now scoped to one query.
-        if name == "viewport" and key.startswith(("local_1343_?iSelectBuffer@", "local_5294_?iSelectBuffer@", "local_5308_?iSelectBuffer@")):
-            assert section.name == ".bss" and section.size == 4096 and not rest
-            assert not section.relocations and key not in symbols
             continue
         target = symbols[key]
         j = target.section

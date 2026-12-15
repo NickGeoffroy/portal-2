@@ -108,8 +108,8 @@ try {
         'itemlightbridge','itemstairs','itemangledpanel','itempanelflip','itempistonplatform','itempistonplatformextent',
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
-    $assemblyNames = 'viewport','puzzlemaker_internal','datamodel'
-    $names = @('viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $assemblyNames = 'puzzlemaker_internal','datamodel'
+    $names = @('viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -175,7 +175,7 @@ try {
             if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
-            if ($object -in 'editoritemfactory.obj','mainwindow.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
+            if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
                 & $librarian /nologo "/extract:$($match[0])" "/out:original-$object" $reference
                 Assert-BuildStep "Extract comparison reference for $object"
             }
@@ -312,6 +312,10 @@ try {
         # their full virtual tables without pulling in the game runtime.
         $originalSlots = @(Get-ItemVirtualMethods 'original-puzzlemaker_internal.obj' @('CPuzzleMaker'))
         $originalSlots += @(Get-ItemVirtualMethods 'original-viewport.obj' @('CQP2EditorViewport'))
+        $liveSlots = @(Get-ItemVirtualMethods 'viewportstartup.obj' @('CQP2EditorViewport'))
+        if (Compare-Object $originalSlots[55..74] $liveSlots -SyncWindow 0 -CaseSensitive) {
+            throw 'Live viewport virtual table changed'
+        }
         $cppSlots = @(Get-ItemVirtualMethods 'cube_probe.obj' @('CPuzzleMaker','CQP2EditorViewport'))
         if (Compare-Object $originalSlots $cppSlots -SyncWindow 0 -CaseSensitive) {
             throw 'Editor service or viewport virtual table changed'
@@ -333,7 +337,7 @@ try {
         }
         Write-Host "Matched the constructor and $($cppWindow.Count) C++ window methods."
         if ($CheckAssembly) {
-            & python "$PSScriptRoot\tests\compare_assembly.py" @assemblyNames
+            & python "$PSScriptRoot\tests\compare_assembly.py" viewport @assemblyNames
             Assert-BuildStep 'Compare recovered x86 code and data'
         }
 
@@ -485,6 +489,12 @@ try {
             'NudgeCursorZPos','NudgeCursorZNeg') {
             if (!($cursorMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport cursor method $method"
+            }
+        }
+        $viewportMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewport\.obj$'
+        foreach ($symbol in '?GetViewport@@','?s_PickingInfo@@','?g_pUIManager@@','?g_nOpState@@','?texturepath@@','?datapath@@') {
+            if (!($viewportMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked viewport symbol $symbol"
             }
         }
         $startupMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportinit\.obj$'
