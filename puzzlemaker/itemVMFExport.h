@@ -229,6 +229,7 @@ class CQP2EditorViewport
 	void DrawCaratVolume();
 	void DrawCaratSelectionMesh();
 	void DrawVoxelDecorators();
+	void DrawOpaqueVoxels();
 	void DrawTexturedSquareXYShaded( Orientation_t, const IntVector3D &, float,
 		CBatchGeometrySubmitter<CBatchGeometrySurfaceTexturePrivate> &, CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> & );
 	void DrawOutline( const IntVector3D &, Orientation_t, float, CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> & );

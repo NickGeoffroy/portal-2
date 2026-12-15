@@ -2,6 +2,11 @@
 #include "utils.h"
 #include "batchgeometry.h"
 
+void glLoadName( unsigned );
+void glPushMatrix();
+void glPopMatrix();
+void glEnable( int );
+void glDisable( int );
 void glPushName( unsigned );
 void glPopName();
 void glVertex3f( float, float, float );
@@ -96,4 +101,38 @@ void CQP2EditorViewport::DrawTexturedSquareXYShaded( Orientation_t side, const I
 	const float uv[4][2] = { {0,0}, {0,1}, {1,1}, {1,0} };
 	surfaces->AddQuad( points, colors, uv, texture );
 	DrawOutline( cell, side, fade, outlines );
+}
+
+void CQP2EditorViewport::DrawOpaqueVoxels()
+{
+	if ( !IsGeometryEnabled( GeometryTypeFlag_t( 1 ) ) || IsGeometryEnabled( GeometryTypeFlag_t( 16 ) ) ) return;
+	if ( IsGeometryEnabled( pickPass ) && ( g_nOpState == VWPT_DRAG_ITEM_HANDLE || g_nOpState == VWPT_DRAG_EXTRUDE ) )
+		return;
+
+	const auto size = g_TestChamber.m_ivChamberSize;
+	// Destruction submits the outlines first and then the textured faces.
+	CBatchGeometrySubmitter<CBatchGeometrySurfaceTexturePrivate> surfaces;
+	CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> outlines;
+	const int blend = 0x444e4c42;
+	glLoadName( RENDER_NAME_SURFACE );
+	glPushMatrix();
+	glEnable( blend );
+	for ( int x = 0; x < size.x(); ++x )
+	for ( int y = 0; y < size.y(); ++y )
+	for ( int z = 0; z < size.z(); ++z )
+	{
+		if ( !g_TestChamber.voxels[x][y][z].drawDecorators ) continue;
+		const IntVector3D cell( x, y, z );
+		for ( int i = 0; i < ORIENTATION_COUNT; ++i )
+		{
+			const auto side = Orientation_t( i );
+			float fade = 1;
+			if ( IsSurfaceVisible( cell, side, &fade ) )
+				DrawTexturedSquareXYShaded( side, cell, fade, surfaces, outlines );
+			else
+				DrawBackfaceSelection( cell, side );
+		}
+	}
+	glDisable( blend );
+	glPopMatrix();
 }
