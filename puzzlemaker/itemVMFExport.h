@@ -168,6 +168,7 @@ struct PickingInfo_t
 class QWheelEvent;
 class QContextMenuEvent;
 class CBatchGeometryQuadPrivate;
+class CBatchGeometrySurfaceTexturePrivate;
 template <class T> class CBatchGeometrySubmitter;
 class CQP2EditorViewport
 {
@@ -228,6 +229,8 @@ class CQP2EditorViewport
 	void DrawCaratVolume();
 	void DrawCaratSelectionMesh();
 	void DrawVoxelDecorators();
+	void DrawTexturedSquareXYShaded( Orientation_t, const IntVector3D &, float,
+		CBatchGeometrySubmitter<CBatchGeometrySurfaceTexturePrivate> &, CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> & );
 	void DrawOutline( const IntVector3D &, Orientation_t, float, CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> & );
 	void DrawFrontFaceProfile( const IntVector3D &, Orientation_t );
 	void DrawFaceHighlight( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
@@ -457,7 +460,7 @@ public:
 	unsigned char timerState[4];
 	// Owned by the Win32 viewport constructor and destructor.
 	alignas(4) unsigned char m_faceHistory[sizeof( QVector<int> )];
-	unsigned char historyPadding[4];
+	int m_gooTexture;
 	// The Win32 constructor owns the two grid vectors, resource maps and UI.
 	// Keep their storage non-owning in the C++ viewport used by the probes.
 	using ResourceMap = CUtlMap<QString, unsigned>;

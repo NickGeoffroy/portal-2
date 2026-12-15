@@ -425,6 +425,13 @@ def compare(name):
                  and k[1:].split("@", 1)[0] in shading_methods}
         assert len(shading) == len(shading_methods)
         owners["viewportshading.obj"] = shading
+        voxels_methods = {
+            "DrawTexturedSquareXYShaded",
+        }
+        voxels = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
+                 and k[1:].split("@", 1)[0] in voxels_methods}
+        assert len(voxels) == len(voxels_methods)
+        owners["viewportvoxels.obj"] = voxels
     elif name == "datamodel":
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
@@ -460,6 +467,16 @@ def compare(name):
         if name == "viewport" and "??wheelEvent@CQP2EditorViewport" in key:
             sizes = {4479: 1, 4482: 4, 4485: 8, 4488: 4, 4493: 4}
             assert section.name in (".data", ".bss") and section.size == sizes[int(key.split("_")[1])]
+            assert not rest and not section.relocations and key not in symbols
+            continue
+        # The two local Win32 palette functions now use constant tables in viewportvoxels.cpp.
+        if name == "viewport" and key.startswith(("local_2542_?GetWallColor@", "local_2556_?GetSelectedWallColor@")):
+            assert section.name == ".text" and not rest and key not in symbols
+            moved_refs += len(section.relocations)
+            continue
+        if name == "viewport" and ("??GetWallColor@@" in key or "??GetSelectedWallColor@@" in key):
+            sizes = {2545: 24, 2548: 24, 2551: 4, 2559: 24, 2562: 24, 2565: 4}
+            assert section.name == ".bss" and section.size == sizes[int(key.split("_")[1])]
             assert not rest and not section.relocations and key not in symbols
             continue
         # DrawExtrusionHintSide uses a three-cell guide in C++.
