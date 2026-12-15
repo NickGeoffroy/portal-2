@@ -17,11 +17,11 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Nineteen more objects implement widgets, vectors, viewport cursors,
+five. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. The library contains
-95 objects from 93 C++ and two assembly sources.
+97 objects from 95 C++ and two assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -40,6 +40,21 @@ mouse, wheel and cursor input. `QEvent::Process` routes close requests to the
 window and ten other event types to the viewport. Enabling or disabling
 input queues an enter or leave event. Shutdown queues a close event and
 drains the queue immediately.
+
+`editorstate.cpp` starts, cancels and reports preview builds. It also
+provides chamber and preview status, item validation, budget checks, puzzle
+metadata, tags, save upgrades, developer publishing and autosaves. A failed
+autosave leaves the timer due. The screenshot completion handler clears the
+pending flags before capture and only calls back after a successful JPEG.
+The pending save indicator expires after two seconds or on deactivation.
+The Win32 frame loop still contains an inlined copy of the save timer check.
+
+`editorpresentation.cpp` handles activation, visibility, level readiness,
+menu cancellation, quit requests, localization, text measurement and editor
+sounds. The public visibility query calls `FrameUpdate(false)`. Its internal
+counterpart checks the level, show flag and fade without advancing a frame.
+The sound precache releases its temporary KeyValues tree after visiting the
+top-level sound definitions.
 
 `editorevents.cpp` implements the event constructors, destructors, accessors
 and point arithmetic. It instantiates the Win32 event queue from
@@ -315,7 +330,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 36,161 original instructions, 5,101 references
+The remaining assembly has 35,613 original instructions, 5,024 references
 and 16 embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
@@ -323,7 +338,10 @@ with the supplied object. The startup probe checks the four paths and
 the picking table at runtime. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
-It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
+It requires 15 service methods and `QEvent::Process` in `editorservice.obj`,
+19 methods in `editorstate.obj` and 20 in `editorpresentation.obj`. The client
+map checks the 35 new methods with live references. The four others are
+available in the archive and can be inlined or omitted by the linker.
 It also checks the event and container symbols and compares all seven event
 virtual tables and their runtime type information, including the resolved
 destructor targets. For the 93 widget and cursor definitions it checks
@@ -921,6 +939,12 @@ routines. It exercises all four material indices, both palettes, portalable
 and nonportalable faces, goo, all 256 corner shading combinations, picking
 and shadow geometry. A sparse chamber checks all 128 geometry masks and
 19 operation states, including hidden faces and batch submission order.
+
+The standalone `editorstate_probe.cpp` uses mock compiler, save, capture
+and UI callbacks. It checks duplicate compile requests, error reporting,
+autosave retries, timeout boundaries, screenshot success and failure,
+visibility during fades, menu cancellation and quit prompts. The probe
+intercepts quit requests and does not issue game commands.
 
 The standalone `startup_probe.cpp` checks the viewport constructor with
 zeroed and prefilled storage. It substitutes the chamber reset, UI manager,
