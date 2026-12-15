@@ -21,8 +21,9 @@ eight. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
-graphics state, render settings, texture creation and model loading. The
-library contains 104 objects from 102 C++ and two assembly sources.
+graphics state, render settings, texture creation and model loading. Three
+more handle geometry submission, model setup and drawing. The library
+contains 107 objects from 105 C++ and two assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -74,8 +75,26 @@ a rate of 1 and disables looping for invalid model handles.
 for the error model. It queries sequence rates and looping flags from the
 studio header. Selection models use `Reader3DS`. If opening or reading a mesh
 fails, six quads form a pickable cube with coordinates from -0.2 to 0.2.
-Each load attempt is cached until the model is unloaded. Model construction,
-bone setup and drawing remain in `puzzlemaker_internal.s`.
+Each load attempt is cached until the model is unloaded.
+
+`editormodelsetup.cpp` uses the engine's default client renderable. It
+resolves selection meshes under `models/puzzlemaker/` and checks the prop
+directory before falling back to handles. The renderable reports an identity
+transform. Bone setup uses the placement matrix's origin and angles, a scale
+of 1/128 and the root LOD's vertex mask. Negative sequences keep the initial
+pose and out-of-range positive indices use sequence zero. Missing output,
+model, studio header or hardware data causes bone setup to return false.
+
+`editormodelrender.cpp` emits selection triangles or their three edges. It
+draws props with directional and ambient lighting and handles with full
+ambient light. Studio drawing saves the model and view matrices, locks the
+model cache, submits the pose and restores the previous matrix mode.
+An unknown display-list handle skips the draw and closes the render state.
+
+`editorgeometry.cpp` submits lines, triangles and quads through the SDK mesh
+builder. It ignores nested starts and vertices beyond the requested count.
+Each batch starts with the white material and selects the requested texture
+at draw time when texturing is enabled.
 
 `editortexture.cpp` resolves relative texture names once. It looks for the
 VTF in `materials/models/props_map_editor/` and falls back to the handle
@@ -364,8 +383,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 32,465 original instructions, 4,588 references
-and 16 embedded table regions. For the C++ viewport, the checker verifies
+The remaining assembly has 30,359 original instructions, 4,103 references
+and 12 embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
 with the supplied object. The startup probe checks the four paths and
@@ -382,7 +401,12 @@ The checker verifies 15 graphics functions, 24 render state functions,
 six texture functions and six model functions. It also compares the texture
 virtual table and runtime type information, including the resolved deleting
 destructor. The client map checks 26 symbols across those four objects.
-It also checks the event and container symbols and compares all seven event
+The model checks compare both virtual tables against the Win32 renderable,
+including the inherited slots and deleting destructor. They verify the
+32 SDK mesh builder methods, the inline line helper, the model and geometry
+functions and the original defaults for the transform and sequence override.
+The client map checks 11 geometry and model symbols.
+It verifies the event and container symbols and compares all seven event
 virtual tables and their runtime type information, including the resolved
 destructor targets. For the 93 widget and cursor definitions it checks
 the C++ symbols and verifies that the private cursor stack, guard and
@@ -979,6 +1003,12 @@ routines. It exercises all four material indices, both palettes, portalable
 and nonportalable faces, goo, all 256 corner shading combinations, picking
 and shadow geometry. A sparse chamber checks all 128 geometry masks and
 19 operation states, including hidden faces and batch submission order.
+
+The standalone `editormodel_probe.cpp` uses the real model constructor,
+renderable interfaces, selection drawing and bone setup. It substitutes
+the file lookup, loader, triangle data, pose functions and draw calls. It
+checks model paths, local and world bounds, identity transforms, triangle
+and edge order, invalid handles, four LOD values and four sequence indices.
 
 The standalone `editorbackend_probe.cpp` simulates missing, unreadable and
 successful selection meshes. It verifies all 24 fallback vertices, UVs,
