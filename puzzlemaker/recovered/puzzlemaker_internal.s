@@ -742,14 +742,6 @@
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"?GLState@CPuzzleMaker@@QAEAAUGLGlobalState@@XZ"
-.p2align 4
-.def "?GLState@CPuzzleMaker@@QAEAAUGLGlobalState@@XZ"; .scl 2; .type 32; .endef
-.globl "?GLState@CPuzzleMaker@@QAEAAUGLGlobalState@@XZ"
-"?GLState@CPuzzleMaker@@QAEAAUGLGlobalState@@XZ":
-    movl 0x24(%ecx), %eax
-    retl
-
 .section .text,"xr",discard,"?qRound@@YAHM@Z"
 .p2align 4
 .def "?qRound@@YAHM@Z"; .scl 2; .type 32; .endef
@@ -9113,137 +9105,6 @@ L1162_5f:
     popl %ebp
     retl $4
 
-.section .text,"xr",one_only,"?UpdateDepthShadowMap@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"
-.p2align 4
-.def "?UpdateDepthShadowMap@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"; .scl 2; .type 32; .endef
-.globl "?UpdateDepthShadowMap@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"
-"?UpdateDepthShadowMap@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ebx
-    pushl %edi
-    movl %ecx, %edi
-    leal 0xb(%ebp), %ecx
-    calll "??0CGLStateScope@@QAE@XZ"
-    movl 8(%ebp), %ebx
-    testl %ebx, %ebx
-    jne L1166_34
-    movl 0x20(%edi), %eax
-    movl 0x9c(%eax), %ecx
-    pushl %ebx
-    pushl %ebx
-    calll "?EnableShadowMap@CQP2EditorViewport@@AAEX_NH@Z"
-    leal 0xb(%ebp), %ecx
-    calll "??1CGLStateScope@@QAE@XZ"
-    popl %edi
-    popl %ebx
-    popl %ebp
-    retl $0x10
-L1166_34:
-    movss 0x74(%ebx), %xmm0
-    comiss "__real@00000000", %xmm0
-    jb L1166_4c
-    addss "__real@3f000000", %xmm0
-    jmp L1166_54
-L1166_4c:
-    subss "__real@3f000000", %xmm0
-L1166_54:
-    movl 0xc(%ebp), %eax
-    movl (%eax), %eax
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    movl 0x1ac(%edx), %edx
-    pushl %esi
-    cvttss2si %xmm0, %esi
-    pushl %esi
-    pushl %esi
-    pushl $0
-    pushl $0
-    pushl %eax
-    movl 0x10(%ebp), %eax
-    movl (%eax), %eax
-    pushl %eax
-    calll *%edx
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %eax
-    movl (%eax), %ecx
-    movl (%ecx), %edx
-    movl 0x30(%edx), %eax
-    pushl $0
-    pushl $1
-    pushl $0
-    calll *%eax
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    movl (%ecx), %ecx
-    movss 0x80(%ebx), %xmm0
-    movl (%ecx), %edx
-    movl 0x24c(%edx), %eax
-    subl $8, %esp
-    movss %xmm0, 4(%esp)
-    movss 0x7c(%ebx), %xmm0
-    movss %xmm0, (%esp)
-    calll *%eax
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    movl (%ecx), %ecx
-    movss "__real@3f800000", %xmm0
-    movl (%ecx), %edx
-    movl 0x2c(%edx), %eax
-    subl $8, %esp
-    movss %xmm0, 4(%esp)
-    xorps %xmm0, %xmm0
-    movss %xmm0, (%esp)
-    calll *%eax
-    movl "?modelrender@@3PAVIVModelRender@@A", %ecx
-    movl (%ecx), %edx
-    movl 4(%edx), %eax
-    pushl $2
-    pushl $0
-    calll *%eax
-    leal 0x80(%edi), %ecx
-    pushl %ecx
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    addl $0x44, %ecx
-    calll "??4CMaterialReference@@QAEABV0@ABV0@@Z"
-    movl 0x20(%edi), %edx
-    movl 0x9c(%edx), %ecx
-    pushl %esi
-    pushl $1
-    calll "?EnableShadowMap@CQP2EditorViewport@@AAEX_NH@Z"
-    movl 0x20(%edi), %eax
-    movl 0x9c(%eax), %ecx
-    pushl $3
-    calll "?Draw3DScene@CQP2EditorViewport@@AAEXW4RenderPass_t@@@Z"
-    pushl $1
-    pushl $0
-    pushl $0
-    leal 8(%ebp), %ecx
-    calll "??0CMaterialReference@@QAE@PBD0_N@Z"
-    leal 8(%ebp), %ecx
-    pushl %ecx
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    addl $0x44, %ecx
-    calll "??4CMaterialReference@@QAEABV0@ABV0@@Z"
-    leal 8(%ebp), %ecx
-    calll "??1CMaterialReference@@QAE@XZ"
-    movl "?modelrender@@3PAVIVModelRender@@A", %ecx
-    movl (%ecx), %edx
-    pushl $0
-    pushl $0
-    movl 4(%edx), %eax
-    calll *%eax
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    movl 0x1bc(%edx), %eax
-    calll *%eax
-    leal 0xb(%ebp), %ecx
-    calll "??1CGLStateScope@@QAE@XZ"
-    popl %esi
-    popl %edi
-    popl %ebx
-    popl %ebp
-    retl $0x10
-
 .section .text,"xr",one_only,"?GetDepthShadowState@CPuzzleMaker@@UAE_NAAUFlashlightState_t@@@Z"
 .p2align 4
 .def "?GetDepthShadowState@CPuzzleMaker@@UAE_NAAUFlashlightState_t@@@Z"; .scl 2; .type 32; .endef
@@ -9418,85 +9279,6 @@ L1168_1c6:
 .globl "__real@40400000"
 "__real@40400000":
     .byte 0x00, 0x00, 0x40, 0x40
-
-.section .text,"xr",one_only,"?RenderFlashlightPass@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@PAVVMatrix@@@Z"
-.p2align 4
-.def "?RenderFlashlightPass@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@PAVVMatrix@@@Z"; .scl 2; .type 32; .endef
-.globl "?RenderFlashlightPass@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@PAVVMatrix@@@Z"
-"?RenderFlashlightPass@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@PAVVMatrix@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    pushl %esi
-    movl 8(%ebp), %esi
-    movl %ecx, -4(%ebp)
-    testl %esi, %esi
-    je L1176_d4
-    pushl %ebx
-    pushl %edi
-    leal 0xb(%ebp), %ecx
-    calll "??0CGLStateScope@@QAE@XZ"
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %eax
-    movl (%eax), %ecx
-    movl (%ecx), %edx
-    movl 0x150(%edx), %eax
-    pushl $1
-    calll *%eax
-    movl 0xc(%ebp), %edi
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    movl (%edi), %eax
-    movl (%ecx), %ecx
-    movl 0x10(%ebp), %ebx
-    movl (%ecx), %edx
-    movl 0x208(%edx), %edx
-    pushl %eax
-    pushl %ebx
-    pushl %esi
-    calll *%edx
-    movl "?g_pStudioRender@@3PAVIStudioRender@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x9c(%eax), %edx
-    calll *%edx
-    movl (%edi), %edx
-    movl "?g_pStudioRender@@3PAVIStudioRender@@A", %ecx
-    movl (%ecx), %eax
-    movl 0x98(%eax), %eax
-    pushl %edx
-    pushl %ebx
-    pushl %esi
-    pushl $0
-    pushl $0
-    calll *%eax
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %ecx
-    movl -4(%ebp), %eax
-    movb $1, 0x3d(%ecx)
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %edx
-    movb $1, 0x3c(%edx)
-    movl 0x20(%eax), %ecx
-    movl 0x9c(%ecx), %ecx
-    pushl $4
-    calll "?Draw3DScene@CQP2EditorViewport@@AAEXW4RenderPass_t@@@Z"
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %edx
-    movb $0, 0x3d(%edx)
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %eax
-    movl (%eax), %ecx
-    movl (%ecx), %edx
-    movl 0x150(%edx), %eax
-    pushl $0
-    calll *%eax
-    movl "?g_pStudioRender@@3PAVIStudioRender@@A", %ecx
-    movl (%ecx), %edx
-    movl 0x9c(%edx), %eax
-    calll *%eax
-    leal 0xb(%ebp), %ecx
-    calll "??1CGLStateScope@@QAE@XZ"
-    popl %edi
-    popl %ebx
-L1176_d4:
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $0xc
 
 .section .text,"xr",one_only,"?RenderPuzzleMakerUI@CPuzzleMaker@@UAEXHH@Z"
 .p2align 4
@@ -12211,136 +11993,17 @@ L1308_190:
 "??_C@_0BD@NNLFHGEI@puzzlemaker_show?50?$AA@":
     .asciz "puzzlemaker_show 0"
 
-.section .text,"xr",one_only,"?RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"
-.p2align 4
-.def "?RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"; .scl 2; .type 32; .endef
-.globl "?RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"
-"?RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ebx
-    pushl %esi
-    movl $1, %eax
-    pushl %edi
-    movl %ecx, %esi
-    testb %al, "local_3769_?$S2@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4IA"
-    jne L1334_2a
-    orl %eax, "local_3769_?$S2@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4IA"
-    pushl $"??_C@_0CA@PFIBEHMD@puzzlemaker_drawselectionmeshes?$AA@"
-    movl $"local_3763_?puzzlemaker_drawselectionmeshes@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4VConVarRef@@A", %ecx
-    calll "??0ConVarRef@@QAE@PBD@Z"
-L1334_2a:
-    movl "local_3763_?puzzlemaker_drawselectionmeshes@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4VConVarRef@@A"+4, %eax
-    cmpl $0, 0x30(%eax)
-    movl 0x20(%esi), %edx
-    movl 0x9c(%edx), %eax
-    setneb %cl
-    movb %cl, 0x3c1(%eax)
-    movl $2, %eax
-    testb %al, "local_3769_?$S2@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4IA"
-    jne L1334_67
-    orl %eax, "local_3769_?$S2@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4IA"
-    pushl $"??_C@_0BK@NMEEBELP@puzzlemaker_zoom_to_mouse?$AA@"
-    movl $"local_3757_?puzzlemaker_zoom_to_mouse@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4VConVarRef@@A", %ecx
-    calll "??0ConVarRef@@QAE@PBD@Z"
-L1334_67:
-    movl 0x20(%esi), %ecx
-    movl 0x9c(%ecx), %edx
-    movl "local_3757_?puzzlemaker_zoom_to_mouse@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4VConVarRef@@A"+4, %eax
-    movl 0x30(%eax), %ecx
-    movl 0x14(%ebp), %ebx
-    movl 0xc(%ebp), %eax
-    movl 8(%ebp), %edi
-    movl %ecx, 0x3a8(%edx)
-    movl 0x10(%ebp), %edx
-    pushl %ebx
-    pushl %edx
-    pushl %eax
-    pushl %edi
-    movl %esi, %ecx
-    calll "?UpdateDepthShadowMap@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z"
-    leal 0xf(%ebp), %ecx
-    calll "??0CGLStateScope@@QAE@XZ"
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %edx
-    testl %edi, %edi
-    setneb %cl
-    movb %cl, 0x3c(%edx)
-    movl 0x20(%esi), %eax
-    movl 0x9c(%eax), %ecx
-    calll "?DrawBackground@CQP2EditorViewport@@AAEXXZ"
-    movl 0x20(%esi), %ecx
-    movl 0x9c(%ecx), %ecx
-    pushl $0
-    calll "?Draw3DScene@CQP2EditorViewport@@AAEXW4RenderPass_t@@@Z"
-    leal 0xf(%ebp), %ecx
-    calll "??1CGLStateScope@@QAE@XZ"
-    movl 0xc(%ebp), %edx
-    pushl %ebx
-    pushl %edx
-    pushl %edi
-    movl %esi, %ecx
-    calll "?RenderFlashlightPass@CPuzzleMaker@@AAEXPAUFlashlightState_t@@PAVCTextureReference@@PAVVMatrix@@@Z"
-    popl %edi
-    popl %esi
-    popl %ebx
-    popl %ebp
-    retl $0x10
-
-.section .bss,"bw"
-.p2align 2
-"local_3757_?puzzlemaker_zoom_to_mouse@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4VConVarRef@@A":
-    .zero 8
-
 .section .rdata,"dr",discard,"??_C@_0BK@NMEEBELP@puzzlemaker_zoom_to_mouse?$AA@"
 .p2align 2
 .globl "??_C@_0BK@NMEEBELP@puzzlemaker_zoom_to_mouse?$AA@"
 "??_C@_0BK@NMEEBELP@puzzlemaker_zoom_to_mouse?$AA@":
     .asciz "puzzlemaker_zoom_to_mouse"
 
-.section .bss,"bw"
-.p2align 2
-"local_3763_?puzzlemaker_drawselectionmeshes@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4VConVarRef@@A":
-    .zero 8
-
 .section .rdata,"dr",discard,"??_C@_0CA@PFIBEHMD@puzzlemaker_drawselectionmeshes?$AA@"
 .p2align 2
 .globl "??_C@_0CA@PFIBEHMD@puzzlemaker_drawselectionmeshes?$AA@"
 "??_C@_0CA@PFIBEHMD@puzzlemaker_drawselectionmeshes?$AA@":
     .asciz "puzzlemaker_drawselectionmeshes"
-
-.section .bss,"bw"
-.p2align 2
-"local_3769_?$S2@?1??RenderPuzzleMaker@CPuzzleMaker@@UAEXPAUFlashlightState_t@@PAVCTextureReference@@1PAVVMatrix@@@Z@4IA":
-    .zero 4
-
-.section .text,"xr",one_only,"?RenderPuzzleMakerGlow@CPuzzleMaker@@UAEXXZ"
-.p2align 4
-.def "?RenderPuzzleMakerGlow@CPuzzleMaker@@UAEXXZ"; .scl 2; .type 32; .endef
-.globl "?RenderPuzzleMakerGlow@CPuzzleMaker@@UAEXXZ"
-"?RenderPuzzleMakerGlow@CPuzzleMaker@@UAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    pushl %ecx
-    pushl %esi
-    movl %ecx, %esi
-    leal -1(%ebp), %ecx
-    calll "??0CGLStateScope@@QAE@XZ"
-    movl %esi, %ecx
-    calll "?UpdateScreenshotAsync@CPuzzleMaker@@AAEXXZ"
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %eax
-    movb $1, 0x3e(%eax)
-    movl 0x20(%esi), %ecx
-    movl 0x9c(%ecx), %ecx
-    pushl $1
-    calll "?Draw3DScene@CQP2EditorViewport@@AAEXW4RenderPass_t@@@Z"
-    movl "?g_PuzzleMaker@@3VCPuzzleMaker@@A"+36, %edx
-    leal -1(%ebp), %ecx
-    movb $0, 0x3e(%edx)
-    calll "??1CGLStateScope@@QAE@XZ"
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl
 
 .section .text,"xr",discard,"??1?$CUtlVector@MV?$CUtlMemory@MH@@@@QAE@XZ"
 .p2align 4

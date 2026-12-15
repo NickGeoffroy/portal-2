@@ -833,6 +833,7 @@ enum AnimationAction_t : int { ANIM_HIDE_AFTER_COMPLETE, ANIM_NO_ACTION };
 
 class CQP2EditorMainWindow;
 class IQEvent;
+struct GLGlobalState;
 class CPuzzleMaker : public IPuzzleMaker
 {
 public:
@@ -899,6 +900,7 @@ public:
 	CQP2EditorMainWindow *GetMainWindow();
 	wchar_t *FindLocalizedString( const char * );
 	void ClientCmd( const char * );
+	GLGlobalState &GLState();
 	void PrecacheSounds();
 	void PlaySound( const char * );
 	unsigned LoadOpenGLTexture( const QString & );
@@ -918,6 +920,8 @@ private:
 	void ProcessQtEventQueue();
 	void EnableInput( bool );
 	void EnableMatQueueMode( bool );
+	void UpdateDepthShadowMap( FlashlightState_t *, CTextureReference *, CTextureReference *, VMatrix * );
+	void RenderFlashlightPass( FlashlightState_t *, CTextureReference *, VMatrix * );
 	int GetKeyboardModifiers();
 	void QueueKeyEvent( int type, ButtonCode_t code );
 	void QueueMouseEvent( int type, ButtonCode_t code );
@@ -931,11 +935,13 @@ private:
 	bool m_levelReady, m_quitting;
 	int m_savedForceUser;
 	CQP2EditorMainWindow *m_window;
-	unsigned char renderContext[4];
+	GLGlobalState *m_gl;
 	CPuzzleMakerFrame *m_frame;
 	unsigned char frameState[4];
 	CTSQueue<IQEvent *> m_events;
-	unsigned char renderState[56];
+	unsigned char renderState[48];
+	alignas(4) unsigned char m_depthMaterial[4]; // CMaterialReference owned by the backend
+	unsigned char materialState[4];
 	bool m_renderWorld;
 	int m_savedQueueMode;
 	int m_cursorX, m_cursorY;

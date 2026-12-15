@@ -341,6 +341,11 @@ def compare(name):
             "FrameUpdate", "EnableMatQueueMode",
         }
         owners["editorframe.obj"] = service_symbols(old, editorframe_methods)
+        editorpasses_methods = {
+            "RenderPuzzleMaker", "RenderPuzzleMakerGlow", "GLState", "UpdateDepthShadowMap",
+            "RenderFlashlightPass",
+        }
+        owners["editorpasses.obj"] = service_symbols(old, editorpasses_methods)
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
@@ -537,6 +542,8 @@ def compare(name):
             moved_refs += len(section.relocations)
             continue
         if name == "puzzlemaker_internal" and key.startswith((
+            "local_3757_?puzzlemaker_zoom_to_mouse@", "local_3763_?puzzlemaker_drawselectionmeshes@",
+            "local_3769_?$S2@?1??RenderPuzzleMaker@",
             "local_2134_?mat_queue_mode@", "local_2140_?$S1@?1??EnableMatQueueMode@",
         )):
             # ConVarRef objects and their static initialization guards.
