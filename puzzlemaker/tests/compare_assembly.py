@@ -359,6 +359,15 @@ def compare(name):
             "?glRotatef@@YAXMMMM@Z", "?gluPerspective@@YAXNNNN@Z", "?glOrtho@@YAXNNNNNN@Z",
             "?gluPickMatrix@@YAXNNNNQAH@Z",
         }
+        owners["editorrenderstate.obj"] = {
+            "?qglColor@@YAXABVQColor@@@Z", "?qglClearColor@@YAXABVQColor@@@Z", "?glColor3ub@@YAXEEE@Z",
+            "?glColor4ub@@YAXEEEE@Z", "?glTexCoord2f@@YAXMM@Z", "?glBindTexture@@YAXHH@Z",
+            "?glEnable@@YAXH@Z", "?glDisable@@YAXH@Z", "?glDepthMask@@YAX_N@Z", "?glDepthFunc@@YAXH@Z",
+            "?glFogi@@YAXII@Z", "?glFogf@@YAXIM@Z", "?glFogfv@@YAXIPAM@Z", "?glHint@@YAXII@Z",
+            "?glInitNames@@YAXXZ", "?glSelectBuffer@@YAXHPAI@Z", "?glGetIntegerv@@YAXIPAH@Z",
+            "?glBegin_RenderState@@YAXXZ", "?glEnd_RenderState@@YAXXZ", "?glClear@@YAXI@Z",
+            "?glLoadName@@YAXI@Z", "?glPushName@@YAXI@Z", "?glPopName@@YAXXZ", "?glRenderMode@@YAHI@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata

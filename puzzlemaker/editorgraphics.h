@@ -1,5 +1,6 @@
 #pragma once
 #include "itemVMFExport.h"
+#include "tier0/fasttimer.h"
 #include "materialsystem/materialsystemutil.h"
 
 // Shared by the viewport, the editor passes and the Win32 batch renderer.
@@ -9,7 +10,10 @@ struct GLGlobalState
 	~GLGlobalState();
 
 	CMatRenderContextPtr context;
-	unsigned char batch[0x20]{};
+	int colorClears = 0, depthClears = 0;
+	int batchCount = 0, pickCount = 0;
+	CFastTimer pickTimer;
+	float pickMilliseconds = 0;
 	unsigned *selectionBuffer = nullptr;
 	int selectionSize = 0;
 	bool selecting = false;
@@ -33,6 +37,7 @@ struct GLGlobalState
 	unsigned char vertexTail[4]{};
 };
 static_assert( sizeof( GLGlobalState ) == 0x98 &&
+	offsetof( GLGlobalState, pickTimer ) == 0x18 &&
 	offsetof( GLGlobalState, selectionBuffer ) == 0x24 &&
 	offsetof( GLGlobalState, matrixMode ) == 0x34 &&
 	offsetof( GLGlobalState, shadows ) == 0x3c &&
