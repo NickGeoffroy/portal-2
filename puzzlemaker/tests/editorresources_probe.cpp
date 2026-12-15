@@ -13,6 +13,8 @@ static int animationCalls;
 static bool passed = true;
 #define CHECK( value ) do { if ( !( value ) ) { printf( "Resource mismatch at line %d\n", __LINE__ ); passed = false; } } while ( 0 )
 
+Reader3DS::Reader3DS() = default;
+
 CPuzzleModel::CPuzzleModel( const char *name, bool flag )
 {
 	CHECK( flag && !strcmp( name, expectedPath ) );

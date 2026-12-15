@@ -3,7 +3,7 @@
 
 class CUtlBuffer;
 
-// Embedded by value in the retained model loader.
+// Embedded by value in CPuzzleModel.
 class Reader3DS
 {
 public:
@@ -20,6 +20,7 @@ public:
 	Face_t FaceAt( int index );
 
 private:
+	friend class CPuzzleModel;
 	bool ParseChunk();
 	void CloseFile();
 

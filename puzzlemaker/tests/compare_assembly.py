@@ -375,6 +375,11 @@ def compare(name):
             "?LoadTexture@CPuzzleTexture@@QAE_NXZ", "?UnloadTexture@CPuzzleTexture@@QAEXXZ",
             "?GetMaterial@CPuzzleTexture@@QAEPAVIMaterial@@XZ",
         }
+        owners["editormodel.obj"] = {
+            "?LoadModel@CPuzzleModel@@QAE_NXZ", "?UnloadModel@CPuzzleModel@@QAEXXZ",
+            "?GetSequenceCycleRate@CPuzzleModel@@QAEMH@Z", "?IsSequenceLooping@CPuzzleModel@@QAE_NH@Z",
+            "?AddQuad@CPuzzleModel@@QAEXABVVector@@000@Z", "?IsValid@CPuzzleModel@@QBE_NXZ",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
