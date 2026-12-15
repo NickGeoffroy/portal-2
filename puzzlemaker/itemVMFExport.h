@@ -338,6 +338,7 @@ public:
 	CQP2EditorViewport() = default;
 	explicit CQP2EditorViewport( QWidget * );
 	void FrameUpdate();
+	void VertexShading( const IntVector3D &, Orientation_t, int &, int &, int &, int & );
 	float GetZoomRatio();
 	void ViewReset();
 	void ResetMainCameraPivot();
