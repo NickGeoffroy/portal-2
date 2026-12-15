@@ -315,7 +315,8 @@ def compare(name):
     transforms = {k for k in old.public() if transform_symbol(k)}
     assert len(transforms) == {"puzzlemaker_internal": 1, "viewport": 13, "datamodel": 0}[name]
     if name == "viewport":
-        owners["viewportstartup.obj"] = {"??0CQP2EditorViewport@@QAE@PAVQWidget@@@Z"}
+        owners["viewportstartup.obj"] = {"??0CQP2EditorViewport@@QAE@PAVQWidget@@@Z",
+                                         "??1CQP2EditorViewport@@QAE@XZ"}
     owners["cameratransform.obj"] = transforms
     if name == "viewport":
         owners["viewportcamera.obj"].add(

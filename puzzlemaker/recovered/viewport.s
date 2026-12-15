@@ -9820,34 +9820,6 @@ L1809_69:
 "??1?$QMap@VQString@@I@@QAE@XZ":
     jmp "??1?$CUtlRBTree@UNode_t@?$CUtlMap@VQString@@IG@@GVCKeyLess@2@V?$CUtlMemory@U?$UtlRBTreeNode_t@UNode_t@?$CUtlMap@VQString@@IG@@G@@G@@@@QAE@XZ"
 
-.section .text,"xr",one_only,"??1CQP2EditorViewport@@QAE@XZ"
-.p2align 4
-.def "??1CQP2EditorViewport@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??1CQP2EditorViewport@@QAE@XZ"
-"??1CQP2EditorViewport@@QAE@XZ":
-    pushl %esi
-    movl %ecx, %esi
-    leal 0xa58(%esi), %ecx
-    movl $"??_7CQP2EditorViewport@@6B@", (%esi)
-    calll "??1?$CUtlVector@VQCursor@@V?$CUtlMemory@VQCursor@@H@@@@QAE@XZ"
-    leal 0xa34(%esi), %ecx
-    calll "??1?$CUtlVector@PAVCEditorItemBase@@V?$CUtlMemory@PAVCEditorItemBase@@H@@@@QAE@XZ"
-    leal 0xa20(%esi), %ecx
-    calll "??1?$CUtlVector@UPickingInfo_t@@V?$CUtlMemory@UPickingInfo_t@@H@@@@QAE@XZ"
-    leal 0x3ec(%esi), %ecx
-    calll "??1CEditorUIManager@@QAE@XZ"
-    leal 0x2e8(%esi), %ecx
-    calll "??1?$CUtlRBTree@UNode_t@?$CUtlMap@VQString@@IG@@GVCKeyLess@2@V?$CUtlMemory@U?$UtlRBTreeNode_t@UNode_t@?$CUtlMap@VQString@@IG@@G@@G@@@@QAE@XZ"
-    leal 0x2cc(%esi), %ecx
-    calll "??1?$CUtlRBTree@UNode_t@?$CUtlMap@VQString@@IG@@GVCKeyLess@2@V?$CUtlMemory@U?$UtlRBTreeNode_t@UNode_t@?$CUtlMap@VQString@@IG@@G@@G@@@@QAE@XZ"
-    leal 0x2b0(%esi), %ecx
-    calll "??1?$CUtlVector@IV?$CUtlMemory@IH@@@@QAE@XZ"
-    leal 0x29c(%esi), %ecx
-    calll "??1?$CUtlVector@IV?$CUtlMemory@IH@@@@QAE@XZ"
-    leal 0x284(%esi), %ecx
-    popl %esi
-    jmp "??1?$CUtlVector@HV?$CUtlMemory@HH@@@@QAE@XZ"
-
 .section .rdata,"dr",largest,"??_7CQP2EditorViewport@@6B@"
 .p2align 3
     .long "??_R4CQP2EditorViewport@@6B@"

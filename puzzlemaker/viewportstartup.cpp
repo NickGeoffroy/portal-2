@@ -12,7 +12,8 @@ static bool ResourceLess( const QString &a, const QString &b )
 using Viewport = CQP2EditorViewport;
 static_assert( sizeof( Viewport ) == 0xa6c && offsetof( Viewport, m_camera ) == 0x24 &&
 	offsetof( Viewport, m_shadowCamera ) == 0x118 && offsetof( Viewport, m_frameInterval ) == 0x278 &&
-	offsetof( Viewport, m_outlineSettings ) == 0x3bc, "Win32 viewport startup layout" );
+	offsetof( Viewport, m_outlineSettings ) == 0x3bc && offsetof( Viewport, m_resources ) == 0xa55 &&
+	offsetof( Viewport, cursorStorage ) == 0xa58, "Win32 viewport startup layout" );
 static_assert( sizeof( CEditorUIManager ) == sizeof( Viewport::uiStorage ) &&
 	sizeof( QVector<PickingInfo_t> ) == sizeof( Viewport::pickingDetails ) &&
 	sizeof( PickingInfo_t ) == 24, "Win32 viewport members" );
@@ -32,6 +33,7 @@ CQP2EditorViewport::CQP2EditorViewport( QWidget * )
 	auto *details = new( pickingDetails ) QVector<PickingInfo_t>();
 	new( sortedItemStorage ) QVector<CEditorItemBase *>();
 	new( cursorStorage ) QVector<QCursor>();
+	m_resources.owned = true;
 
 	ResetTestChamber();
 	m_previewModel = {};
@@ -96,4 +98,21 @@ CQP2EditorViewport::CQP2EditorViewport( QWidget * )
 			break;
 		}
 	}
+}
+
+CQP2EditorViewport::~CQP2EditorViewport()
+{
+	if ( !m_resources.owned ) return;
+
+	// Match the Win32 teardown order. These members were placement-constructed
+	// in the live viewport's storage and have no implicit destructors.
+	reinterpret_cast<QVector<QCursor> *>( cursorStorage )->~QVector();
+	reinterpret_cast<QVector<CEditorItemBase *> *>( sortedItemStorage )->~QVector();
+	reinterpret_cast<QVector<PickingInfo_t> *>( pickingDetails )->~QVector();
+	reinterpret_cast<CEditorUIManager *>( uiStorage )->~CEditorUIManager();
+	reinterpret_cast<ResourceMap *>( textureStorage )->~ResourceMap();
+	reinterpret_cast<ResourceMap *>( modelStorage )->~ResourceMap();
+	for ( int i = ARRAYSIZE( gridStorage ) - 1; i >= 0; --i )
+		reinterpret_cast<QVector<unsigned> *>( gridStorage[i] )->~QVector();
+	reinterpret_cast<QVector<int> *>( m_faceHistory )->~QVector();
 }

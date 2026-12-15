@@ -1,6 +1,11 @@
 #pragma once
 #include <stdlib.h>
 
+// Headless fixtures without the live constructor have no owned resources.
+#ifndef PUZZLEMAKER_TEST_VIEWPORT_LIFETIME
+CQP2EditorViewport::~CQP2EditorViewport() = default;
+#endif
+
 // Standalone probes have no game or graphics backend. Fail on unexpected virtual calls.
 __declspec(noreturn) static void UnexpectedViewportCall() { abort(); }
 

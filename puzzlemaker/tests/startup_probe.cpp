@@ -1,5 +1,6 @@
 #include "../editoruimanager.h"
 #include "../editorwidgets.h"
+#define PUZZLEMAKER_TEST_VIEWPORT_LIFETIME
 #include "viewport_fixture.h"
 #include <new>
 #include <stdio.h>
@@ -9,7 +10,7 @@ PickingInfo_t s_PickingInfo[RENDER_NAME_UI + 1];
 static int phase;
 static bool ok;
 CEditorUIManager::CEditorUIManager() { ok &= phase++ == 0; }
-CEditorUIManager::~CEditorUIManager() = default;
+CEditorUIManager::~CEditorUIManager() { ok &= phase++ == 4; }
 
 static bool CameraDefaults( const Camera_t &camera )
 {
@@ -98,28 +99,31 @@ static bool Check( unsigned char fill, bool sparse )
 		map.InsertOrReplace( QString( "Grid" ), 1 );
 		map.InsertOrReplace( QString( "GRID" ), 2 );
 		ok &= map.Count() == 1 && map[map.Find( QString( "Grid" ) )] == 2;
-		map.~Map();
 	}
 	for ( auto &grid : v.gridStorage )
 	{
 		auto *list = reinterpret_cast<QVector<unsigned> *>( grid );
 		ok &= list->Count() == 0;
-		list->~QVector();
+		list->AddToTail( 42 );
 	}
+	reinterpret_cast<QVector<int> *>( v.m_faceHistory )->AddToTail( 7 );
+	reinterpret_cast<QVector<CEditorItemBase *> *>( v.sortedItemStorage )->AddToTail( nullptr );
+	{
+		CQP2EditorViewport snapshot( v );
+		CQP2EditorViewport empty;
+		ok &= !snapshot.m_resources.owned && !empty.m_resources.owned;
+	}
+	ok &= phase == 4 && v.m_resources.owned && details[0].name == RENDER_NAME_NONE;
 	delete v.m_frameInterval;
 	delete v.m_pickTimer;
-	reinterpret_cast<QVector<QCursor> *>( v.cursorStorage )->~QVector();
-	reinterpret_cast<QVector<CEditorItemBase *> *>( v.sortedItemStorage )->~QVector();
-	details.~QVector();
-	reinterpret_cast<CEditorUIManager *>( v.uiStorage )->~CEditorUIManager();
-	reinterpret_cast<QVector<int> *>( v.m_faceHistory )->~QVector();
 	v.~CQP2EditorViewport();
+	ok &= phase == 5;
 	return ok;
 }
 
 int main()
 {
 	if ( !Check( 0, false ) || !Check( 0xa5, false ) || !Check( 0x5a, true ) ) return 1;
-	puts( "Matched camera and viewport startup, resource maps and picking order." );
+	puts( "Matched viewport startup, resource maps, picking order and single-owner cleanup." );
 	return 0;
 }

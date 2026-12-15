@@ -347,6 +347,7 @@ protected:
 public:
 	CQP2EditorViewport() = default;
 	explicit CQP2EditorViewport( QWidget * );
+	~CQP2EditorViewport();
 	void FrameUpdate();
 	void VertexShading( const IntVector3D &, Orientation_t, int &, int &, int &, int & );
 	float GetZoomRatio();
@@ -524,7 +525,16 @@ public:
 	bool m_moveCopy;
 	float m_surfaceOffset;
 	bool m_voxelDataDirty;
-	unsigned char cursorPadding[3];
+	// Use a byte of the original padding. A probe snapshot borrows the
+	// live viewport's storage and must never destroy its contents.
+	struct ResourceOwnership
+	{
+		bool owned = false;
+		ResourceOwnership() = default;
+		ResourceOwnership( const ResourceOwnership & ) : owned( false ) {}
+		ResourceOwnership &operator=( const ResourceOwnership & ) = delete;
+	} m_resources;
+	unsigned char cursorPadding[2];
 	// The Win32 viewport constructor and destructor own this QVector<QCursor>.
 	alignas(4) unsigned char cursorStorage[20];
 };
