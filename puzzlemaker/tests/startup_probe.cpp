@@ -6,7 +6,35 @@
 #include <stdio.h>
 
 // Replace the engine callbacks while exercising the real viewport constructor.
-PickingInfo_t s_PickingInfo[RENDER_NAME_UI + 1];
+extern PickingInfo_t s_PickingInfo[RENDER_NAME_UI + 1];
+extern QString basepath, modelpath, texturepath, datapath;
+CQP2EditorMainWindow *GetMainWindow() { return nullptr; }
+
+static bool CheckGlobals()
+{
+	if ( strcmp( basepath.Get(), "../" ) ||
+		strcmp( modelpath.Get(), "../portal2_dlc2/models/puzzlemaker/" ) ||
+		strcmp( texturepath.Get(), "../portal2_dlc2/materials/puzzlemaker/" ) ||
+		strcmp( datapath.Get(), "../portal2_dlc2/scripts/" ) ) return false;
+
+	const char *const labels[] = {
+		"NONE", "BACKGROUND", "SURFACE", "HANDLE_EXTRUDE", "NO_MOVE_MODEL",
+		"HANDLE_CARAT_MINS", "HANDLE_CARAT_MAXS", "ITEM_HANDLE", "HANDLE_DIR",
+		"MODEL", "DEADZONE", "CENTER", "GHOST_MODEL", "ITEM_SURFACE", "UI"
+	};
+	static_assert( ARRAYSIZE( labels ) == ARRAYSIZE( s_PickingInfo ), "Win32 render names" );
+	for ( int i = 0; i <= RENDER_NAME_UI; ++i )
+	{
+		const auto &info = s_PickingInfo[i];
+		const char *description = info.description.Get();
+		if ( info.name != i || strncmp( description, "RENDER_NAME_", 12 ) ||
+			strcmp( description + 12, labels[i] ) ) return false;
+		const bool priority = ( i >= 5 && i <= 8 ) || i >= 10;
+		const bool carat = i == 2 || ( i >= 4 && i <= 6 ) || i == 9 || i == 12 || i == 13;
+		if ( info.priority != priority || info.updatesCarat != carat ) return false;
+	}
+	return true;
+}
 static int phase;
 static bool ok;
 CEditorUIManager::CEditorUIManager() { ok &= phase++ == 0; }
@@ -123,7 +151,7 @@ static bool Check( unsigned char fill, bool sparse )
 
 int main()
 {
-	if ( !Check( 0, false ) || !Check( 0xa5, false ) || !Check( 0x5a, true ) ) return 1;
+	if ( !CheckGlobals() || !Check( 0, false ) || !Check( 0xa5, false ) || !Check( 0x5a, true ) ) return 1;
 	puts( "Matched viewport startup, resource maps, picking order and single-owner cleanup." );
 	return 0;
 }

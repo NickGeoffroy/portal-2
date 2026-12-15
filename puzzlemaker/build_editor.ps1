@@ -405,7 +405,7 @@ try {
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
-        & $linker @linkFlags /out:startup.exe startup_probe.obj editorcamera.obj viewportstartup.obj intvector.obj carat.obj
+        & $linker @linkFlags /out:startup.exe startup_probe.obj viewport.obj editorcamera.obj viewportstartup.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the viewport startup probe'
         & "$work\startup.exe"
         Assert-BuildStep 'Verify viewport and camera initialization, resource lookup and picking order'
