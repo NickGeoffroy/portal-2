@@ -346,6 +346,11 @@ def compare(name):
             "RenderFlashlightPass",
         }
         owners["editorpasses.obj"] = service_symbols(old, editorpasses_methods)
+        editorresources_methods = {
+            "LoadOpenGLModel", "LoadOpenGLTexture", "GetOpenGLModel", "GetOpenGLTexture",
+            "GetAnimationInfo",
+        }
+        owners["editorresources.obj"] = service_symbols(old, editorresources_methods)
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata

@@ -834,6 +834,9 @@ enum AnimationAction_t : int { ANIM_HIDE_AFTER_COMPLETE, ANIM_NO_ACTION };
 class CQP2EditorMainWindow;
 class IQEvent;
 struct GLGlobalState;
+class CPuzzleModel;
+class CPuzzleTexture;
+class IMaterial;
 class CPuzzleMaker : public IPuzzleMaker
 {
 public:
@@ -901,6 +904,8 @@ public:
 	wchar_t *FindLocalizedString( const char * );
 	void ClientCmd( const char * );
 	GLGlobalState &GLState();
+	CPuzzleModel *GetOpenGLModel( unsigned );
+	IMaterial *GetOpenGLTexture( unsigned );
 	void PrecacheSounds();
 	void PlaySound( const char * );
 	unsigned LoadOpenGLTexture( const QString & );
@@ -939,7 +944,9 @@ private:
 	CPuzzleMakerFrame *m_frame;
 	unsigned char frameState[4];
 	CTSQueue<IQEvent *> m_events;
-	unsigned char renderState[48];
+	CUtlVector<CPuzzleModel *> m_models;
+	CUtlVector<CPuzzleTexture *> m_textures;
+	unsigned char renderState[8];
 	alignas(4) unsigned char m_depthMaterial[4]; // CMaterialReference owned by the backend
 	unsigned char materialState[4];
 	bool m_renderWorld;
