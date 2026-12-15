@@ -136,6 +136,7 @@ try {
     $tests += "$PSScriptRoot\tests\overlay_probe.cpp"
     $tests += "$PSScriptRoot\tests\shading_probe.cpp"
     $tests += "$PSScriptRoot\tests\voxels_probe.cpp"
+    $tests += "$PSScriptRoot\tests\dispatch_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
     # would require the newer __dtol3 helper when linking the client.
@@ -397,6 +398,10 @@ try {
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
+        & $linker @linkFlags /out:dispatch.exe dispatch_probe.obj viewportdispatch.obj editoritemconnection.obj editorvectors.obj intvector.obj factory_fixture.obj
+        Assert-BuildStep 'Link the viewport dispatch probe'
+        & "$work\dispatch.exe"
+        Assert-BuildStep 'Compare handle selection and scene render order'
         & "$work\ui-candidate.exe" -palette > palette-tab.txt
         Assert-BuildStep 'Check localized palette tab dimensions, resize and click bounds'
         & "$work\utils-candidate.exe" -guards > utils-guards.txt
