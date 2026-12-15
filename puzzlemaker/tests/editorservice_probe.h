@@ -140,7 +140,16 @@ struct EditorServiceProbe
 	// callbacks on a local viewport so the probe cannot edit the chamber.
 	struct Viewport : CQP2EditorViewport
 	{
-		explicit Viewport( const CQP2EditorViewport &source ) : CQP2EditorViewport( source ) {}
+		// Picking rebuilds the depth order. Give the copy its own list so a
+		// probe cannot purge the live viewport's allocation.
+		using SortedItems = QVector<CEditorItemBase *>;
+		explicit Viewport( const CQP2EditorViewport &source ) : CQP2EditorViewport( source )
+		{
+			new ( sortedItemStorage ) SortedItems;
+		}
+		~Viewport() { reinterpret_cast<SortedItems *>( sortedItemStorage )->~SortedItems(); }
+		Viewport( const Viewport & ) = delete;
+		Viewport &operator=( const Viewport & ) = delete;
 		CUtlString routes;
 		bool valid = true;
 		int moves = 0, wheels = 0;
