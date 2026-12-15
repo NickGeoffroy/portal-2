@@ -17,10 +17,11 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-three. Fourteen more objects implement widgets, vectors, viewport cursors,
+three. Fifteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
-keyboard commands, render passes, drawing, scene rendering and overlays.
-The library contains 90 objects from 87 C++ and three assembly sources.
+keyboard commands, render passes, drawing, scene rendering, overlays and
+voxel shading. The library contains 91 objects from 88 C++ and three
+assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -188,10 +189,20 @@ Resetting the view and selection leaves the grid intact. Creating a new
 chamber first assigns material and shading values in pairs for each axis
 of the inner 25 by 25 by 25 cells, then clears selection and resets the view.
 
-The six named viewport methods still in assembly are `VertexShading`,
-`DrawHandles`, `DrawOutline`, `DrawTexturedSquareXYShaded`,
-`DrawOpaqueVoxels` and `Draw3DScene`. The viewport and camera constructors
-also remain there.
+`viewportshading.cpp` calculates four corner values per face, each capped at
+three. Floors sample the eight surrounding cells and, when there is room
+below the ceiling, the nine cells in the layer above. Walls give double
+weight to the cell above and clear the two upper corners on the top row.
+Ceiling faces receive no ambient shading.
+
+An outline follows an edge only when the neighboring cell and the cell
+behind it are both solid. Each edge contributes two quads. The bevel
+lighting uses the area of the unfaded face. The renderer shortens the ends
+at open joints before fading the strip. Pick passes skip this geometry.
+
+The four named viewport methods still in assembly are `DrawHandles`,
+`DrawTexturedSquareXYShaded`, `DrawOpaqueVoxels` and `Draw3DScene`.
+The viewport and camera constructors also remain there.
 
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
@@ -229,7 +240,7 @@ truncated by the 260-byte Win32 path buffer.
 
 | Assembly source | Editor component |
 | --- | --- |
-| `viewport.s` | Constructors, handles, voxel shading and scene dispatch |
+| `viewport.s` | Constructors, handles, textured voxels and scene dispatch |
 | `puzzlemaker_internal.s` | Editor service and internal integration |
 | `datamodel.s` | Chamber data model |
 
@@ -263,8 +274,8 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 46,286 original instructions, 6,311 references
-and 19 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 44,531 original instructions, 6,054 references
+and 18 embedded table regions. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -301,6 +312,8 @@ The checker verifies all 12 overlay methods in `viewportoverlay.obj` and the
 original three-cell guide length. The client map must resolve chamber reset,
 voxel decorators, the selection mesh, surface and volume highlights and
 both extrusion and collision hints to that object.
+The archive and client map must both resolve `VertexShading` and
+`DrawOutline` to `viewportshading.obj`.
 The comparison checks one intentional path change in the Puzzle Maker
 constructor. It requires the startup model to use `models/error.mdl`
 and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
@@ -846,6 +859,14 @@ The drawing cases cover profiles, selection boxes at three zoom levels,
 select-all suppression, hover and drag colors, solid boundary faces and
 both signs of extrusion. Collision cases use overlapping item anchors and
 check the queried bounds, marker order, opacity and timer.
+
+The standalone `shading_probe.cpp` checks two command traces for each of
+the six face orientations against the original Win32 routines. It covers
+all four ambient settings at three heights, including every combination of
+the 17 potential floor neighbors. Each outline trace checks 8,192 solid
+cell patterns at three fade values in three geometry passes. The probe
+records the brightness factor, the exact floating-point representation of
+each vertex, all five colors per quad and the order of the quads.
 
 The dispatch probe uses a local copy of the active viewport to record the
 callbacks without editing the live chamber. It checks disabled input, cursor
