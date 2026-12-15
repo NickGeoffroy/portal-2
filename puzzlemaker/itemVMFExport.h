@@ -917,6 +917,7 @@ private:
 	bool UpdateQProcesses();
 	void ProcessQtEventQueue();
 	void EnableInput( bool );
+	void EnableMatQueueMode( bool );
 	int GetKeyboardModifiers();
 	void QueueKeyEvent( int type, ButtonCode_t code );
 	void QueueMouseEvent( int type, ButtonCode_t code );
@@ -924,11 +925,11 @@ private:
 	bool m_visible;
 	bool m_active;
 	float m_visibility;
-	unsigned char visibilityState[4];
+	float m_zoomRatio;
 	bool m_inputEnabled;
-	unsigned char inputState[7];
+	int m_lastFrame;
 	bool m_levelReady, m_quitting;
-	unsigned char levelState[6];
+	int m_savedForceUser;
 	CQP2EditorMainWindow *m_window;
 	unsigned char renderContext[4];
 	CPuzzleMakerFrame *m_frame;
@@ -936,7 +937,7 @@ private:
 	CTSQueue<IQEvent *> m_events;
 	unsigned char renderState[56];
 	bool m_renderWorld;
-	unsigned char worldState[7];
+	int m_savedQueueMode;
 	int m_cursorX, m_cursorY;
 	bool m_screenshotPending, m_screenshotAutoSave;
 	ScreenshotCallback_t m_screenshotCallback;

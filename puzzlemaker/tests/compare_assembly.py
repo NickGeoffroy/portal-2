@@ -337,6 +337,10 @@ def compare(name):
             "CanShowInGameMenu", "CanQuitGame", "RequestQuitGame", "QuitGame",
         }
         owners["editorpresentation.obj"] = service_symbols(old, editorpresentation_methods)
+        editorframe_methods = {
+            "FrameUpdate", "EnableMatQueueMode",
+        }
+        owners["editorframe.obj"] = service_symbols(old, editorframe_methods)
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
@@ -531,6 +535,20 @@ def compare(name):
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
+            continue
+        if name == "puzzlemaker_internal" and key.startswith((
+            "local_2134_?mat_queue_mode@", "local_2140_?$S1@?1??EnableMatQueueMode@",
+        )):
+            # ConVarRef objects and their static initialization guards.
+            assert section.name == ".bss" and section.size == (4 if "_?$S" in key else 8)
+            assert not rest and not section.relocations and key not in symbols
+            continue
+        if name == "puzzlemaker_internal" and key.startswith((
+            "local_4058_?minZoomScale@", "local_4061_?duration@",
+        )):
+            value = 0.5 if "minZoomScale" in key else 0.4
+            assert section.name == ".data" and section.data == struct.pack("<f", value)
+            assert not rest and not section.relocations and key not in symbols
             continue
         if name == "puzzlemaker_internal" and key.startswith("local_1008_?flLastAutosaveTime@"):
             # DoAutosave now owns its private, initially overdue clock in C++.
