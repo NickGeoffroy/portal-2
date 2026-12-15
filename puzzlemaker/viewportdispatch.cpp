@@ -1,6 +1,12 @@
 #include "render_utils.h"
 #include "utils.h"
 #include "itemcatapulttarget.h"
+#include "editorevents.h"
+
+void glEnable( int );
+void glDisable( int );
+void glDepthFunc( int );
+void glDepthMask( bool );
 
 static_assert( offsetof( CEditorItemBase, m_nConfig ) == 0x14 &&
 	offsetof( CEditorItemBase, m_vFacingOffset ) == 0x1ec, "Win32 item handle layout" );
@@ -111,4 +117,94 @@ void CQP2EditorViewport::DrawHandles( const CEditorItemBase *item )
 	default: return;
 	}
 	DrawDisplayListModel( model, tint, pos, angles, RENDER_NAME_ITEM_HANDLE, 0, 0, 0 );
+}
+
+static_assert( offsetof( CQP2EditorViewport, sortedItemStorage ) == 0xa34 &&
+	sizeof( QVector<CEditorItemBase *> ) == 20 && offsetof( CQP2EditorViewport, m_voxelDataDirty ) == 0xa54,
+	"Win32 scene dispatch layout" );
+
+void CQP2EditorViewport::Draw3DScene( RenderPass_t pass )
+{
+	const int fog = 0x5f474f46, blend = 0x444e4c42, depthAlways = 0x59574c41, depthLess = 0x5353454c;
+	if ( m_voxelDataDirty )
+	{
+		g_TestChamber.UpdateVoxelCachedData();
+		m_voxelDataDirty = false;
+	}
+	if ( m_visibleSelection && pass == 0 ) pass = RenderPass_t( 2 );
+	StartRenderPass( pass );
+	if ( m_dropShadows ) DrawDropShadowsSoft();
+
+	EnableFog( false );
+	EnableGeometry( opaque );
+	DrawOpaqueVoxels();
+	g_TestChamber.RenderGooSurfaces();
+	DrawVoxelDecorators();
+	DisableGeometry( opaque );
+	glDisable( fog );
+
+	// Reuse the same depth order for every item layer and for the final icons.
+	auto &items = *reinterpret_cast<QVector<CEditorItemBase *> *>( sortedItemStorage );
+	g_ItemManager.GetBackToFrontSortedItems( items );
+	auto renderItems = [&]() {
+		for ( int i = 0; i < items.Count(); ++i ) items[i]->Render();
+	};
+	auto handles = [&]( bool hidden ) {
+		DrawHandles( g_ItemManager.GetSelectedItem() );
+		DrawSelectionResizeHandles( hidden );
+	};
+
+	EnableFog( true );
+	EnableGeometry( opaque );
+	renderItems();
+	if ( IsGeometryEnabled( picking ) ) handles( false );
+	DisableGeometry( opaque );
+
+	glEnable( blend );
+	EnableGeometry( translucent );
+	glDepthMask( false );
+	DrawCarat();
+	handles( false );
+	glDepthMask( true );
+	renderItems();
+	DisableGeometry( translucent );
+
+	glDepthFunc( depthAlways );
+	glDepthMask( false );
+	EnableGeometry( obscured );
+	renderItems();
+	handles( true );
+	DisableGeometry( obscured );
+	glDepthMask( true );
+	glDepthFunc( depthLess );
+	glDisable( fog );
+
+	for ( int i = 0; i < g_ItemManager.ConnectionCount(); ++i )
+	{
+		auto *connection = g_ItemManager.GetConnectionAtIndex( i );
+		if ( connection && !connection->IsMarkedAsDeleted() ) connection->Render();
+	}
+
+	static bool drawAxes = false;
+	if ( IsGeometryEnabled( GeometryTypeFlag_t( 8 ) ) && drawAxes )
+		DrawAxes( g_TestChamber.m_ivChamberSize.ToQVector3D() * 0.5f,
+			IntVector3D( 1, 0, 0 ), IntVector3D( 0, 1, 0 ), IntVector3D( 0, 0, 1 ) );
+	if ( m_itemDebugInfo )
+	{
+		for ( int i = 0; i < items.Count(); ++i ) items[i]->RenderDebugInfo();
+		g_TestChamber.RenderAntLineMap();
+	}
+
+	DrawExtrusionHint();
+	DrawExtrusionCollisionHint();
+	for ( int i = 0; i < items.Count(); ++i ) items[i]->RenderIcons();
+	if ( !IsGeometryEnabled( picking ) )
+	{
+		EnableGeometry( opaque );
+		DrawDisplayListModelScreenSpace( m_previewModel.nRenderModel, m_previewModel.nTexture,
+			QPoint( m_lastDragX, m_lastDragY ) );
+		DisableGeometry( opaque );
+	}
+	glDisable( blend );
+	EndRenderPass();
 }

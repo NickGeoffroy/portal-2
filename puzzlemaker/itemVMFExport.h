@@ -514,7 +514,9 @@ public:
 	bool m_chooseDragAxis;
 	CCarat m_resizeStart;
 	CEditorItemBase *m_pHoveringItem;
-	unsigned char pickingDetails[40];
+	// Both vectors are owned by the Win32 viewport constructor and destructor.
+	alignas(4) unsigned char pickingDetails[20];
+	alignas(4) unsigned char sortedItemStorage[20];
 	unsigned m_nForceBackfaceSurfaceRendering;
 	bool m_doubleClick;
 	bool m_moveCopy;

@@ -498,7 +498,7 @@ try {
             }
         }
         $dispatchMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportdispatch\.obj$'
-        foreach ($method in 'DrawHandles') {
+        foreach ($method in 'DrawHandles','Draw3DScene') {
             if (!($dispatchMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport dispatch method $method"
             }

@@ -435,6 +435,7 @@ def compare(name):
         owners["viewportvoxels.obj"] = voxels
         dispatch_methods = {
             "DrawHandles",
+            "Draw3DScene",
         }
         dispatch = {k for k in old.public() if k.startswith("?") and "@CQP2EditorViewport@@" in k
                  and k[1:].split("@", 1)[0] in dispatch_methods}
@@ -475,6 +476,11 @@ def compare(name):
         if name == "viewport" and "??wheelEvent@CQP2EditorViewport" in key:
             sizes = {4479: 1, 4482: 4, 4485: 8, 4488: 4, 4493: 4}
             assert section.name in (".data", ".bss") and section.size == sizes[int(key.split("_")[1])]
+            assert not rest and not section.relocations and key not in symbols
+            continue
+        # Draw3DScene now owns its normally disabled debug axis switch.
+        if name == "viewport" and key.startswith("local_5227_?drawAxes@"):
+            assert section.name == ".bss" and section.size == 1
             assert not rest and not section.relocations and key not in symbols
             continue
         # The two local Win32 palette functions now use constant tables in viewportvoxels.cpp.

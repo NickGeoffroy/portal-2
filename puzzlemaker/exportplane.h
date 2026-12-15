@@ -179,6 +179,9 @@ public:
 	bool HasSurface( const IntVector3D &, Orientation_t );
 	bool HasSmallGridItem( const IntVector3D &, Orientation_t );
 	void GetMaterial( const IntVector3D &, Orientation_t, unsigned &, bool & );
+	void UpdateVoxelCachedData();
+	void RenderGooSurfaces();
+	void RenderAntLineMap();
 	void GetCachedVertexShading( const IntVector3D &, Orientation_t, int &, int &, int &, int & );
 	bool IsPortalableSide( const IntVector3D &voxel, Orientation_t side );
 	QString GetSurfaceMaterial( Orientation_t, bool, MaterialGridType_t );
