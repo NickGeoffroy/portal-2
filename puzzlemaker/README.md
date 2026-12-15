@@ -20,8 +20,9 @@ The factory and main window each span two objects. The editor service spans
 eight. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
-voxel shading, textured surfaces and scene dispatch. The library contains
-100 objects from 98 C++ and two assembly sources.
+voxel shading, textured surfaces and scene dispatch. Four objects implement
+graphics state, render settings, texture creation and model loading. The
+library contains 104 objects from 102 C++ and two assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -67,13 +68,32 @@ owns the render state and the lifetime of the shadow material reference.
 
 `editorresources.cpp` converts model and texture paths and appends resources
 to separate handle tables. The viewport caches names. The service returns
-a rate of 1 and disables looping for invalid model handles. The underlying
-model and texture constructors and material selection remain in assembly.
+a rate of 1 and disables looping for invalid model handles.
+
+`editormodel.cpp` uses the engine model cache for studio models and checks
+for the error model. It queries sequence rates and looping flags from the
+studio header. Selection models use `Reader3DS`. If opening or reading a mesh
+fails, six quads form a pickable cube with coordinates from -0.2 to 0.2.
+Each load attempt is cached until the model is unloaded. Model construction,
+bone setup and drawing remain in `puzzlemaker_internal.s`.
+
+`editortexture.cpp` resolves relative texture names once. It looks for the
+VTF in `materials/models/props_map_editor/` and falls back to the handle
+directory. It creates unlit and flashlight materials. The current material
+override takes precedence over both.
+
+`editorgraphics.cpp` manages the render context and matrix stacks. Each
+scope reads the viewport dimensions and shadow direction, flips culling
+and pushes identity matrices for projection, model and view. Leaving the
+scope pops the matrices, restores culling and releases the context.
+`editorrenderstate.cpp` handles depth, color, fog, texture coordinates,
+buffer clearing and selection queries. The glow pass skips depth and fog
+overrides.
 
 `editorevents.cpp` implements the event constructors, destructors, accessors
 and point arithmetic. It instantiates the Win32 event queue from
 `tier0/tslist.h`. The deferred list uses `CUtlVector` in `editorservice.cpp`.
-The service constructor, destructor and graphics scope still come from
+The service constructor and destructor still come from
 `puzzlemaker_internal.s`. Viewport input is handled in `viewportmouse.cpp`
 and `viewportkeyboard.cpp`.
 
@@ -344,7 +364,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 34,585 original instructions, 4,859 references
+The remaining assembly has 32,465 original instructions, 4,588 references
 and 16 embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
@@ -358,6 +378,10 @@ It requires 15 service methods and `QEvent::Process` in `editorservice.obj`,
 The client map checks 42 of the 51 methods in the latter five objects.
 The other nine are available in the archive and can be inlined or omitted
 by the linker.
+The checker verifies 15 graphics functions, 24 render state functions,
+six texture functions and six model functions. It also compares the texture
+virtual table and runtime type information, including the resolved deleting
+destructor. The client map checks 26 symbols across those four objects.
 It also checks the event and container symbols and compares all seven event
 virtual tables and their runtime type information, including the resolved
 destructor targets. For the 93 widget and cursor definitions it checks
@@ -955,6 +979,11 @@ routines. It exercises all four material indices, both palettes, portalable
 and nonportalable faces, goo, all 256 corner shading combinations, picking
 and shadow geometry. A sparse chamber checks all 128 geometry masks and
 19 operation states, including hidden faces and batch submission order.
+
+The standalone `editorbackend_probe.cpp` simulates missing, unreadable and
+successful selection meshes. It verifies all 24 fallback vertices, UVs,
+12 triangles, repeat loads and unloads, animation defaults, material
+precedence and graphics state. The missing mesh diagnostics are expected.
 
 The standalone `editorresources_probe.cpp` records calls to mock model and
 texture constructors. It checks case-insensitive path conversion, empty
