@@ -314,6 +314,8 @@ def compare(name):
     owners["editorvectors.obj"] = vectors
     transforms = {k for k in old.public() if transform_symbol(k)}
     assert len(transforms) == {"puzzlemaker_internal": 1, "viewport": 13, "datamodel": 0}[name]
+    if name == "viewport":
+        owners["viewportstartup.obj"] = {"??0CQP2EditorViewport@@QAE@PAVQWidget@@@Z"}
     owners["cameratransform.obj"] = transforms
     if name == "viewport":
         owners["viewportcamera.obj"].add(
@@ -446,6 +448,12 @@ def compare(name):
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
     moved = statics.copy()
+    if name == "viewport":
+        # The editor takes dimensions to avoid mathlib's unrelated Camera_t().
+        camera = Object("editorcamera.obj")
+        assert "??0Camera_t@@QAE@HH@Z" in camera.public()
+        assert "??0Camera_t@@QAE@XZ" not in camera.public()
+        moved.add("??0Camera_t@@QAE@XZ")
     for owner, keys in owners.items():
         obj = Object(owner)
         missing = keys - obj.public()

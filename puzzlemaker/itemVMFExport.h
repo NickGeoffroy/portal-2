@@ -127,6 +127,8 @@ enum GeometryTypeFlag_t : int;
 
 struct Camera_t
 {
+	// Keep the editor constructor distinct from the unrelated mathlib Camera_t().
+	Camera_t( int initialWidth = 1024, int initialHeight = 1024 );
 	void MovePivot( const QVector3D & );
 	void Update();
 	void Update( const QVector3D &, float, float, float, float, float, float, float, int, int );
@@ -457,9 +459,9 @@ public:
 	float m_targetYaw, m_targetPitch, m_targetDistance;
 	bool m_easingOrbit, m_backgroundOrbit;
 	int m_pickedConfig;
-	unsigned char motionState[4];
+	float *m_frameInterval;
 	double *m_pickTimer;
-	unsigned char timerState[4];
+	float m_timerElapsed;
 	// Owned by the Win32 viewport constructor and destructor.
 	alignas(4) unsigned char m_faceHistory[sizeof( QVector<int> )];
 	int m_gooTexture;
@@ -487,7 +489,7 @@ public:
 	bool m_fullOutline;
 	unsigned char outlinePadding[3];
 	int m_profileWidth;
-	unsigned char outlineSettings[4];
+	int m_outlineSettings;
 	bool m_caratSolidHint, m_selectionMeshes, m_itemDebugInfo;
 	bool m_visibleSelection;
 	int m_placementIndex;

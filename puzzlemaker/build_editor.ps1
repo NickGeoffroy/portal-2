@@ -109,7 +109,7 @@ try {
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
     $assemblyNames = 'viewport','puzzlemaker_internal','datamodel'
-    $names = @('viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $names = @('viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -162,7 +162,7 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 93 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    if ($built.Count -ne 95 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
     Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
 
     if (!$BuildOnly) {
@@ -171,7 +171,7 @@ try {
         Assert-BuildStep 'Read supplied archive'
         $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
-            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj') { continue } # split reference objects
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
             if ($object -in 'editoritemfactory.obj','mainwindow.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
@@ -342,7 +342,7 @@ try {
             foreach ($variant in 'reference','candidate') {
                 $library = if ($variant -eq 'reference') { $reference } else { $candidate }
                 $name = "$prefix$variant"
-                $probeObjects = @("${probe}_probe.obj")
+                $probeObjects = @("${probe}_probe.obj", "editorcamera.obj")
                 if ($probe -in 'item','ui','actions','utils') { $probeObjects += 'factory_fixture.obj' }
                 if ($probe -eq 'ui') { $probeObjects += 'viewport_controls_probe.obj','menu_budget_probe.obj','callback_probe.obj' }
                 if ($probe -eq 'puzzlemaker_jpeg') {
@@ -374,31 +374,31 @@ try {
         & "$work\frustum.exe"
         Assert-BuildStep 'Verify the 12 frustum edges and depth state'
         # Keep the mock selection renderer isolated from the real viewport and game globals.
-        & $linker @linkFlags /out:picking.exe picking_probe.obj factory_fixture.obj viewportprojection.obj editorvectors.obj intvector.obj carat.obj
+        & $linker @linkFlags /out:picking.exe picking_probe.obj editorcamera.obj factory_fixture.obj viewportprojection.obj editorvectors.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the selection buffer probe'
         & "$work\picking.exe"
         Assert-BuildStep 'Verify pick priority, depth, bounds, matrix state and shadow culling'
-        & $linker @linkFlags /out:drawing.exe drawing_probe.obj viewportdrawing.obj editorvectors.obj intvector.obj
+        & $linker @linkFlags /out:drawing.exe drawing_probe.obj editorcamera.obj viewportdrawing.obj editorvectors.obj intvector.obj
         Assert-BuildStep 'Link the viewport drawing probe'
         & "$work\drawing.exe"
         Assert-BuildStep 'Compare drawing commands, handle picking and selection outlines'
-        & $linker @linkFlags /out:scene.exe scene_probe.obj viewportscene.obj editorvectors.obj intvector.obj factory_fixture.obj
+        & $linker @linkFlags /out:scene.exe scene_probe.obj editorcamera.obj viewportscene.obj editorvectors.obj intvector.obj factory_fixture.obj
         Assert-BuildStep 'Link the viewport scene probe'
         & "$work\scene.exe"
         Assert-BuildStep 'Compare model commands, selection colors, highlights and shadows'
-        & $linker @linkFlags /out:overlay.exe overlay_probe.obj viewportoverlay.obj render_batch.obj editorvectors.obj intvector.obj factory_fixture.obj
+        & $linker @linkFlags /out:overlay.exe overlay_probe.obj editorcamera.obj viewportoverlay.obj render_batch.obj editorvectors.obj intvector.obj factory_fixture.obj
         Assert-BuildStep 'Link the viewport overlay probe'
         & "$work\overlay.exe"
         Assert-BuildStep 'Compare voxel profiles, chamber reset, carat meshes, extrusion guides and collisions'
-        & $linker @linkFlags /out:shading.exe shading_probe.obj viewportshading.obj render_batch.obj editorvectors.obj intvector.obj factory_fixture.obj
+        & $linker @linkFlags /out:shading.exe shading_probe.obj editorcamera.obj viewportshading.obj render_batch.obj editorvectors.obj intvector.obj factory_fixture.obj
         Assert-BuildStep 'Link the viewport shading probe'
         & "$work\shading.exe"
         Assert-BuildStep 'Compare voxel shading and outline geometry'
-        & $linker @linkFlags /out:voxels.exe voxels_probe.obj viewportvoxels.obj render_batch.obj editorvectors.obj intvector.obj factory_fixture.obj
+        & $linker @linkFlags /out:voxels.exe voxels_probe.obj editorcamera.obj viewportvoxels.obj render_batch.obj editorvectors.obj intvector.obj factory_fixture.obj
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
-        & $linker @linkFlags /out:dispatch.exe dispatch_probe.obj viewportdispatch.obj editoritemconnection.obj editorvectors.obj intvector.obj factory_fixture.obj
+        & $linker @linkFlags /out:dispatch.exe dispatch_probe.obj editorcamera.obj viewportdispatch.obj editoritemconnection.obj editorvectors.obj intvector.obj factory_fixture.obj
         Assert-BuildStep 'Link the viewport dispatch probe'
         & "$work\dispatch.exe"
         Assert-BuildStep 'Compare handle selection and scene render order'
@@ -487,6 +487,9 @@ try {
             if (!($startupMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ viewport startup symbol $symbol"
             }
+        }
+        if (!(Select-String -Path "$work\client.map" -Pattern ' \?\?0CQP2EditorViewport@@QAE@PAVQWidget@@@Z .*puzzlemaker_lib:viewportstartup\.obj$')) {
+            throw 'Unexpected viewport constructor in client'
         }
         $cameraMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportcamera\.obj$'
         foreach ($method in 'FrameUpdate','ViewReset','DragOrbitUpdate','DragPanStart','DragZoomStart',
@@ -584,7 +587,7 @@ try {
         }
         $transformMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:cameratransform\.obj$'
         # The material controls library defines a different Camera_t with the same decorated name.
-        if (!(Select-String -Path "$work\client.map" -Pattern ' \?\?0Camera_t@@QAE@XZ .*puzzlemaker_lib:viewport\.obj$')) {
+        if (!(Select-String -Path "$work\client.map" -Pattern ' \?\?0Camera_t@@QAE@HH@Z .*puzzlemaker_lib:editorcamera\.obj$')) {
             throw 'Unexpected Puzzle Maker camera constructor in the linked client'
         }
         foreach ($symbol in '?Update@Camera_t@@QAEXXZ','??4QMatrix4x4@@') {
