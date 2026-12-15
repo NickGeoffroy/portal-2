@@ -21,14 +21,14 @@ three. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. The library contains
-95 objects from 92 C++ and three assembly sources.
+95 objects from 93 C++ and two assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
 and implements the puzzle metadata setters, viewport preferences, file path
 handling and Win32 tool launch, polling, pipe reads and cleanup. The chamber
 constructor and shared file operations still live in `datamodel.s`. The
-viewport constructor comes from `viewport.s`.
+viewport constructor and destructor come from `viewportstartup.cpp`.
 The chamber owns the per-cell collision lists. Headless unit tests use
 `tests/chamber_fixture.h` to supply their own chamber without game services.
 
@@ -69,8 +69,7 @@ at the chamber boundary, and extending a selection retains its anchor.
 pairs the item and tool meshes with their selection meshes, preloads
 sounds and indicator textures, and initializes the UI and fog settings.
 The viewport caches models and textures in separate maps keyed by name.
-Its assembly constructor and destructor still own the maps, grid vectors
-and UI manager. The render batch reads the size of the texture map.
+The live viewport owns the maps, grid vectors and UI manager. The render batch reads the size of the texture map.
 Resizing clamps the widget height to at least one pixel. The next frame
 applies the new dimensions to the UI.
 
@@ -103,6 +102,18 @@ resource maps, UI manager and vectors. After resetting the chamber it clears
 the shadow camera dimensions, centers the cursor, initializes timers and
 display options, and indexes picking metadata by render name. The default
 viewport used in test fixtures skips this live editor setup.
+
+The destructor releases cursors, sorted items, picking details, the UI
+manager, both resource maps, the grid vectors and face history in the
+original Win32 order. It also deletes the two timers allocated by the
+live constructor. An ownership flag occupies one former padding byte.
+A copied viewport borrows the original resources and leaves them intact
+on destruction. The editor service probe owns its replacement sorted list
+separately. The existing game shutdown path still queues a close event.
+
+`viewport.cpp` provides `GetViewport`, the shared UI and operation state,
+shadow settings, resource paths and the 15 picking entries. The compiler
+emits the container helpers and local constants from the C++ sources.
 
 `viewportprojection.cpp` projects points with the main or active camera.
 The screen center uses integer division for projection and floating-point
@@ -233,8 +244,7 @@ draws the chamber, sorts the items once, then reuses that order for
 opaque, translucent and obscured geometry and the final icons. Selection
 and resize handles also run during picking. Connections, debug overlays
 and extrusion hints precede the icons. The cursor preview is omitted
-during picking. The viewport destructor, supporting routines and startup
-data remain in `viewport.s`.
+during picking.
 
 `viewportkeyboard.cpp` handles key presses and releases and dispatches
 the actions shared with toolbar and menu callbacks. During an item drag,
@@ -272,7 +282,6 @@ truncated by the 260-byte Win32 path buffer.
 
 | Assembly source | Editor component |
 | --- | --- |
-| `viewport.s` | Viewport destructor, supporting routines and startup data |
 | `puzzlemaker_internal.s` | Editor service and internal integration |
 | `datamodel.s` | Chamber data model |
 
@@ -306,8 +315,12 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 42,189 original instructions, 5,726 references
-and 16 embedded table regions. The checker verifies that `mainwindow.obj`
+The remaining assembly has 36,161 original instructions, 5,101 references
+and 16 embedded table regions. For the C++ viewport, the checker verifies
+ownership of all 221 named methods, the constructor and destructor, the
+global accessor and 28 public variables. It compares 23 static defaults
+with the supplied object. The startup probe checks the four paths and
+the picking table at runtime. The checker verifies that `mainwindow.obj`
 defines all 21 methods moved from these objects, including six metadata
 setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`.
@@ -325,14 +338,14 @@ and 14 matrix, transform and frustum definitions across the three original
 objects. The camera object provides the inline 2D
 constructors and assignment operator used by the motion code.
 It checks the eleven projection, picking and visibility methods and seven
-cursor movement methods, including removal of three private selection buffers.
+cursor movement methods.
 It also checks that `viewportselection.obj` provides the 30 selection, hover,
 input and drag methods and `viewportmouse.obj` provides 29 mouse, menu,
 connection and item placement methods. It verifies all 35 keyboard methods
 in `viewportkeyboard.obj`, including the voxel invalidation method previously
 emitted by both the viewport and the chamber. It also checks both copies
 of the geometry query against `viewportprojection.obj` and verifies the 18
-methods in `viewportrender.obj` and the five original geometry masks.
+methods in `viewportrender.obj`.
 It verifies the 15 drawing methods in `viewportdrawing.obj`. The client
 link map must resolve the public drawing calls and the private backdrop,
 handle, backface and resize routines to this object.
@@ -340,8 +353,7 @@ The checker verifies 11 scene methods in `viewportscene.obj`. The client
 link map checks the model, cursor preview, surface color, face highlight
 and soft shadow entry points. The simple and hard shadow routines are
 present in the archive and exercised separately in the scene probe.
-The checker verifies all 12 overlay methods in `viewportoverlay.obj` and the
-original three-cell guide length. The client map must resolve chamber reset,
+The checker verifies all 12 overlay methods in `viewportoverlay.obj`. The client map must resolve chamber reset,
 voxel decorators, the selection mesh, surface and volume highlights and
 both extrusion and collision hints to that object.
 The archive and client map must both resolve `VertexShading` and
@@ -914,7 +926,9 @@ The standalone `startup_probe.cpp` checks the viewport constructor with
 zeroed and prefilled storage. It substitutes the chamber reset, UI manager,
 motion and cursor callbacks to check initialization order before rendering.
 It checks both cameras, timer values, case-insensitive resource lookups
-and picking tables with reversed, missing and duplicate entries.
+and picking tables with reversed, missing and duplicate entries. It also
+destroys a borrowed snapshot and a default viewport before the owner and
+checks that the UI manager is destroyed exactly once.
 
 The standalone `dispatch_probe.cpp` compares 13 command traces with the
 original Win32 viewport. The eight handle cases cover the six handle types,
