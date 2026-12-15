@@ -111,11 +111,11 @@ static bool Check( unsigned char fill, bool sparse )
 	{
 		CQP2EditorViewport snapshot( v );
 		CQP2EditorViewport empty;
+		double timer = 0;
+		snapshot.m_pickTimer = &timer;
 		ok &= !snapshot.m_resources.owned && !empty.m_resources.owned;
 	}
 	ok &= phase == 4 && v.m_resources.owned && details[0].name == RENDER_NAME_NONE;
-	delete v.m_frameInterval;
-	delete v.m_pickTimer;
 	v.~CQP2EditorViewport();
 	ok &= phase == 5;
 	return ok;

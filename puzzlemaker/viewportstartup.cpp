@@ -115,4 +115,9 @@ CQP2EditorViewport::~CQP2EditorViewport()
 	for ( int i = ARRAYSIZE( gridStorage ) - 1; i >= 0; --i )
 		reinterpret_cast<QVector<unsigned> *>( gridStorage[i] )->~QVector();
 	reinterpret_cast<QVector<int> *>( m_faceHistory )->~QVector();
+
+	// The live constructor allocates both timers. Probe copies can replace
+	// their borrowed pointers with stack values, so only the owner frees them.
+	delete m_pickTimer;
+	delete m_frameInterval;
 }
