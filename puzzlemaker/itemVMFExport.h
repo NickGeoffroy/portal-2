@@ -167,6 +167,8 @@ struct PickingInfo_t
 };
 class QWheelEvent;
 class QContextMenuEvent;
+class CBatchGeometryQuadPrivate;
+template <class T> class CBatchGeometrySubmitter;
 class CQP2EditorViewport
 {
 	friend class QEvent;
@@ -226,6 +228,7 @@ class CQP2EditorViewport
 	void DrawCaratVolume();
 	void DrawCaratSelectionMesh();
 	void DrawVoxelDecorators();
+	void DrawOutline( const IntVector3D &, Orientation_t, float, CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> & );
 	void DrawFrontFaceProfile( const IntVector3D &, Orientation_t );
 	void DrawFaceHighlight( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );
 	void DrawBoundingQuadsInner( const QVector3D &, const QVector3D &, const QColor &, float, int, bool );

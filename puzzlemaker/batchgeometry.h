@@ -49,9 +49,23 @@ class CBatchGeometryQuadPrivate : public CBatchGeometry
 	friend class CEditorItemBase;
 	friend class BatchGeometryProbe;
 	friend class CQP2EditorViewport;
+	friend class CBatchGeometrySubmitter<CBatchGeometryQuadPrivate>;
 	CBatchGeometryQuadPrivate();
 	void Submit( int ) override;
 };
+// The Win32 scene renderer passes the embedded batch at offset zero.
+template <class T> class CBatchGeometrySubmitter
+{
+	T batch;
+public:
+	CBatchGeometrySubmitter() = default;
+	CBatchGeometrySubmitter( const CBatchGeometrySubmitter & ) = delete;
+	CBatchGeometrySubmitter &operator=( const CBatchGeometrySubmitter & ) = delete;
+	~CBatchGeometrySubmitter() { batch.Draw(); }
+	T *operator->() { return &batch; }
+};
+static_assert( sizeof( CBatchGeometrySubmitter<CBatchGeometryQuadPrivate> ) == 28, "Win32 outline batch" );
+
 class CBatchGeometrySurfaceTexturePrivate : public CBatchGeometry
 {
 	friend class CItemBarrierAnchor;

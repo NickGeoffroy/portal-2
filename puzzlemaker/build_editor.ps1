@@ -488,7 +488,7 @@ try {
             }
         }
         $shadingMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:viewportshading\.obj$'
-        foreach ($method in 'VertexShading') {
+        foreach ($method in 'VertexShading','DrawOutline') {
             if (!($shadingMap | Where-Object { $_.Line.Contains(" ?$method@CQP2EditorViewport@@") })) {
                 throw "Missing linked C++ viewport shading method $method"
             }
