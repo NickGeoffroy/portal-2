@@ -138,6 +138,7 @@ try {
     $tests += "$PSScriptRoot\tests\voxels_probe.cpp"
     $tests += "$PSScriptRoot\tests\dispatch_probe.cpp"
     $tests += "$PSScriptRoot\tests\startup_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editorstate_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
     # would require the newer __dtol3 helper when linking the client.
@@ -405,6 +406,10 @@ try {
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
+        & $linker @linkFlags /out:editorstate.exe editorstate_probe.obj editorstate.obj editorpresentation.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
+        Assert-BuildStep 'Link the editor state probe'
+        & "$work\editorstate.exe"
+        Assert-BuildStep 'Verify compile, save, screenshot, visibility, menu and quit behavior'
         & $linker @linkFlags /out:startup.exe startup_probe.obj viewport.obj editorcamera.obj viewportstartup.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the viewport startup probe'
         & "$work\startup.exe"
