@@ -137,6 +137,7 @@ try {
     $tests += "$PSScriptRoot\tests\shading_probe.cpp"
     $tests += "$PSScriptRoot\tests\voxels_probe.cpp"
     $tests += "$PSScriptRoot\tests\dispatch_probe.cpp"
+    $tests += "$PSScriptRoot\tests\startup_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
     # would require the newer __dtol3 helper when linking the client.
@@ -342,7 +343,9 @@ try {
             foreach ($variant in 'reference','candidate') {
                 $library = if ($variant -eq 'reference') { $reference } else { $candidate }
                 $name = "$prefix$variant"
-                $probeObjects = @("${probe}_probe.obj", "editorcamera.obj")
+                $probeObjects = @("${probe}_probe.obj")
+                # The test viewports use the editor camera without pulling the original GL renderer into the mocks.
+                if ($probe -in 'item','ui','actions','brushcreation','render_utils') { $probeObjects += 'editorcamera.obj' }
                 if ($probe -in 'item','ui','actions','utils') { $probeObjects += 'factory_fixture.obj' }
                 if ($probe -eq 'ui') { $probeObjects += 'viewport_controls_probe.obj','menu_budget_probe.obj','callback_probe.obj' }
                 if ($probe -eq 'puzzlemaker_jpeg') {
@@ -398,6 +401,10 @@ try {
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
+        & $linker @linkFlags /out:startup.exe startup_probe.obj editorcamera.obj viewportstartup.obj intvector.obj carat.obj
+        Assert-BuildStep 'Link the viewport startup probe'
+        & "$work\startup.exe"
+        Assert-BuildStep 'Verify viewport and camera initialization, resource lookup and picking order'
         & $linker @linkFlags /out:dispatch.exe dispatch_probe.obj editorcamera.obj viewportdispatch.obj editoritemconnection.obj editorvectors.obj intvector.obj factory_fixture.obj
         Assert-BuildStep 'Link the viewport dispatch probe'
         & "$work\dispatch.exe"
