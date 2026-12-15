@@ -20,6 +20,7 @@ public:
 	void GetRenderBoundsWorldspace( Vector &, Vector & ) override;
 	bool SetupBones( matrix3x4a_t *, int, int, float ) override;
 
+	void Render( bool wireframe, int sequence, float cycle );
 	bool LoadModel();
 	void UnloadModel();
 	bool IsValid() const;

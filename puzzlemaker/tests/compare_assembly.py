@@ -403,6 +403,9 @@ def compare(name):
             "?GetRenderBoundsWorldspace@CPuzzleModel@@UAEXAAVVector@@0@Z",
             "?SetupBones@CPuzzleModel@@UAE_NPAVmatrix3x4a_t@@HHM@Z",
         }
+        owners["editormodelrender.obj"] = {
+            "?Render@CPuzzleModel@@QAEX_NHM@Z", "?glCallList@@YAXHHM_N@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
