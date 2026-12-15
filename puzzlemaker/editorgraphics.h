@@ -3,6 +3,8 @@
 #include "tier0/fasttimer.h"
 #include "materialsystem/materialsystemutil.h"
 
+class CMeshBuilder;
+
 // Shared by the viewport, the editor passes and the Win32 batch renderer.
 struct GLGlobalState
 {
@@ -31,7 +33,10 @@ struct GLGlobalState
 	unsigned char fogState[4]{};
 	unsigned char fogColor[4]{};
 	QVector3D shadowForward;
-	unsigned char vertexState[0x10]{};
+	IMesh *mesh = nullptr;
+	CMeshBuilder *builder = nullptr;
+	MaterialPrimitiveType_t primitive = MATERIAL_POINTS;
+	int remaining = 0;
 	QColor color;
 	float u = 0, v = 0;
 	unsigned char vertexTail[4]{};
@@ -45,4 +50,5 @@ static_assert( sizeof( GLGlobalState ) == 0x98 &&
 	offsetof( GLGlobalState, width ) == 0x4c &&
 	offsetof( GLGlobalState, fogColor ) == 0x68 &&
 	offsetof( GLGlobalState, shadowForward ) == 0x6c &&
+	offsetof( GLGlobalState, mesh ) == 0x78 && offsetof( GLGlobalState, remaining ) == 0x84 &&
 	offsetof( GLGlobalState, color ) == 0x88, "Win32 graphics state" );

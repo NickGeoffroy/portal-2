@@ -380,6 +380,15 @@ def compare(name):
             "?GetSequenceCycleRate@CPuzzleModel@@QAEMH@Z", "?IsSequenceLooping@CPuzzleModel@@QAE_NH@Z",
             "?AddQuad@CPuzzleModel@@QAEXABVVector@@000@Z", "?IsValid@CPuzzleModel@@QBE_NXZ",
         }
+        owners["editorgeometry.obj"] = {
+            "?glBegin@@YAXHH@Z", "?glEnd@@YAXXZ", "?glVertex3f@@YAXMMM@Z",
+            "?qglVertex@@YAXABVQVector3D@@@Z",
+        }
+        # imesh.h supplies the mesh, vertex and index builders used by glBegin/glEnd.
+        builders = {k for k in old.public() if re.search(r"C(?:Mesh|Vertex|Index)Builder@@", k)}
+        assert len(builders) == 32
+        owners["editorgeometry.obj"] |= builders
+        owners["render_utils.obj"] = {"?glBeginLines@@YAXHH@Z"}
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
