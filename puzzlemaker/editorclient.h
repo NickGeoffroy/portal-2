@@ -21,4 +21,5 @@ class CGLStateScope
 public:
 	CGLStateScope();
 	~CGLStateScope();
+	void ValidateMatrixStack();
 };

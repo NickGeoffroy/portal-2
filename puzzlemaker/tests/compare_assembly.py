@@ -351,6 +351,14 @@ def compare(name):
             "GetAnimationInfo",
         }
         owners["editorresources.obj"] = service_symbols(old, editorresources_methods)
+        owners["editorgraphics.obj"] = {
+            "??0GLGlobalState@@QAE@XZ", "??1GLGlobalState@@QAE@XZ", "??0CGLStateScope@@QAE@XZ",
+            "??1CGLStateScope@@QAE@XZ", "?ValidateMatrixStack@CGLStateScope@@QAEXXZ",
+            "?glMatrixMode@@YAXW4MaterialMatrixMode_t@@@Z", "?glPushMatrix@@YAXXZ", "?glPopMatrix@@YAXXZ",
+            "?glLoadIdentity@@YAXXZ", "?glLoadMatrixd@@YAXPBM@Z", "?glTranslatef@@YAXMMM@Z",
+            "?glRotatef@@YAXMMMM@Z", "?gluPerspective@@YAXNNNN@Z", "?glOrtho@@YAXNNNNNN@Z",
+            "?gluPickMatrix@@YAXNNNNQAH@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata

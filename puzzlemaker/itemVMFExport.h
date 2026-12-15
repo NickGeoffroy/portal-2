@@ -176,6 +176,7 @@ class CQP2EditorViewport
 {
 	friend class QEvent;
 	friend class CPuzzleMaker;
+	friend class CGLStateScope;
 	friend struct EditorServiceProbe;
 	static IntVector3D FaceNormal( int side )
 	{

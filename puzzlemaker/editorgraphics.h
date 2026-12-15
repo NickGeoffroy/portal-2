@@ -1,0 +1,43 @@
+#pragma once
+#include "itemVMFExport.h"
+#include "materialsystem/materialsystemutil.h"
+
+// Shared by the viewport, the editor passes and the Win32 batch renderer.
+struct GLGlobalState
+{
+	GLGlobalState();
+	~GLGlobalState();
+
+	CMatRenderContextPtr context;
+	unsigned char batch[0x20]{};
+	unsigned *selectionBuffer = nullptr;
+	int selectionSize = 0;
+	bool selecting = false;
+	int nameDepth = 0;
+	MaterialMatrixMode_t matrixMode = MATERIAL_VIEW;
+	int matrixDepth = 0;
+	bool shadows = false, flashlight = false, glow = false;
+	bool depthWrite = true, depthTest = true, textured = false;
+	CMaterialReference overrideMaterial;
+	int texture = 0;
+	int width = 0, height = 0;
+	QColor clearColor;
+	bool fog = false;
+	float fogStart = 0, fogEnd = 10000;
+	unsigned char fogState[4]{};
+	unsigned char fogColor[4]{};
+	QVector3D shadowForward;
+	unsigned char vertexState[0x10]{};
+	QColor color;
+	float u = 0, v = 0;
+	unsigned char vertexTail[4]{};
+};
+static_assert( sizeof( GLGlobalState ) == 0x98 &&
+	offsetof( GLGlobalState, selectionBuffer ) == 0x24 &&
+	offsetof( GLGlobalState, matrixMode ) == 0x34 &&
+	offsetof( GLGlobalState, shadows ) == 0x3c &&
+	offsetof( GLGlobalState, overrideMaterial ) == 0x44 &&
+	offsetof( GLGlobalState, width ) == 0x4c &&
+	offsetof( GLGlobalState, fogColor ) == 0x68 &&
+	offsetof( GLGlobalState, shadowForward ) == 0x6c &&
+	offsetof( GLGlobalState, color ) == 0x88, "Win32 graphics state" );

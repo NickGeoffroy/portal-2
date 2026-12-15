@@ -1,25 +1,12 @@
 #include "editorclient.h"
 #include "itemVMFExport.h"
-#include "materialsystem/materialsystemutil.h"
+#include "editorgraphics.h"
 #include "istudiorender.h"
 #include "engine/ivmodelrender.h"
 #include "tier1/convar.h"
 
 extern IStudioRender *g_pStudioRender;
 extern IVModelRender *modelrender;
-
-// Only the prefix accessed by these passes. The graphics backend owns the
-// complete state and can replace it when entering or leaving a scope.
-struct GLGlobalState
-{
-	IMatRenderContext *context;
-	unsigned char state[0x38];
-	bool shadows, flashlight, glow;
-	unsigned char flags[5];
-	CMaterialReference overrideMaterial;
-};
-static_assert( offsetof( GLGlobalState, shadows ) == 0x3c &&
-	offsetof( GLGlobalState, overrideMaterial ) == 0x44, "Win32 graphics state" );
 
 GLGlobalState &CPuzzleMaker::GLState()
 {
@@ -44,7 +31,7 @@ void CPuzzleMaker::UpdateDepthShadowMap( FlashlightState_t *light, CTextureRefer
 
 	const float resolution = light->m_flShadowMapResolution;
 	const int size = int( resolution + ( resolution >= 0 ? 0.5f : -0.5f ) );
-	auto *context = g_PuzzleMaker.GLState().context;
+	IMatRenderContext *context = g_PuzzleMaker.GLState().context;
 	context->PushRenderTargetAndViewport( *color, *depth, 0, 0, size, size );
 	context->ClearBuffers( false, true, false );
 	context->SetShadowDepthBiasFactors( light->m_flShadowSlopeScaleDepthBias, light->m_flShadowDepthBias );
@@ -64,7 +51,7 @@ void CPuzzleMaker::RenderFlashlightPass( FlashlightState_t *light, CTextureRefer
 		return;
 
 	CGLStateScope scope;
-	auto *context = g_PuzzleMaker.GLState().context;
+	IMatRenderContext *context = g_PuzzleMaker.GLState().context;
 	context->SetFlashlightMode( true );
 	context->SetFlashlightStateEx( *light, *worldToShadow, *depth );
 	g_pStudioRender->ClearAllShadows();
