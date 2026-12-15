@@ -138,6 +138,7 @@ try {
     $tests += "$PSScriptRoot\tests\voxels_probe.cpp"
     $tests += "$PSScriptRoot\tests\dispatch_probe.cpp"
     $tests += "$PSScriptRoot\tests\startup_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editorresources_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorstate_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
@@ -406,6 +407,10 @@ try {
         Assert-BuildStep 'Link the viewport voxels probe'
         & "$work\voxels.exe"
         Assert-BuildStep 'Compare textured voxel colors, picking, shadows and opaque traversal'
+        & $linker @linkFlags /out:editorresources.exe editorresources_probe.obj editorresources.obj
+        Assert-BuildStep 'Link the editor resource probe'
+        & "$work\editorresources.exe"
+        Assert-BuildStep 'Verify model, texture and animation handles'
         & $linker @linkFlags /out:editorstate.exe editorstate_probe.obj editorstate.obj editorpresentation.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the editor state probe'
         & "$work\editorstate.exe"
