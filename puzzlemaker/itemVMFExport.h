@@ -909,6 +909,9 @@ public:
 
 private:
 	friend struct EditorServiceProbe;
+	void DoAutosave();
+	void UpdateSaveAsync();
+	void UpdateScreenshotAsync();
 	bool UpdateQProcesses();
 	void ProcessQtEventQueue();
 	void EnableInput( bool );
@@ -917,7 +920,8 @@ private:
 	void QueueMouseEvent( int type, ButtonCode_t code );
 
 	bool m_visible;
-	unsigned char visibilityState[11];
+	bool m_active;
+	unsigned char visibilityState[10];
 	bool m_inputEnabled;
 	unsigned char inputState[15];
 	CQP2EditorMainWindow *m_window;
@@ -927,7 +931,11 @@ private:
 	CTSQueue<IQEvent *> m_events;
 	unsigned char renderState[64];
 	int m_cursorX, m_cursorY;
-	unsigned char remainingState[24];
+	bool m_screenshotPending, m_screenshotAutoSave;
+	ScreenshotCallback_t m_screenshotCallback;
+	bool m_saving;
+	float m_saveStarted;
+	unsigned char remainingState[8];
 };
 static_assert( sizeof( CPuzzleMaker ) == 176, "Win32 editor service layout" );
 extern CPuzzleMaker g_PuzzleMaker;
@@ -1210,6 +1218,7 @@ class QStringList;
 class CQP2EditorMainWindow
 {
 	friend class QEvent;
+	friend class CPuzzleMaker;
 public:
 	CQP2EditorMainWindow() = default;
 	explicit CQP2EditorMainWindow( QWidget * );

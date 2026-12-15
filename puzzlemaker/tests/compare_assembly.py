@@ -305,6 +305,12 @@ def check_viewport(old, new, moved):
     print(f"viewport matched {len(methods)} methods, GetViewport and {len(fields)} globals")
 
 
+def service_symbols(old, names):
+    keys = {k for k in old.public() if "@CPuzzleMaker@@" in k and k[1:].split("@", 1)[0] in names}
+    assert len(keys) == len(names), names - {k[1:].split("@", 1)[0] for k in keys}
+    return keys
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -315,6 +321,14 @@ def compare(name):
         deferred = {key for key in methods if "PAVIQEvent@@" in key and "CTSQueue" not in key}
         assert len(deferred) == 24
         owners["editorservice.obj"] = SERVICE_METHODS | deferred
+        editorstate_methods = {
+            "CompilePuzzle", "CancelCompile", "IsCompiling", "GetCurrentCompileProgress",
+            "HasUnsavedChanges", "HasUncompiledChanges", "HasErrors", "IsOverLimits",
+            "GetPuzzleInfo", "GetTagsForCurrentPuzzle", "PublishPuzzle_Dev", "AutoSave_Dev",
+            "UpdateSaveFileVersion", "DoAutosave", "IsSaving", "UpdateSaveAsync",
+            "TakeScreenshotSync", "IsTakingScreenshotASyncNotAutoSave", "UpdateScreenshotAsync",
+        }
+        owners["editorstate.obj"] = service_symbols(old, editorstate_methods)
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
@@ -509,6 +523,11 @@ def compare(name):
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
+            continue
+        if name == "puzzlemaker_internal" and key.startswith("local_1008_?flLastAutosaveTime@"):
+            # DoAutosave now owns its private, initially overdue clock in C++.
+            assert section.name == ".data" and section.data == struct.pack("<d", -3.4028234663852886e38)
+            assert not rest and not section.relocations and key not in symbols
             continue
         target = symbols[key]
         j = target.section

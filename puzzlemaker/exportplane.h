@@ -119,6 +119,7 @@ public:
 	CVoxelTestChamber(); // Implemented in the chamber data model.
 	~CVoxelTestChamber();
 	bool GetChamberDirty() const;
+	bool GetPreviewDirty() const;
 	void MarkPreviewDirty( bool );
 	void MarkChamberDirty( bool );
 	int GetLastCompileTimeMS();
