@@ -1393,21 +1393,6 @@ L206_10:
     popl %ebp
     retl $8
 
-.section .text,"xr",discard,"?IsAntLineMapReady@CVoxelTestChamber@@QBE_NXZ"
-.p2align 4
-.def "?IsAntLineMapReady@CVoxelTestChamber@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?IsAntLineMapReady@CVoxelTestChamber@@QBE_NXZ"
-"?IsAntLineMapReady@CVoxelTestChamber@@QBE_NXZ":
-    cmpb $0, 0x413499(%ecx)
-    je L232_18
-    cmpb $0, 0x41349a(%ecx)
-    je L232_18
-    movl $1, %eax
-    retl
-L232_18:
-    xorl %eax, %eax
-    retl
-
 .section .text,"xr",discard,"?BeginExtrusionActions@CActionFactory@@QAEXXZ"
 .p2align 4
 .def "?BeginExtrusionActions@CActionFactory@@QAEXXZ"; .scl 2; .type 32; .endef
@@ -1514,28 +1499,6 @@ L232_18:
     xorl %eax, %eax
     cmpb %al, 0x14(%ecx)
     seteb %al
-    retl
-
-.section .text,"xr",one_only,"?AntLineNeedsUpdate@CVoxelTestChamber@@QAEXXZ"
-.p2align 4
-.def "?AntLineNeedsUpdate@CVoxelTestChamber@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?AntLineNeedsUpdate@CVoxelTestChamber@@QAEXXZ"
-"?AntLineNeedsUpdate@CVoxelTestChamber@@QAEXXZ":
-    xorps %xmm0, %xmm0
-    pushl %ebx
-    xorl %ebx, %ebx
-    movw $1, 0x413498(%ecx)
-    movb %bl, 0x41349a(%ecx)
-    movl %ebx, 0x41349c(%ecx)
-    movl %ebx, 0x4134a0(%ecx)
-    movl %ebx, 0x4134a4(%ecx)
-    movsd %xmm0, 0x4134b0(%ecx)
-    movl %ebx, 0x4134b8(%ecx)
-    movl %ebx, 0x4134bc(%ecx)
-    calll "?GetAntLineTextureManager@@YAPAVCAntLineTextureManager@@XZ"
-    movl %ebx, 0x15c(%eax)
-    movb $1, "?g_ItemManager@@3VCEditorItemFactory@@A"+3650
-    popl %ebx
     retl
 
 .section .text,"xr",one_only,"?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ"
@@ -3086,183 +3049,6 @@ L612_57:
     retl
 L612_63:
     xorl %eax, %eax
-    popl %ebp
-    retl
-
-.section .text,"xr",one_only,"?UpdateVoxelCachedData@CVoxelTestChamber@@QAEXXZ"
-.p2align 4
-.def "?UpdateVoxelCachedData@CVoxelTestChamber@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?UpdateVoxelCachedData@CVoxelTestChamber@@QAEXXZ"
-"?UpdateVoxelCachedData@CVoxelTestChamber@@QAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x5c, %esp
-    pushl %esi
-    movl %ecx, %esi
-    movl %esi, -8(%ebp)
-    calll "?GetViewport@@YAPAVCQP2EditorViewport@@XZ"
-    movl %eax, -0x1c(%ebp)
-    xorl %eax, %eax
-    movl %eax, -0x10(%ebp)
-    cmpl %eax, 0x413484(%esi)
-    jle L614_1dc
-    pushl %ebx
-    pushl %edi
-    movl %eax, -0x14(%ebp)
-    leal (%ebx), %ebx
-L614_30:
-    xorl %eax, %eax
-    movl %eax, -0xc(%ebp)
-    cmpl %eax, 0x413488(%esi)
-    jle L614_1c3
-L614_41:
-    xorl %edi, %edi
-    movl %edi, -0x18(%ebp)
-    cmpl %edi, 0x41348c(%esi)
-    jle L614_1b3
-    movl -0x14(%ebp), %ecx
-    addl %eax, %ecx
-    imull $0x4e0, %ecx
-    leal 0x72(%ecx,%esi), %ebx
-L614_61:
-    movl -0x10(%ebp), %edx
-    pushl %edi
-    pushl %eax
-    pushl %edx
-    leal -0x38(%ebp), %ecx
-    calll "??0IntVector3D@@QAE@HHH@Z"
-    pushl $6
-    pushl $0
-    pushl %ebx
-    movb $0, -1(%ebx)
-    calll "?_V_memset@@YAXPAXHH@Z"
-    addl $0xc, %esp
-    pushl $0
-    pushl $0
-    pushl $0
-    leal -0x44(%ebp), %ecx
-    calll "??0IntVector3D@@QAE@HHH@Z"
-    pushl %eax
-    leal -0x38(%ebp), %ecx
-    calll "??PIntVector3D@@QBE_NABV0@@Z"
-    testb %al, %al
-    je L614_19d
-    leal 0x413484(%esi), %eax
-    pushl %eax
-    leal -0x38(%ebp), %ecx
-    calll "??MIntVector3D@@QBE_NABV0@@Z"
-    testb %al, %al
-    je L614_19d
-    movl -0x38(%ebp), %eax
-    movl -0x30(%ebp), %ecx
-    imull $0x1a, %eax
-    addl -0x34(%ebp), %eax
-    imull $0x1a, %eax
-    leal 2(%eax,%ecx), %eax
-    leal (%eax,%eax,2), %edx
-    addl %edx, %edx
-    cmpb $0, (%esi,%edx,8)
-    jne L614_19d
-    xorl %edi, %edi
-    movl $"local_4282__g_ivSurfaceNormals", -4(%ebp)
-L614_e1:
-    movl -4(%ebp), %eax
-    pushl %eax
-    leal -0x50(%ebp), %ecx
-    pushl %ecx
-    leal -0x38(%ebp), %ecx
-    calll "??GIntVector3D@@QBE?AV0@ABV0@@Z"
-    pushl $0
-    pushl $0
-    pushl $0
-    leal -0x5c(%ebp), %ecx
-    movl %eax, %esi
-    calll "??0IntVector3D@@QAE@HHH@Z"
-    pushl %eax
-    movl %esi, %ecx
-    calll "??PIntVector3D@@QBE_NABV0@@Z"
-    testb %al, %al
-    je L614_141
-    movl -8(%ebp), %eax
-    addl $0x413484, %eax
-    pushl %eax
-    movl %esi, %ecx
-    calll "??MIntVector3D@@QBE_NABV0@@Z"
-    testb %al, %al
-    je L614_141
-    movl (%esi), %edx
-    movl 8(%esi), %eax
-    imull $0x1a, %edx
-    addl 4(%esi), %edx
-    imull $0x1a, %edx
-    leal 2(%edx,%eax), %eax
-    movl -8(%ebp), %edx
-    leal (%eax,%eax,2), %ecx
-    addl %ecx, %ecx
-    cmpb $0, (%edx,%ecx,8)
-    je L614_182
-L614_141:
-    movb $1, %al
-    movl %edi, %ecx
-    shlb %cl, %al
-    leal -0x20(%ebp), %ecx
-    pushl %ecx
-    leal -0x24(%ebp), %edx
-    orb %al, -1(%ebx)
-    pushl %edx
-    leal -0x28(%ebp), %eax
-    pushl %eax
-    leal -0x2c(%ebp), %ecx
-    pushl %ecx
-    movl -0x1c(%ebp), %ecx
-    pushl %edi
-    leal -0x38(%ebp), %edx
-    pushl %edx
-    calll "?VertexShading@CQP2EditorViewport@@QAEXABVIntVector3D@@W4Orientation_t@@AAH222@Z"
-    movb -0x20(%ebp), %al
-    addb %al, %al
-    addb %al, %al
-    orb -0x24(%ebp), %al
-    addb %al, %al
-    addb %al, %al
-    orb -0x28(%ebp), %al
-    addb %al, %al
-    addb %al, %al
-    orb -0x2c(%ebp), %al
-    movb %al, (%ebx,%edi)
-L614_182:
-    movl -4(%ebp), %eax
-    addl $0xc, %eax
-    incl %edi
-    movl %eax, -4(%ebp)
-    cmpl $"local_4282__g_ivSurfaceNormals"+72, %eax
-    jl L614_e1
-    movl -0x18(%ebp), %edi
-    movl -8(%ebp), %esi
-L614_19d:
-    movl -0xc(%ebp), %eax
-    incl %edi
-    addl $0x30, %ebx
-    movl %edi, -0x18(%ebp)
-    cmpl 0x41348c(%esi), %edi
-    jl L614_61
-L614_1b3:
-    incl %eax
-    movl %eax, -0xc(%ebp)
-    cmpl 0x413488(%esi), %eax
-    jl L614_41
-L614_1c3:
-    movl -0x10(%ebp), %eax
-    addl $0x1a, -0x14(%ebp)
-    incl %eax
-    movl %eax, -0x10(%ebp)
-    cmpl 0x413484(%esi), %eax
-    jl L614_30
-    popl %edi
-    popl %ebx
-L614_1dc:
-    popl %esi
-    movl %ebp, %esp
     popl %ebp
     retl
 
@@ -20489,29 +20275,6 @@ L1465_620:
 .globl "__real@3f400000"
 "__real@3f400000":
     .byte 0x00, 0x00, 0x40, 0x3f
-
-.section .text,"xr",one_only,"?FrameUpdate@CVoxelTestChamber@@QAEXXZ"
-.p2align 4
-.def "?FrameUpdate@CVoxelTestChamber@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?FrameUpdate@CVoxelTestChamber@@QAEXXZ"
-"?FrameUpdate@CVoxelTestChamber@@QAEXXZ":
-    pushl %esi
-    movl %ecx, %esi
-    incl 0x4134bc(%esi)
-    cmpb $0, 0x413499(%esi)
-    jne L1469_1f
-    calll "?GenerateSurfaces@CVoxelTestChamber@@AAEXXZ"
-    movl %esi, %ecx
-    popl %esi
-    jmp "?UpdateCachedExportLimit@CVoxelTestChamber@@AAEXXZ"
-L1469_1f:
-    cmpb $0, 0x41349a(%esi)
-    jne L1469_2d
-    calll "?NeighboringSurfaces@CVoxelTestChamber@@AAEXXZ"
-L1469_2d:
-    movl %esi, %ecx
-    popl %esi
-    jmp "?UpdateCachedExportLimit@CVoxelTestChamber@@AAEXXZ"
 
 .section .text$yc,"xr"
 .p2align 4

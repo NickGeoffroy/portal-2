@@ -34,6 +34,7 @@ public:
 	QString GetIndicatorSignageMaterial( IndicatorSignageType_t ) const;
 	QString GetDoorSignageMaterial( DoorSignage_t ) const;
 	IndicatorSignageType_t GetIndicatorSignageType();
+	void ResetIndicatorSignage() { m_nCurrentSignage = 0; }
 
 private:
 	unsigned m_indicatorDotTextures[INDICATOR_DOT_COUNT] = {};

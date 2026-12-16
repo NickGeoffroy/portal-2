@@ -213,6 +213,7 @@ public:
 	QString voxelMap();
 	void NewChamber();
 	void SetChamberSize( const IntVector3D & );
+	bool IsAntLineMapReady() const;
 	void FrameUpdate();
 	bool CanUpdateAntLine();
 	void ResetAntLineTempData();
@@ -261,11 +262,15 @@ public:
 	CUtlVector<AdditionalFace_t> additionalFaces;
 	IntVector3D m_ivChamberSize;
 	bool m_chamberDirty, m_previewDirty, m_hasPreviewed;
-	unsigned char preview[6];
+	unsigned char preview[5];
+	bool m_bAntLineNeedsUpdate;
 	bool m_bDoneGeneratingAntLineMap, m_bDoneNeighboringSurfaces;
-	unsigned char antLineProgress[13];
+	unsigned char antLinePadding;
+	int m_surfaceX, m_surfaceY, m_surfaceZ;
 	int m_nMaxCost;
-	unsigned char exportState[20];
+	unsigned char exportState[4];
+	double m_antLineTime;
+	int m_surfaceCount, m_antLineFrames;
 	ExportLimitData_t m_exportLimit;
 
 private:
@@ -280,6 +285,9 @@ private:
 	static void AdjacentPlane( const IntVector3D &, const IntVector3D &, const IntVector3D &,
 		IntVector3D &, IntVector3D & );
 	void FinishExtrusion();
+	void GenerateSurfaces();
+	void NeighboringSurfaces();
+	void UpdateCachedExportLimit();
 	void ResetDirty();
 	void ResetExportID();
 };
