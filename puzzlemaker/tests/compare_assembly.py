@@ -744,6 +744,14 @@ def compare(name):
             "?FloodFillGoo@CVoxelTestChamber@@QAEXABVIntVector3D@@@Z",
             "?FloodFillSurfaceSelection@CVoxelTestChamber@@QAEXXZ",
         }
+        owners["chamberbounds.obj"] = {
+            "?GetChamberSize@CVoxelTestChamber@@QAEABVIntVector3D@@XZ",
+            "?GetVolumePlanes@CVoxelTestChamber@@QAEXABVIntVector3D@@00PAV2@111@Z",
+            "?GetExtrudeOffset@CVoxelTestChamber@@QAEHABVIntVector3D@@0@Z",
+            "?GetCurrentMaxSizeOnAxis@CVoxelTestChamber@@QAEHABVIntVector3D@@@Z",
+            "?CanExpandWorld@CVoxelTestChamber@@QAE_NABVIntVector3D@@0@Z",
+            "?CanExtrudeVoid@CVoxelTestChamber@@QAE_NABVIntVector3D@@00@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

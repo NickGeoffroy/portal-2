@@ -142,6 +142,13 @@ public:
 	bool IsInSelection( const IntVector3D & );
 	bool IsInSelectionBoundary( const IntVector3D &, Orientation_t );
 	bool IsSelectingEverything();
+	const IntVector3D &GetChamberSize();
+	void GetVolumePlanes( const IntVector3D &, const IntVector3D &, const IntVector3D &,
+		IntVector3D *, IntVector3D *, IntVector3D *, IntVector3D * );
+	int GetExtrudeOffset( const IntVector3D &, const IntVector3D & );
+	int GetCurrentMaxSizeOnAxis( const IntVector3D & );
+	bool CanExpandWorld( const IntVector3D &, const IntVector3D & );
+	bool CanExtrudeVoid( const IntVector3D &, const IntVector3D &, const IntVector3D & );
 	bool CanExtrudeSolid();
 	bool IsAtCurrentCarat( const IntVector3D & );
 	bool ExtrudeSolid();
