@@ -781,6 +781,12 @@ def compare(name):
         owners["chamberlinks.obj"] = {
             "?AddConnection@CVoxelTestChamber@@QAEXPAVCEditorItemBase@@0W4ConnectionType_t@@@Z",
         }
+        owners["chamberqueries.obj"] = {
+            "?ItemEmbedsAtVoxel@CVoxelTestChamber@@QBE_NABVIntVector3D@@PBVCEditorItemBase@@@Z",
+            "?HasSmallGridItem@CVoxelTestChamber@@QAE_NABVIntVector3D@@W4Orientation_t@@@Z",
+            "?PieceAcrossFrom@CVoxelTestChamber@@QAEXPBVCEditorItemBase@@ABVIntVector3D@@1PAV3@H_N@Z",
+            "?PieceAcrossFrom@CVoxelTestChamber@@QAEXPBVCEditorItemBase@@PAVIntVector3D@@H_N@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
