@@ -124,6 +124,7 @@ public:
 	void MarkChamberDirty( bool );
 	int GetLastCompileTimeMS();
 	void SetLastCompileTime( float );
+	bool GetHasPreviewed() const;
 	void SetHasPreviewed( bool );
 	bool ReadP2CFile( const QString & );
 	bool WriteP2CFile( const QString & );

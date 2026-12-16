@@ -416,6 +416,9 @@ def compare(name):
             "?TakeScreenshotAsync@CPuzzleMaker@@UAEXP6AXPBD@Z_N2@Z",
             "?SetPuzzleInfo@CPuzzleMaker@@UAEXABUPuzzleFilesInfo_t@@@Z",
         }
+        owners["editorsave.obj"] = {
+            "?SavePuzzle@CPuzzleMaker@@UAEX_N@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
