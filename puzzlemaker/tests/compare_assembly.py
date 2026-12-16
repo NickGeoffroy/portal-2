@@ -797,6 +797,10 @@ def compare(name):
             "?AddCollisionEntry@CVoxelTestChamber@@QAEXABVIntVector3D@@ABUCollisionEntry_t@@@Z",
             "?ClearAllCollisioEntries@CVoxelTestChamber@@QAEXXZ",
         }
+        owners["chamberlayouts.obj"] = {
+            "?InitializeAxes@CVoxelTestChamber@@QAEXXZ", "?InitializeRandom@CVoxelTestChamber@@QAEXXZ",
+            "?InitializeBox@CVoxelTestChamber@@QAEXXZ", "?voxelMap@CVoxelTestChamber@@QAE?AVQString@@XZ",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

@@ -207,6 +207,10 @@ public:
 	bool IsPositionInBound( const IntVector3D & );
 	void SetSolid( const IntVector3D &, bool );
 	void SetPortalable( const IntVector3D &, Orientation_t, bool );
+	void InitializeAxes();
+	void InitializeRandom();
+	void InitializeBox();
+	QString voxelMap();
 	void NewChamber();
 	void SetChamberSize( const IntVector3D & );
 	void FrameUpdate();
