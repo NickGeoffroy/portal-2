@@ -1,5 +1,4 @@
 import hashlib
-import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -46,15 +45,32 @@ class DependencyTest(unittest.TestCase):
         order = build.build_order(["client", "server", "tier0"], specs)
         self.assertEqual(order, ["tier0", "tier1", "vstdlib", "client", "server"])
 
+    def test_shader_backends(self):
+        specs = build.all_specs()
+        dx9, vk = specs["shaderapidx9"], specs["shaderapivk"]
+        self.assertIn("shaderapivk", build.DEFAULT_TARGETS)
+        self.assertEqual(dx9["sources"], vk["sources"])
+        self.assertEqual(dx9["includes"], vk["includes"])
+        self.assertEqual(set(vk["defines"]) - set(dx9["defines"]),
+                         {"DLLNAME=shaderapivk", "MEMOVERRIDE_MODULE=shaderapivk", "SHADERAPIVK"})
+        self.assertEqual(set(dx9["defines"]) - set(vk["defines"]),
+                         {"DLLNAME=shaderapidx9", "MEMOVERRIDE_MODULE=shaderapidx9"})
+        for target, wanted, excluded in (("shaderapidx9", "d3d9", "dxvk_d3d9"),
+                                         ("shaderapivk", "dxvk_d3d9", "d3d9")):
+            order = build.build_order([target], specs)
+            self.assertLess(order.index(wanted), order.index(target))
+            self.assertIn("d3dx9_43", order)
+            self.assertNotIn(excluded, order)
+        self.assertEqual(build.import_names(specs["dxvk_d3d9"]), (["Direct3DCreate9"], ["_Direct3DCreate9@4"]))
+
     def test_cycle(self):
         specs = {"a": {"libraries": ["@b.lib"]}, "b": {"libraries": ["@a.lib"]}}
         with self.assertRaisesRegex(ValueError, "Circular dependency on a"):
             build.build_order(["a"], specs)
 
     def test_manifests_build_all_project_libraries(self):
-        manifests = {p.stem: json.loads(p.read_text(encoding="utf-8"))
-                     for p in build.HERE.glob("*.json")}
-        available = set(manifests) | set(build.HELPERS) | {"jpeglib_mfc"}
+        manifests = build.all_specs()
+        available = set(manifests) | set(build.HELPERS)
         generated = {f"@{name}.lib" for name in available}
         for target, spec in manifests.items():
             for path in spec.get("libraries", []):

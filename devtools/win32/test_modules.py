@@ -1,7 +1,6 @@
 """Test codecs, graphics, TrackIR, tool libraries, DLL imports, matchmaking and the Game Coordinator."""
 import argparse
 import csv
-import json
 import os
 from pathlib import Path
 import re
@@ -10,7 +9,7 @@ import subprocess as sp
 import sys
 from uuid import uuid4
 
-from build import HERE, OUT, ROOT, VC, WIN, find_tools, import_names, msvc_environment, run
+from build import HERE, OUT, ROOT, VC, WIN, all_specs, find_tools, import_names, msvc_environment, run
 import inventory
 
 
@@ -34,7 +33,16 @@ def check_imports(out, tools):
     with (out / inventory.REPORT).open(encoding="utf-8-sig", newline="") as stream:
         products = {r["Targets"]: out / r["Path"] for r in csv.DictReader(stream)
                     if r["Kind"].startswith("Built ")}
-    manifests = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in HERE.glob("*.json")}
+    manifests = all_specs()
+    # Both providers export Direct3DCreate9. Verify the DLL as well as the symbol.
+    for target, provider in (("shaderapidx9", "d3d9.dll"), ("shaderapivk", "dxvk_d3d9.dll")):
+        if target not in products:
+            continue
+        text = sp.check_output([tools / "dumpbin.exe", "/nologo", "/imports", products[target]],
+                               encoding="mbcs", errors="replace")
+        modules = set(re.findall(r"^\s+(\S+\.dll)\s*$", text.lower(), re.M))
+        if modules.intersection({"d3d9.dll", "dxvk_d3d9.dll"}) != {provider}:
+            raise RuntimeError(f"Wrong D3D9 provider for {target}, expected only {provider}")
     for name, spec in manifests.items():
         if "imports" not in spec:
             continue
