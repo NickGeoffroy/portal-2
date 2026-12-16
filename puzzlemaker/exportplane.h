@@ -164,6 +164,9 @@ public:
 	bool ExpandWorldSize( const IntVector3D &, const IntVector3D & );
 	void ExtrudeVolume( const IntVector3D &, const IntVector3D &, const IntVector3D &, bool );
 	void FixUpWorldSize();
+	CEditorItemBase *AddPieceAtCarat( const QString & );
+	void InsertPieceType( int );
+	bool RemovePiece( const IntVector3D & );
 	void SetPieceConfigValue( CEditorItemBase *, int );
 	bool MovePiece( CEditorItemBase *, const IntVector3D &, const QVector3D &, const IntVector3D & );
 	void AddConnection( CEditorItemBase *, CEditorItemBase *, ConnectionType_t );
