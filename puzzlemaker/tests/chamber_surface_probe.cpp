@@ -5,7 +5,7 @@
 #include <stdlib.h>
 
 double g_flCurTime, g_flDeltaTime = 60.0;
-double g_antLineLastUpdateTime = -1, g_antLineStartUpdateTime;
+extern double g_antLineLastUpdateTime, g_antLineStartUpdateTime;
 static int checks, failures;
 static void Check( bool ok, int line )
 {
@@ -187,6 +187,7 @@ static void LocalGeometry( CVoxelTestChamber &c )
 
 int main()
 {
+	CHECK( g_antLineLastUpdateTime == -1.0 && g_antLineStartUpdateTime == 0.0 );
 	auto &c = g_TestChamber;
 	LocalGeometry( c );
 	c.SetChamberSize( IntVector3D( 4, 3, 3 ) );

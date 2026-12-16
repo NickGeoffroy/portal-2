@@ -78,8 +78,10 @@ function Get-ItemBaseMethods([string]$object) {
     }
 }
 
-if (!$PSBoundParameters.ContainsKey('Zig') -and !(Test-Path -LiteralPath $Zig)) { $Zig = 'zig.exe' }
-$Zig = (Get-Command $Zig -CommandType Application -ErrorAction Stop).Source
+if ($CheckAssembly) {
+    if (!$PSBoundParameters.ContainsKey('Zig') -and !(Test-Path -LiteralPath $Zig)) { $Zig = 'zig.exe' }
+    $Zig = (Get-Command $Zig -CommandType Application -ErrorAction Stop).Source
+}
 $oldZigCache = $env:ZIG_GLOBAL_CACHE_DIR
 $oldInclude = $env:INCLUDE
 $oldLib = $env:LIB
@@ -109,7 +111,6 @@ try {
         'itemlightbridge','itemstairs','itemangledpanel','itempanelflip','itempistonplatform','itempistonplatformextent',
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
-    $assemblyNames = @('datamodel')
     $names = @('editorkeyvalues','editorfilebuffer','chamberantlines','chambergoo','chamberread','chamberwrite','chamberlifetime','chamberfile','chamberexport','chamberworld','chamberlights','chamberbrushes','chambermaterials','chamberneighbors','chambergenerate','chamberprogress','chambernodes','chamberinit','chambercache','chamberlayouts','chambercollision','chamberdelete','chamberqueries','chamberlinks','chamberpieces','chamberextrusion','chambersize','chamberanchors','chamberbounds','chamberflood','chambercopy','chamberfaces','chambercarat','chamberportal','chamberselection','chambervoxels','chamberstate','editoroverlay','editorlight','editorstartup','editorlevels','editorsave','editormetadata','editorfiles','editormodelrender','editormodelsetup','editorgeometry','editormodel','editortexture','editorrenderstate','editorgraphics','editorresources','editorpasses','editorframe','editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
@@ -164,13 +165,6 @@ try {
     Get-Content compile.log
     Assert-BuildStep 'Compile editor sources and probe'
 
-    $env:ZIG_GLOBAL_CACHE_DIR = "$work\zig-cache"
-    foreach ($name in $assemblyNames) {
-        Write-Host "Assembling recovered/$name.s"
-        & $Zig cc -target x86-windows-msvc -g0 -Wno-unused-command-line-argument -c -x assembler "$PSScriptRoot\recovered\$name.s" -o "$name.obj"
-        Assert-BuildStep "Assemble $name"
-        $objects += "$name.obj"
-    }
     # Always create a fresh archive. Only the comparison tests need the supplied one.
     & $librarian /nologo /machine:x86 "/out:$candidate" @objects > archive.log
     Get-Content archive.log
@@ -178,18 +172,18 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 151 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
-    Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly source."
+    if ($built.Count -ne 150 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ sources."
 
     if (!$BuildOnly) {
         Copy-Item "$GameBin\tier0.dll","$GameBin\vstdlib.dll" -Destination $work
         $members = @(& $librarian /nologo /list $reference)
         Assert-BuildStep 'Read supplied archive'
-        foreach ($object in ($objects + 'keyvalues_qt.obj')) {
+        foreach ($object in ($objects + 'keyvalues_qt.obj' + 'datamodel.obj')) {
             if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','editorframe.obj','editorpasses.obj','editorresources.obj','editorgraphics.obj','editorrenderstate.obj','editortexture.obj','editormodel.obj','editorgeometry.obj','editormodelsetup.obj','editormodelrender.obj','editorfiles.obj','editormetadata.obj','editorsave.obj','editorlevels.obj','editorstartup.obj','editorlight.obj','editoroverlay.obj','chamberstate.obj','chambervoxels.obj','chamberselection.obj','chamberportal.obj','chambercarat.obj','chamberfaces.obj','chambercopy.obj','chamberflood.obj','chamberbounds.obj','chamberanchors.obj','chambersize.obj','chamberextrusion.obj','chamberpieces.obj','chamberlinks.obj','chamberqueries.obj','chamberdelete.obj','chambercollision.obj','chamberlayouts.obj','chambercache.obj','chamberinit.obj','chambernodes.obj','chamberprogress.obj','chambergenerate.obj','chamberneighbors.obj','chambermaterials.obj','chamberbrushes.obj','chamberlights.obj','chamberworld.obj','chamberexport.obj','chamberfile.obj','chamberlifetime.obj','chamberwrite.obj','chamberread.obj','chambergoo.obj','chamberantlines.obj','editorfilebuffer.obj','editorkeyvalues.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
-            if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj','puzzlemaker_internal.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
+            if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj','puzzlemaker_internal.obj','datamodel.obj') {
                 & $librarian /nologo "/extract:$($match[0])" "/out:original-$object" $reference
                 Assert-BuildStep "Extract comparison reference for $object"
             }
@@ -355,7 +349,11 @@ try {
         }
         Write-Host "Matched the constructor and $($cppWindow.Count) C++ window methods."
         if ($CheckAssembly) {
-            & python "$PSScriptRoot\tests\compare_assembly.py" viewport puzzlemaker_internal @assemblyNames
+            # Assemble the historical helpers only for comparison, outside the C++ archive.
+            $env:ZIG_GLOBAL_CACHE_DIR = "$work\zig-cache"
+            & $Zig cc -target x86-windows-msvc -g0 -Wno-unused-command-line-argument -c -x assembler "$PSScriptRoot\recovered\datamodel.s" -o datamodel.obj
+            Assert-BuildStep 'Assemble the data model comparison fixture'
+            & python "$PSScriptRoot\tests\compare_assembly.py" viewport puzzlemaker_internal datamodel
             Assert-BuildStep 'Compare recovered x86 code and data'
         }
 
@@ -528,7 +526,10 @@ try {
         & $linker "@$work\client.rsp" /LTCG > "$work\client-link.log"
         Get-Content "$work\client-link.log" -Tail 12
         Assert-BuildStep 'Relink client'
-        foreach ($name in ($names + $assemblyNames)) {
+        if (Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:datamodel\.obj$' -Quiet) {
+            throw 'The assembly comparison fixture reached the client'
+        }
+        foreach ($name in $names) {
             # The standalone probes call the diagnostic layouts and ambient lighting helpers directly.
             if ($name -in 'chamberlayouts','chamberlights') { continue }
             if (!(Select-String -SimpleMatch "puzzlemaker_lib:$name.obj" "$work\client.map" -Quiet)) {
@@ -829,7 +830,8 @@ try {
             }
         }
         $chamberprogressMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:chamberprogress\.obj$'
-        foreach ($symbol in '?CanUpdateAntLine@CVoxelTestChamber@@','?ResetAntLineTempData@CVoxelTestChamber@@') {
+        foreach ($symbol in '?CanUpdateAntLine@CVoxelTestChamber@@','?ResetAntLineTempData@CVoxelTestChamber@@',
+            '?g_antLineLastUpdateTime@@3NA','?g_antLineStartUpdateTime@@3NA') {
             if (!($chamberprogressMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ chamberprogress symbol $symbol"
             }

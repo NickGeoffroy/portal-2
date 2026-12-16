@@ -2,7 +2,8 @@
 #include "tier0/platform.h"
 
 extern double g_flCurTime, g_flDeltaTime;
-extern double g_antLineLastUpdateTime, g_antLineStartUpdateTime;
+double g_antLineLastUpdateTime = -1.0;
+double g_antLineStartUpdateTime = 0.0;
 
 bool CVoxelTestChamber::CanUpdateAntLine()
 {

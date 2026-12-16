@@ -18,7 +18,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "out/win32"
 SDK = Path(os.environ.get("PORTAL2_SDK", ROOT / ".build-tools/sdk")).resolve()
-ZIG = Path(os.environ.get("PORTAL2_ZIG", ROOT / ".build-tools/zig/zig.exe")).resolve()
 VC = SDK / "vc_stdx86/Program Files/Microsoft Visual Studio 10.0/VC"
 WIN = SDK / "WinSDKBuild/Program Files/Microsoft SDKs/Windows/v7.1"
 GC_SCHEMA = ROOT / "game/gc/portal2/portal2_gcschema.sch"
@@ -179,8 +178,6 @@ def helper(name, out):
     work = out / name
     args = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
             ROOT / HELPERS[name], "-SdkRoot", SDK, "-BuildOnly", "-BuildDirectory", work]
-    if name == "puzzlemaker_lib":
-        args += ["-Zig", ZIG]
     run(args, out / f"{name}.log")
     shutil.copyfile(work / f"{name}.lib", out / "lib" / f"{name}.lib")
 
@@ -367,8 +364,6 @@ def main():
     needed = [tools / "link.exe", tools / "lib.exe", tools / "cl.exe", VC / "bin/cl.exe",
               VC / "include/stdio.h", VC / "lib/libcmt.lib", WIN / "Include/windows.h",
               WIN / "Lib/kernel32.lib"]
-    if "client" in targets:
-        needed.append(ZIG)
     if "vphysics" in targets:
         needed.extend(DONOR / name for name, _ in physics_sources() if name.endswith((".cpp", ".h")))
     if "gc" in targets and args.check:

@@ -374,6 +374,15 @@ def service_symbols(old, names):
     return keys
 
 
+def clock_value(obj, name):
+    symbol, = [s for s in obj.symbols.values() if s.name == name and s.section > 0]
+    section = obj.sections[symbol.section]
+    assert section.size >= symbol.offset + 8
+    if section.name == ".bss":
+        return 0.0
+    return struct.unpack_from("<d", section.data, symbol.offset)[0]
+
+
 def compare(name):
     old = Object(f"original-{name}.obj")
     new = Object(f"{name}.obj")
@@ -818,6 +827,12 @@ def compare(name):
             "?HasAntLineNodes@VoxelSurface_t@@QBE_NXZ",
             "?IsCollisionAt@OccupiedVoxel@CEditorItemFactory@@QBE_NABVIntVector3D@@W4Orientation_t@@H@Z",
         }
+        # The comparison fixture retains the original clock storage along with
+        # adjacent private data. Only the C++ clocks enter the editor archive.
+        progress = Object("chamberprogress.obj")
+        for clock, initial in (("?g_antLineLastUpdateTime@@3NA", -1.0), ("?g_antLineStartUpdateTime@@3NA", 0.0)):
+            assert clock in progress.public()
+            assert clock_value(old, clock) == clock_value(progress, clock) == initial, clock
         owners["chamberprogress.obj"] = {
             "?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ",
             "?ResetAntLineTempData@CVoxelTestChamber@@QAEXXZ",
