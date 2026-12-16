@@ -17,13 +17,13 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-eight. Nineteen more objects implement widgets, vectors, viewport cursors,
+eleven. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 107 objects from 105 C++ and two assembly sources.
+contains 110 objects from 108 C++ and two assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -49,6 +49,21 @@ metadata, tags, save upgrades, developer publishing and autosaves. A failed
 autosave leaves the timer due. The screenshot completion handler clears the
 pending flags before capture and only calls back after a successful JPEG.
 The pending save indicator expires after two seconds or on deactivation.
+
+`editorfiles.cpp` handles new chambers, loading and developer commands.
+The account folder comes from the last component of the engine save path.
+The developer save command uses the title to restore the normal file name.
+
+`editormetadata.cpp` applies the window metadata and schedules screenshots.
+The editor uses the low 32 bits of the Workshop ID and both 64-bit timestamps.
+Named screenshots use the puzzle file's base name. A request without a
+puzzle name uses `untitled.jpg`.
+
+`editorsave.cpp` queues the save dialog for an untitled chamber. A new
+file name uses the creation timestamp and clears the Workshop ID. A failed
+write leaves the save indicator active and skips cleanup. A successful
+write copies the preview map if available, attempts to copy the temporary
+screenshot and removes the account's autosave.
 
 `editorpresentation.cpp` handles activation, visibility, level readiness,
 menu cancellation, quit requests, localization, text measurement and editor
@@ -383,7 +398,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 30,359 original instructions, 4,103 references
+The remaining assembly has 28,986 original instructions, 3,860 references
 and 12 embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
@@ -394,7 +409,10 @@ setters previously emitted by both the editor service and the chamber.
 It requires 15 service methods and `QEvent::Process` in `editorservice.obj`,
 19 methods in `editorstate.obj`, 20 in `editorpresentation.obj`, two in
 `editorframe.obj`, five in `editorpasses.obj` and five in `editorresources.obj`.
-The client map checks 42 of the 51 methods in the latter five objects.
+The checker also requires seven methods in `editorfiles.obj`, two in
+`editormetadata.obj` and one in `editorsave.obj`. The client map checks
+the eight public file methods and 42 of the 51 methods in the state,
+presentation, frame, passes and resources objects.
 The other nine are available in the archive and can be inlined or omitted
 by the linker.
 The checker verifies 15 graphics functions, 24 render state functions,
@@ -1019,6 +1037,12 @@ The standalone `editorresources_probe.cpp` records calls to mock model and
 texture constructors. It checks case-insensitive path conversion, empty
 texture names, duplicate handles, material lookup, sequence dispatch and
 out-of-range indices, including unsigned values with the high bit set.
+
+The standalone `editorfiles_probe.cpp` records engine commands, window
+calls and filesystem requests in memory. It checks account paths, new
+and loaded chambers, developer file names, metadata widths, screenshot
+requests, manual saves, generated names and failed writes. It also checks
+that a failed preview copy still permits screenshot and autosave handling.
 
 The standalone `editorstate_probe.cpp` uses mock compiler, save, capture
 and UI callbacks. It checks duplicate compile requests, error reporting,
