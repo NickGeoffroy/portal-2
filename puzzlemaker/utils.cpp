@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "editorfiles.h"
 #include "tier1/strtools.h"
 #include <math.h>
 
@@ -143,7 +144,7 @@ QString CreateConnectionString( const QString &event, const QString &target, con
 
 void WriteRawStringToDataStream( QDataStream &stream, const QString &s )
 {
-	stream.file->data.Put( s.Get(), s.Length() );
+	stream.file->buffer.Put( s.Get(), s.Length() );
 }
 
 void PrintTab( int tabs, const QString &s )

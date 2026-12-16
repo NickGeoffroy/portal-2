@@ -45,13 +45,16 @@ QString CreateConnectionString( const QString &, const QString &, const QString 
 void PrintTab( int, const QString & );
 
 // Win32 editor output streams point to a file with a name, open flag and buffer.
+class QFile;
 class QDataStream
 {
 public:
-	struct File { QString name; bool open; CUtlBuffer data; };
-	File *file;
+	enum Status { Ok, ReadPastEnd };
+	explicit QDataStream( QFile * );
+	Status status();
+	QFile *file;
 };
-static_assert( offsetof( QDataStream::File, data ) == 20, "Unexpected file buffer offset" );
+static_assert( sizeof( QDataStream ) == 4, "Win32 editor stream layout" );
 void WriteRawStringToDataStream( QDataStream &, const QString & );
 
 bool AnyButtonDown( const UI_MouseState_t & );

@@ -1,6 +1,9 @@
 #include "../utils.h"
+#include "../editorfiles.h"
 #include "item_base_probe.h"
 
+class IFileSystem;
+IFileSystem *g_pFullFileSystem = nullptr;
 double g_flCurTime;
 #include "chamber_fixture.h"
 CEditorItemFactory g_ItemManager;
@@ -69,11 +72,12 @@ static void Strings()
 	}
 	QString connection = CreateConnectionString( QString("OnPressed"), QString("target"), QString("Enable") );
 	printf( "sep %d ", GetSpecialHammerCharacter().Get()[0] );
-	QDataStream::File file;
-	QDataStream stream = { &file };
+	QFile file( "memory" );
+	file.mode = QIODevice::WriteOnly;
+	QDataStream stream( &file );
 	WriteRawStringToDataStream( stream, connection );
 	WriteRawStringToDataStream( stream, QString("end") );
-	for ( int i = 0; i < file.data.TellPut(); ++i ) printf( "%02x", ((unsigned char *)file.data.Base())[i] );
+	for ( int i = 0; i < file.buffer.TellPut(); ++i ) printf( "%02x", ((unsigned char *)file.buffer.Base())[i] );
 	puts( "" );
 	PrintTab( 2, QString("utility test") );
 }

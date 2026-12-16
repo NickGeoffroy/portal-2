@@ -110,7 +110,7 @@ try {
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
     $assemblyNames = @('datamodel')
-    $names = @('chamberantlines','chambergoo','chamberread','chamberwrite','chamberlifetime','chamberfile','chamberexport','chamberworld','chamberlights','chamberbrushes','chambermaterials','chamberneighbors','chambergenerate','chamberprogress','chambernodes','chamberinit','chambercache','chamberlayouts','chambercollision','chamberdelete','chamberqueries','chamberlinks','chamberpieces','chamberextrusion','chambersize','chamberanchors','chamberbounds','chamberflood','chambercopy','chamberfaces','chambercarat','chamberportal','chamberselection','chambervoxels','chamberstate','editoroverlay','editorlight','editorstartup','editorlevels','editorsave','editormetadata','editorfiles','editormodelrender','editormodelsetup','editorgeometry','editormodel','editortexture','editorrenderstate','editorgraphics','editorresources','editorpasses','editorframe','editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $names = @('editorfilebuffer','chamberantlines','chambergoo','chamberread','chamberwrite','chamberlifetime','chamberfile','chamberexport','chamberworld','chamberlights','chamberbrushes','chambermaterials','chamberneighbors','chambergenerate','chamberprogress','chambernodes','chamberinit','chambercache','chamberlayouts','chambercollision','chamberdelete','chamberqueries','chamberlinks','chamberpieces','chamberextrusion','chambersize','chamberanchors','chamberbounds','chamberflood','chambercopy','chamberfaces','chambercarat','chamberportal','chamberselection','chambervoxels','chamberstate','editoroverlay','editorlight','editorstartup','editorlevels','editorsave','editormetadata','editorfiles','editormodelrender','editormodelsetup','editorgeometry','editormodel','editortexture','editorrenderstate','editorgraphics','editorresources','editorpasses','editorframe','editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -178,7 +178,7 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 149 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    if ($built.Count -ne 150 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
     Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly source."
 
     if (!$BuildOnly) {
@@ -186,7 +186,7 @@ try {
         $members = @(& $librarian /nologo /list $reference)
         Assert-BuildStep 'Read supplied archive'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
-            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','editorframe.obj','editorpasses.obj','editorresources.obj','editorgraphics.obj','editorrenderstate.obj','editortexture.obj','editormodel.obj','editorgeometry.obj','editormodelsetup.obj','editormodelrender.obj','editorfiles.obj','editormetadata.obj','editorsave.obj','editorlevels.obj','editorstartup.obj','editorlight.obj','editoroverlay.obj','chamberstate.obj','chambervoxels.obj','chamberselection.obj','chamberportal.obj','chambercarat.obj','chamberfaces.obj','chambercopy.obj','chamberflood.obj','chamberbounds.obj','chamberanchors.obj','chambersize.obj','chamberextrusion.obj','chamberpieces.obj','chamberlinks.obj','chamberqueries.obj','chamberdelete.obj','chambercollision.obj','chamberlayouts.obj','chambercache.obj','chamberinit.obj','chambernodes.obj','chamberprogress.obj','chambergenerate.obj','chamberneighbors.obj','chambermaterials.obj','chamberbrushes.obj','chamberlights.obj','chamberworld.obj','chamberexport.obj','chamberfile.obj','chamberlifetime.obj','chamberwrite.obj','chamberread.obj','chambergoo.obj','chamberantlines.obj','viewportstartup.obj') { continue } # split reference objects
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','editorframe.obj','editorpasses.obj','editorresources.obj','editorgraphics.obj','editorrenderstate.obj','editortexture.obj','editormodel.obj','editorgeometry.obj','editormodelsetup.obj','editormodelrender.obj','editorfiles.obj','editormetadata.obj','editorsave.obj','editorlevels.obj','editorstartup.obj','editorlight.obj','editoroverlay.obj','chamberstate.obj','chambervoxels.obj','chamberselection.obj','chamberportal.obj','chambercarat.obj','chamberfaces.obj','chambercopy.obj','chamberflood.obj','chamberbounds.obj','chamberanchors.obj','chambersize.obj','chamberextrusion.obj','chamberpieces.obj','chamberlinks.obj','chamberqueries.obj','chamberdelete.obj','chambercollision.obj','chamberlayouts.obj','chambercache.obj','chamberinit.obj','chambernodes.obj','chamberprogress.obj','chambergenerate.obj','chamberneighbors.obj','chambermaterials.obj','chamberbrushes.obj','chamberlights.obj','chamberworld.obj','chamberexport.obj','chamberfile.obj','chamberlifetime.obj','chamberwrite.obj','chamberread.obj','chambergoo.obj','chamberantlines.obj','editorfilebuffer.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
             if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj','puzzlemaker_internal.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
@@ -369,6 +369,7 @@ try {
                 # The test viewports use the editor camera without pulling the original GL renderer into the mocks.
                 if ($probe -in 'item','ui','actions','brushcreation','render_utils') { $probeObjects += 'editorcamera.obj' }
                 if ($probe -in 'item','ui','actions','utils') { $probeObjects += 'factory_fixture.obj' }
+                if ($probe -eq 'utils') { $probeObjects += 'editorfilebuffer.obj' }
                 if ($probe -eq 'ui') { $probeObjects += 'viewport_controls_probe.obj','menu_budget_probe.obj','callback_probe.obj' }
                 if ($probe -eq 'puzzlemaker_jpeg') {
                     $probeObjects += "$root\lib\common\jpeglib.lib",$BitmapLibrary,'tier2.lib'
@@ -903,6 +904,13 @@ try {
         foreach ($symbol in '?RenderAntLineMap@CVoxelTestChamber@@') {
             if (!($chamberantlinesMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ chamberantlines symbol $symbol"
+            }
+        }
+        $editorfilebufferMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorfilebuffer\.obj$'
+        foreach ($symbol in '??0QFile@@','??1QFile@@','?open@QFile@@',
+            '?close@QFile@@') {
+            if (!($editorfilebufferMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked C++ editorfilebuffer symbol $symbol"
             }
         }
         $eventMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorevents\.obj$'
