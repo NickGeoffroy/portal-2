@@ -23,7 +23,7 @@ keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 126 objects from 125 C++ sources and one assembly source.
+contains 130 objects from 129 C++ sources and one assembly source.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -387,7 +387,7 @@ path restores a timestamp-based filename and marks the chamber dirty. These
 are separate paths in the reference. Cleanup skips a folder that would be
 truncated by the 260-byte Win32 path buffer.
 
-Twelve C++ files implement 75 chamber methods, including two overloads
+Sixteen C++ files implement 88 chamber methods, including two overloads
 of `GetVoxel`. The remaining chamber code in `recovered/datamodel.s` is
 the only assembly source left in Puzzle Maker.
 
@@ -423,6 +423,19 @@ the only assembly source left in Puzzle Maker.
   axis so an entirely solid chamber cannot cause an endless resize loop.
 - `chamberextrusion.cpp` groups solid, void and volume edits into undo
   batches and requests an item update after each successful extrusion.
+- `chamberpieces.cpp` places items at the start of the selection and handles
+  numbered shortcuts, removal, movement and configuration. When the voxel
+  and orientation are unchanged, movement ignores local offsets of at most
+  0.01 on each axis. The return value stays false even after a move.
+- `chamberlinks.cpp` resolves the sender and receiver before connecting
+  items. Tractor beams open the connection menu. Other links enter the
+  undo history through a placement action.
+- `chamberqueries.cpp` checks embedded items and small grid surfaces.
+  It finds the last open cell before a wall, with optional stops for
+  barriers, light bridges and goo.
+- `chamberdelete.cpp` counts anchored items and handles double-click
+  selection and deletion. It collects the IDs of items mounted on the
+  outside of a volume before removal can change the item list.
 
 The assembly uses AT&T syntax and MSVC linkage names from the supplied
 Win32 library. Each function uses instruction mnemonics and symbolic branch
@@ -452,8 +465,8 @@ new one. Add `-CheckAssembly` to compare the original and rebuilt objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 17,274 original instructions, 2,374 references
-and three embedded table regions. For the C++ viewport, the checker verifies
+The remaining assembly has 16,228 original instructions, 2,173 references
+and two embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
 with the supplied object. The startup probe checks the four paths and
@@ -1098,6 +1111,11 @@ selection across gaps and goo levels on either side of a wall.
 The same probe runs `chamber_extrusion.h` to check extrusion and undo in
 six directions, anchor collisions, the 25-cell limit, camera shifts and
 the minimum-size stop for a fully solid chamber.
+The `chamber_pieces.h` tests cover the placement shortcuts, local movement
+tolerance, configuration undo, connection direction and menu choice,
+embedded items, searches across a chamber and deletion with and without
+geometry changes. They also check safe handling of an empty catalog,
+missing connection endpoints and a zero search direction.
 
 The standalone `chamber_probe.cpp` checks dirty notifications, export IDs,
 grid limits, goo removal, all 256 packed shading values on each face,
