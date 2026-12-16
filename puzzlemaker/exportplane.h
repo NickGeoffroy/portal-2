@@ -291,6 +291,7 @@ private:
 	void RunSurfacePass( void ( CVoxelTestChamber::* )( const IntVector3D & ), bool & );
 	void GenerateCellSurfaces( const IntVector3D & );
 	void GenerateSurfaces();
+	void LinkCellSurfaces( const IntVector3D & );
 	void NeighboringSurfaces();
 	void UpdateCachedExportLimit();
 	void ResetDirty();
