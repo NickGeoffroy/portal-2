@@ -4,7 +4,7 @@
 #include "utils.h"
 #include "brushcreation.h"
 #include "vbsp_test.h"
-#include "tier1/KeyValues.h"
+#include "editorkeyvalues.h"
 #include "Color.h"
 #include "itembarrier.h"
 #include "itembarrierhazard.h"
@@ -37,13 +37,6 @@ static_assert( sizeof( Factory::CreateFunc ) == 4 && offsetof( Factory, m_nextIt
 	offsetof( Factory, m_bItemsNeedUpdating ) == 0xe40, "Win32 factory layout" );
 static_assert( offsetof( CEditorItemBase, m_bConnectionPointsNeedTransform ) == 0x1d0, "Win32 connection state" );
 
-// The editor's file reader uses the game filesystem and the Win32 KeyValues layout.
-class CKeyValues : public KeyValues
-{
-public:
-	explicit CKeyValues( const char *name ) : KeyValues( name ) {}
-	bool LoadFromFile( const char *path );
-};
 extern QString datapath;
 
 // Optional check for a VMF instance in the local SDK content tree.
