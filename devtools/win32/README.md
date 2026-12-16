@@ -7,7 +7,7 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 41 DLLs, seven executables and 38 static libraries.
+The default build creates 42 DLLs, seven executables and 38 static libraries.
 These include both matchmaking base libraries and both Game Coordinator
 SDK variants. The command leaves the installed game untouched. It builds
 `portal2.exe` and `launcher.dll`. Playing also requires the game data and
@@ -19,7 +19,7 @@ helper `D3DX9_43.dll`.
 | `portal2\bin` | client, server, matchmaking, matchmaking_ds |
 | `portal2\bin\gc` | gc |
 | `bin` | engine, launcher, filesystem_stdio, datacache, inputsystem, scenefilecache, soundemittersystem, vstdlib |
-| `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, stdshader_dbg, stdshader_dx9 |
+| `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, shaderapivk, stdshader_dbg, stdshader_dx9 |
 | `bin` | tier0, vscript, serverbrowser, vrad_dll, vvis_dll |
 | Run root | portal2.exe, srcds.exe |
 | `bin` | dedicated, adminserver, shaderapiempty, serverplugin_empty |
@@ -29,9 +29,37 @@ helper `D3DX9_43.dll`.
 | `bin` | vbsp.exe, vvis.exe, vrad.exe |
 | `bin` | vphysics and filesystemopendialog (optional) |
 
+## Choosing a renderer
+
+The Win32 launcher uses `shaderapidx9.dll` by default. Pass `-vulkan` to
+select `shaderapivk.dll`. The existing `-noshaderapi` and explicit
+`-shaderapi <module>` options still take precedence.
+
+The Vulkan target compiles the same shader API sources as the Direct3D 9
+target and links `Direct3DCreate9` to the game's 32-bit `bin\dxvk_d3d9.dll`.
+DXVK translates the rendering calls to Vulkan. The game installation supplies
+DXVK and the graphics driver must provide 32-bit Vulkan support. The build
+generates the import library only. It leaves the Windows Direct3D runtime
+and the installed game files untouched.
+
+To build and check just the launcher and renderer targets, run
+
+```powershell
+.\build_all.bat --target launcher --target shaderapivk --target shaderapidx9 --import-dir C:\Portal2\bin
+```
+
+With the rebuilt `bin\launcher.dll` and `bin\shaderapivk.dll` in a playable
+copy, launch from that game's root directory.
+
+```powershell
+.\portal2.exe -game portal2 -vulkan -windowed -w 1280 -h 720
+```
+
+Omit `-vulkan` to switch back to Direct3D 9.
+
 ## Library inventory
 
-The full build with both options produces 44 static libraries and 52 import
+The full build with both options produces 44 static libraries and 54 import
 libraries. The Win32 manifests now use zero precompiled repository libraries.
 The table accounts for 35 of the 45 original archives. The other ten are
 covered below. These counts exclude compiler and system libraries.
@@ -68,7 +96,7 @@ the values in the original build. The engine still loads `dsound.dll` at runtime
 - `game/client/npsclient.cpp` supplies the three TrackIR wrapper functions.
   Head tracking still requires NaturalPoint's registered 32-bit `NPClient.dll`.
   The driver is optional for normal play.
-- `shaderapidx9.dll` now calls the installed 32-bit `D3DX9_43.dll` for math and
+- Both shader API builds use the installed 32-bit `D3DX9_43.dll` for math and
   shader compilation in place of the old `d3dx9.lib`. Install the legacy
   DirectX runtime on the target PC if this helper is missing.
 
@@ -84,14 +112,16 @@ game. The original DLLs still provide the implementations at runtime.
 | Runtime DLL | Required exports | Consumers |
 | --- | ---: | --- |
 | `d3d9.dll` | 2 | shaderapidx9 |
-| `D3DX9_43.dll` | 13 | shaderapidx9 |
+| `dxvk_d3d9.dll` | 1 | shaderapivk |
+| `D3DX9_43.dll` | 13 | shaderapidx9, shaderapivk |
 | `binkw32.dll` | 19 | valve_avi |
 | `mss32.dll` | 6 | vaudio_miles |
 | `steam_api.dll` | 24 | engine, server, client, inputsystem, launcher, serverbrowser, dedicated, matchmaking |
 
 Use the optional verification step to check the required names and architecture
-before compiling. Point it at the game's `bin` directory. The check looks for
-both Direct3D DLLs in the Windows x86 system directory. It reads export tables with `dumpbin`
+before compiling. Point it at the game's `bin` directory, which supplies DXVK.
+The check looks for `d3d9.dll` and `D3DX9_43.dll` in the Windows x86 system
+directory. It reads export tables with `dumpbin`
 without loading or changing the DLLs. Only selected dependencies are checked.
 
 ```powershell
@@ -238,7 +268,7 @@ hashes, since the ordering affects compatibility.
   to the smaller of 12 and the logical processor count.
 - Every run starts in a new `out\win32\<run>` directory. Allow about 2.5 GiB
   per full build. The console prints the path. Only a successful build of all
-  48 default runtime products and both standalone libraries updates
+  49 default runtime products and both standalone libraries updates
   `out\win32\latest.txt`. To find the last full build,
   run
 
@@ -284,7 +314,7 @@ The first command builds the dialog and its JPEG library. The dialog uses
 `jpeglib_mfc.lib` compiled with MSVC 2022. The engine and client use
 `jpeglib.lib` compiled with Visual C++ 2010. Both use the same source list
 and each links against its consumer's C runtime. The second command
-builds all 50 executables and DLLs, including both optional targets.
+builds all 51 executables and DLLs, including both optional targets.
 
 ## Optional VPhysics build
 
@@ -343,7 +373,7 @@ round trip without the game or Steam. This also works with a partial client buil
 Use `--run <directory>` to select another full build. The tests copy
 `C:\Portal2\bin\steam_api.dll` into their working directory to load the
 client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
-They check the names imported by the linked products against the five external
+They check the names imported by the linked products against the six external
 DLL manifests, check player counts and event delivery in both matchmaking DLLs, load
 the Game Coordinator interface twice and exercise the SDK's JSON handling.
 They also check a generated Protobuf message's descriptor, binary serialization
