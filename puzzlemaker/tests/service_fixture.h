@@ -16,8 +16,10 @@ void CPuzzleMaker::ApplySchemeSettings( vgui::IScheme * ) { UnexpectedServiceCal
 bool CPuzzleMaker::FrameUpdate( bool ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::RenderPuzzleMaker( FlashlightState_t *, CTextureReference *, CTextureReference *, VMatrix * ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::RenderPuzzleMakerGlow() { UnexpectedServiceCall(); }
+#ifndef PUZZLEMAKER_TEST_EDITOR_OVERLAY
 void CPuzzleMaker::RenderPuzzleMakerUI( int, int ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::UpdateSnapshot( ITexture * ) { UnexpectedServiceCall(); }
+#endif
 bool CPuzzleMaker::GetDepthShadowState( FlashlightState_t & ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::OnKeyCodeTyped( ButtonCode_t ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::OnKeyCodeReleased( ButtonCode_t ) { UnexpectedServiceCall(); }
@@ -34,8 +36,10 @@ void CPuzzleMaker::TakeScreenshotAsync( ScreenshotCallback_t, bool, bool ) { Une
 void CPuzzleMaker::SetPuzzleInfo( const PuzzleFilesInfo_t & ) { UnexpectedServiceCall(); }
 #endif
 void CPuzzleMaker::PostInit( CPuzzleMakerFrame * ) { UnexpectedServiceCall(); }
+#ifndef PUZZLEMAKER_TEST_EDITOR_LEVELS
 void CPuzzleMaker::LevelInitPreEntity() { UnexpectedServiceCall(); }
 void CPuzzleMaker::LevelShutdownPostEntity() { UnexpectedServiceCall(); }
+#endif
 void CPuzzleMaker::Shutdown() { UnexpectedServiceCall(); }
 #ifndef PUZZLEMAKER_TEST_EDITOR_FILES
 void CPuzzleMaker::LoadPuzzle_Dev( const char * ) { UnexpectedServiceCall(); }

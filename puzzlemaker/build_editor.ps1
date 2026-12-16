@@ -140,6 +140,7 @@ try {
     $tests += "$PSScriptRoot\tests\startup_probe.cpp"
     $tests += "$PSScriptRoot\tests\editormodel_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorbackend_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editoroverlay_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorresources_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorfiles_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorstate_probe.cpp"
@@ -418,10 +419,14 @@ try {
         Assert-BuildStep 'Link the editor backend probe'
         & "$work\editorbackend.exe"
         Assert-BuildStep 'Verify selection meshes, texture overrides and graphics state'
-        & $linker @linkFlags /out:editorresources.exe editorresources_probe.obj editorresources.obj
+        & $linker @linkFlags /out:editoroverlay.exe editoroverlay_probe.obj editoroverlay.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
+        Assert-BuildStep 'Link the editor overlay probe'
+        & "$work\editoroverlay.exe"
+        Assert-BuildStep 'Verify snapshot, foreground, text and freeze-frame rendering'
+        & $linker @linkFlags /out:editorresources.exe editorresources_probe.obj editorresources.obj editorlevels.obj
         Assert-BuildStep 'Link the editor resource probe'
         & "$work\editorresources.exe"
-        Assert-BuildStep 'Verify model, texture and animation handles'
+        Assert-BuildStep 'Verify model, texture and animation handles across level transitions'
         & $linker @linkFlags /out:editorfiles.exe editorfiles_probe.obj editorfiles.obj editormetadata.obj editorsave.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the puzzle file probe'
         & "$work\editorfiles.exe"

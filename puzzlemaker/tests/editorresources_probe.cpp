@@ -1,6 +1,7 @@
 #include "../editorclient.h"
 #include "../itemVMFExport.h"
 #include "../editorresources.h"
+#define PUZZLEMAKER_TEST_EDITOR_LEVELS
 #include "service_fixture.h"
 #include "editormodel_fixture.h"
 #include <stdio.h>
@@ -48,6 +49,13 @@ bool CPuzzleModel::IsSequenceLooping( int sequence )
 	return true;
 }
 
+static int transition;
+bool CPuzzleModel::LoadModel() { CHECK( transition++ == ( this == expectedModel ? 1 : 0 ) ); return false; }
+bool CPuzzleTexture::LoadTexture() { CHECK( transition++ == ( this == expectedTexture ? 3 : 2 ) ); return true; }
+void CPuzzleMaker::ClientCmd( const char *cmd ) { CHECK( transition++ == 4 && !strcmp( cmd, "unpause nomsg" ) ); }
+void CPuzzleModel::UnloadModel() { CHECK( transition++ == ( this == expectedModel ? 6 : 5 ) ); }
+void CPuzzleTexture::UnloadTexture() { CHECK( transition++ == ( this == expectedTexture ? 8 : 7 ) ); }
+
 struct EditorServiceProbe : CPuzzleMaker
 {
 	void Check()
@@ -80,6 +88,15 @@ struct EditorServiceProbe : CPuzzleMaker
 			looping = true;
 			GetAnimationInfo( index, 7, &rate, &looping );
 			CHECK( rate == 1 && !looping && animationCalls == 2 );
+		}
+		for ( int level = 0; level < 2; ++level )
+		{
+			transition = 0;
+			LevelInitPreEntity();
+			CHECK( transition == 4 );
+			m_levelReady = true;
+			LevelShutdownPostEntity();
+			CHECK( transition == 9 && !m_levelReady && m_models.Count() == 2 && m_textures.Count() == 2 );
 		}
 		m_models.PurgeAndDeleteElements();
 		m_textures.PurgeAndDeleteElements();
