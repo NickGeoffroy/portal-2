@@ -141,6 +141,7 @@ try {
     $tests += "$PSScriptRoot\tests\editormodel_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorbackend_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorresources_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editorfiles_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorstate_probe.cpp"
     if ($BuildOnly) { $tests = @() }
     # IA32 uses the VC10 runtime's __ftol2 for 64-bit milliseconds. SSE2
@@ -421,6 +422,10 @@ try {
         Assert-BuildStep 'Link the editor resource probe'
         & "$work\editorresources.exe"
         Assert-BuildStep 'Verify model, texture and animation handles'
+        & $linker @linkFlags /out:editorfiles.exe editorfiles_probe.obj editorfiles.obj editormetadata.obj editorsave.obj intvector.obj carat.obj
+        Assert-BuildStep 'Link the puzzle file probe'
+        & "$work\editorfiles.exe"
+        Assert-BuildStep 'Verify puzzle paths, metadata, screenshot requests and save side effects'
         & $linker @linkFlags /out:editorstate.exe editorstate_probe.obj editorstate.obj editorpresentation.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the editor state probe'
         & "$work\editorstate.exe"

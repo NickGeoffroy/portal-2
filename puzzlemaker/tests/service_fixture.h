@@ -19,18 +19,22 @@ void CPuzzleMaker::OnMouseReleased( ButtonCode_t ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::OnMouseDoublePressed( ButtonCode_t ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::OnMouseWheeled( int ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::OnCursorMoved( int, int ) { UnexpectedServiceCall(); }
+#ifndef PUZZLEMAKER_TEST_EDITOR_FILES
 void CPuzzleMaker::NewPuzzle( bool ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::LoadPuzzle( const char * ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::SavePuzzle( bool ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::TakeScreenshotAsync( ScreenshotCallback_t, bool, bool ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::SetPuzzleInfo( const PuzzleFilesInfo_t & ) { UnexpectedServiceCall(); }
+#endif
 void CPuzzleMaker::PostInit( CPuzzleMakerFrame * ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::LevelInitPreEntity() { UnexpectedServiceCall(); }
 void CPuzzleMaker::LevelShutdownPostEntity() { UnexpectedServiceCall(); }
 void CPuzzleMaker::Shutdown() { UnexpectedServiceCall(); }
+#ifndef PUZZLEMAKER_TEST_EDITOR_FILES
 void CPuzzleMaker::LoadPuzzle_Dev( const char * ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::SavePuzzle_Dev( const char * ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::ExportPuzzle_Dev( const char * ) { UnexpectedServiceCall(); }
+#endif
 
 #ifndef PUZZLEMAKER_TEST_EDITOR_STATE
 void CPuzzleMaker::Connect( IFileSystem *, IVEngineClient *, IMaterialSystem *, CGlobalVarsBase *,
