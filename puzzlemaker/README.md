@@ -17,13 +17,13 @@ geometry batches, drawing helpers, brush budget estimation, 3DS selection
 meshes, JPEG previews, shared editor utilities, the UI manager and the
 debug library check. All 72 original code-bearing modules build locally.
 The factory and main window each span two objects. The editor service spans
-eleven. Nineteen more objects implement widgets, vectors, viewport cursors,
+fifteen. Nineteen more objects implement widgets, vectors, viewport cursors,
 startup, camera controls, transforms, projection, selection, mouse input,
 keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 110 objects from 108 C++ and two assembly sources.
+contains 114 objects from 112 C++ and two assembly sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -79,8 +79,27 @@ timer even while hidden. Visible frames also run autosaves, dispatch pending
 events, advance the window timer and resize the viewport.
 
 `editorpasses.cpp` draws the depth, main, flashlight and glow passes. It
-updates the pending screenshot before drawing the glow. The graphics backend
-owns the render state and the lifetime of the shadow material reference.
+updates the pending screenshot before drawing the glow. The service owns the two
+light textures and the depth and freeze-frame materials.
+
+`editorstartup.cpp` creates the window, initializes the viewport, checks
+for autosaves and centers the cursor. It sets up the materials and both
+light textures. Scheme changes refresh the eight font slots before the UI
+manager resizes to the current screen.
+
+`editorlevels.cpp` loads models before textures. Level shutdown unpauses
+the game, clears the level-ready flag and releases the loaded resources.
+The handle tables survive so the next level can reuse them.
+
+`editorlight.cpp` translates the viewport's shadow camera into the engine
+flashlight state. It preserves the requested map resolution and sets the
+orientation, clip planes, field of view, attenuation, depth bias, light
+texture and brightness.
+
+`editoroverlay.cpp` captures a snapshot once when the world needs drawing.
+It restores the foreground matrices before drawing queued VGUI text, then
+fades and zooms the snapshot during transitions. The frame counters reset
+after the overlay.
 
 `editorresources.cpp` converts model and texture paths and appends resources
 to separate handle tables. The viewport caches names. The service returns
@@ -365,7 +384,7 @@ truncated by the 260-byte Win32 path buffer.
 
 | Assembly source | Editor component |
 | --- | --- |
-| `puzzlemaker_internal.s` | Editor service and internal integration |
+| `puzzlemaker_internal.s` | Service construction, destruction, globals and support routines |
 | `datamodel.s` | Chamber data model |
 
 The assembly uses AT&T syntax and MSVC linkage names from the supplied
@@ -398,7 +417,7 @@ new one. Add `-CheckAssembly` to compare the original and assembled objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 28,986 original instructions, 3,860 references
+The remaining assembly has 28,179 original instructions, 3,717 references
 and 12 embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
@@ -414,7 +433,9 @@ The checker also requires seven methods in `editorfiles.obj`, two in
 the eight public file methods and 42 of the 51 methods in the state,
 presentation, frame, passes and resources objects.
 The other nine are available in the archive and can be inlined or omitted
-by the linker.
+by the linker. The checker and client map also verify all seven methods
+in `editorlevels.obj`, `editorstartup.obj`, `editorlight.obj` and
+`editoroverlay.obj`.
 The checker verifies 15 graphics functions, 24 render state functions,
 six texture functions and six model functions. It also compares the texture
 virtual table and runtime type information, including the resolved deleting
@@ -1037,6 +1058,13 @@ The standalone `editorresources_probe.cpp` records calls to mock model and
 texture constructors. It checks case-insensitive path conversion, empty
 texture names, duplicate handles, material lookup, sequence dispatch and
 out-of-range indices, including unsigned values with the high bit set.
+Two consecutive level changes check the load and unload order, continued
+loading after a failed model and retention of the handle tables.
+
+The standalone `editoroverlay_probe.cpp` records snapshot copies, render
+context calls, text attributes and screen rectangles. It checks foreground
+scope cleanup, the missing UI manager case, zoom and fade values, and
+frame counter resets.
 
 The standalone `editorfiles_probe.cpp` records engine commands, window
 calls and filesystem requests in memory. It checks account paths, new
