@@ -296,6 +296,8 @@ private:
 	void GenerateSurfaces();
 	void LinkCellSurfaces( const IntVector3D & );
 	void NeighboringSurfaces();
+	QString VMFFace( int, int, int, Orientation_t, bool, bool );
+	void VMFSolid( int, int, int, ExportLimitData_t &, QString * );
 	void UpdateCachedExportLimit();
 	void ResetDirty();
 	void ResetExportID();
