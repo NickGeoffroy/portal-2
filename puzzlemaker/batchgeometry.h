@@ -86,6 +86,7 @@ class CBatchGeometryTrianglePrivate : public CBatchGeometry
 {
 	friend class BatchGeometryProbe;
 	friend class CEditorItemBase;
+	friend class CBatchGeometrySubmitter<CBatchGeometryTrianglePrivate>;
 	CBatchGeometryTrianglePrivate();
 	void Submit( int ) override;
 public:
