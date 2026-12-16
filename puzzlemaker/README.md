@@ -23,7 +23,7 @@ keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 114 objects from 112 C++ and two assembly sources.
+contains 114 objects from 113 C++ sources and one assembly source.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -146,9 +146,14 @@ overrides.
 `editorevents.cpp` implements the event constructors, destructors, accessors
 and point arithmetic. It instantiates the Win32 event queue from
 `tier0/tslist.h`. The deferred list uses `CUtlVector` in `editorservice.cpp`.
-The service constructor and destructor still come from
-`puzzlemaker_internal.s`. Viewport input is handled in `viewportmouse.cpp`
-and `viewportkeyboard.cpp`.
+Viewport input is handled in `viewportmouse.cpp` and `viewportkeyboard.cpp`.
+
+`puzzlemaker_internal.cpp` owns the global editor service and its public
+interface pointer. Construction reserves model and texture handle zero for
+`models/error.mdl` and `vgui/white` before allocating the graphics state.
+The destructor discards queued events without dispatching callbacks. It
+then releases models, textures, the window and graphics state in that order.
+The compiler supplies the container helpers and member destructors.
 
 `editorwidgets.cpp` provides the Win32 widget, font and timer helpers.
 The cursor stack keeps a base arrow under nested overrides. Standard shapes
@@ -382,19 +387,15 @@ path restores a timestamp-based filename and marks the chamber dirty. These
 are separate paths in the reference. Cleanup skips a folder that would be
 truncated by the 260-byte Win32 path buffer.
 
-| Assembly source | Editor component |
-| --- | --- |
-| `puzzlemaker_internal.s` | Service construction, destruction, globals and support routines |
-| `datamodel.s` | Chamber data model |
+The chamber data model in `recovered/datamodel.s` is the only assembly
+source left in Puzzle Maker.
 
 The assembly uses AT&T syntax and MSVC linkage names from the supplied
 Win32 library. Each function uses instruction mnemonics and symbolic branch
 targets. Data directives define constants, tables and initializers.
-The sources target the existing x86 ABI. Local symbol names and labels
-include indices from the original objects for comparison. The six remaining
-weak destructor references in `puzzlemaker_internal` use the fallback targets
-from the supplied object directly. Recheck these if changing destructor
-linkage. The reference build verifies that the omitted `keyvalues_qt.obj`
+The source targets the existing x86 ABI. Local symbol names and labels
+include indices from the original object for comparison. The reference
+build verifies that the omitted `keyvalues_qt.obj`
 contains only metadata. The script leaves the supplied library and installed
 game unchanged.
 
@@ -413,11 +414,11 @@ python -m pip install --target $env:PYTHONPATH ziglang==0.13.0 iced-x86==1.21.0
 Use `-BuildOnly` to produce `puzzlemaker_lib.lib` without any reference
 library, probe binaries or game runtime. The default comparison build
 links the probe programs against the supplied archive and again against the
-new one. Add `-CheckAssembly` to compare the original and assembled objects
+new one. Add `-CheckAssembly` to compare the original and rebuilt objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 28,179 original instructions, 3,717 references
+The remaining assembly has 24,180 original instructions, 3,169 references
 and 12 embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
@@ -483,11 +484,13 @@ The archive and client map must both resolve `VertexShading` and
 `viewportvoxels.obj`. Constant tables replace the two local wall color
 helpers and their cached palettes. Both `DrawHandles` and `Draw3DScene`
 must resolve to `viewportdispatch.obj`.
-The comparison checks one intentional path change in the Puzzle Maker
-constructor. It requires the startup model to use `models/error.mdl`
-and keeps the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
-This check is intended for verifying faithful assembly. Deliberate changes
-to the assembly can cause it to fail.
+For the C++ editor service, the checker verifies ownership of all 85 named
+methods, both virtual tables and their runtime type information. It checks
+the 176-byte service allocation, interface pointer, startup registration
+and exit cleanup. It requires the startup model to use `models/error.mdl`
+and preserves the original `error.mdl` basename check in `CPuzzleModel::IsValid`.
+The client map must resolve the constructor, destructor, virtual table and
+both globals to `puzzlemaker_internal.obj`.
 
 Run from the repository root with Visual Studio 2022 x86 tools installed.
 The script uses the VC10 and Windows SDK 7.1 headers and libraries under
@@ -1053,6 +1056,12 @@ The standalone `editorbackend_probe.cpp` simulates missing, unreadable and
 successful selection meshes. It verifies all 24 fallback vertices, UVs,
 12 triangles, repeat loads and unloads, animation defaults, material
 precedence and graphics state. The missing mesh diagnostics are expected.
+
+The standalone `editor_lifetime_probe.cpp` links the real service constructor
+and destructor to test resources. It checks the global instance, fallback
+paths, handle counts and graphics defaults. Destroying a second instance
+with pending events verifies that the queue drains before resources are
+released and the global service remains usable.
 
 The standalone `editorresources_probe.cpp` records calls to mock model and
 texture constructors. It checks case-insensitive path conversion, empty
