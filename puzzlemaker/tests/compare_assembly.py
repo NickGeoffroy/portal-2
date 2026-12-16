@@ -852,6 +852,9 @@ def compare(name):
             "?GetVMFExportString@CVoxelTestChamber@@QAEXPAVQString@@@Z",
             "?UpdateCachedExportLimit@CVoxelTestChamber@@AAEXXZ",
         }
+        owners["chamberfile.obj"] = {
+            "?ExportVMFFile@CVoxelTestChamber@@QAE_NABVQString@@@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
