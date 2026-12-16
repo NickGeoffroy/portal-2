@@ -57,6 +57,12 @@ copy, launch from that game's root directory.
 
 Omit `-vulkan` to switch back to Direct3D 9.
 
+For a local installation, copy both [Vulkan launchers](launchers/) next to
+`portal2.exe`. The windowed launcher uses 1280×720. The fullscreen launcher
+uses the game's configured resolution. Both accept extra launch arguments
+and use the installed `bin\dxvk_d3d9.dll`. Install the output of
+`--with-dxvk` there to run DXVK 3.2.1.
+
 ## Building DXVK from source
 
 The optional Win32 runtime uses [doitsujin/dxvk v3.2.1](https://github.com/doitsujin/dxvk/tree/83247ae03db742faee609d31619a86dcdbfe0a3e).
