@@ -158,6 +158,9 @@ public:
 	bool ExtrudeVoid();
 	bool ExtrudeVolume( const IntVector3D & );
 	void SetSelectionTo( const IntVector3D &, const IntVector3D &, bool, bool, bool );
+	void ChangeChamberSize( const IntVector3D & );
+	bool ExpandWorldSize( const IntVector3D &, const IntVector3D & );
+	void ExtrudeVolume( const IntVector3D &, const IntVector3D &, const IntVector3D &, bool );
 	void FixUpWorldSize();
 	void SetPieceConfigValue( CEditorItemBase *, int );
 	bool MovePiece( CEditorItemBase *, const IntVector3D &, const QVector3D &, const IntVector3D & );
