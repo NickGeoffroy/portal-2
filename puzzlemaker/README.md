@@ -23,14 +23,15 @@ keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 144 objects from 143 C++ sources and one assembly source.
+contains 149 objects from 148 C++ sources and one assembly source.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
 and implements the puzzle metadata setters, viewport preferences, file path
 handling and Win32 tool launch, polling, pipe reads and cleanup. The chamber
-constructor and shared file operations still live in `datamodel.s`. The
-viewport constructor and destructor come from `viewportstartup.cpp`.
+constructor lives in `chamberlifetime.cpp`. Shared file helpers remain
+in `datamodel.s`. The viewport constructor and destructor come from
+`viewportstartup.cpp`.
 The chamber owns the per-cell collision lists. Headless unit tests use
 `tests/chamber_fixture.h` to supply their own chamber without game services.
 
@@ -387,10 +388,30 @@ path restores a timestamp-based filename and marks the chamber dirty. These
 are separate paths in the reference. Cleanup skips a folder that would be
 truncated by the 260-byte Win32 path buffer.
 
-Thirty C++ files implement 124 chamber methods, including both overloads
-of `GetVoxel` and `GetVoxelExtraData`. The chamber code in `recovered/datamodel.s` is
-the only assembly source left in Puzzle Maker.
+Thirty-five C++ files implement 129 chamber methods and the constructor.
+This includes both overloads of `GetVoxel` and `GetVoxelExtraData`.
+The only remaining assembly source in Puzzle Maker is `recovered/datamodel.s`.
+It still supplies shared helpers and data, including KeyValues file loading,
+container operations and batch submission.
 
+- `chamberlifetime.cpp` creates the initial 8 by 6 by 4 chamber and reserves
+  face IDs. The Win32 modification callback is empty. `MarkAllDirty` calls
+  the window directly. The checker compares the virtual table and runtime
+  type information with the original object.
+- `chamberwrite.cpp` writes version 14 puzzles with escaped metadata, the
+  solid layer, three portalability layers and item data. Planes start at
+  Z0 and rows run from the highest Y down to Y0. Each row begins with
+  `f` so KeyValues preserves leading zeroes.
+- `chamberread.cpp` runs the existing upgrade steps for older puzzles.
+  It checks the application ID, version, dimensions and any supplied grid
+  before resetting the current chamber. Dimensions must be integers from
+  1 through 25. Each layer includes the boundary cells on all three axes.
+  Missing timestamps fall back to the file modification time.
+- `chambergoo.cpp` batches visible goo faces. When a selected item can
+  anchor on goo, the picking pass also includes hidden top cells.
+- `chamberantlines.cpp` draws the routing map once generation and neighbor
+  linking finish. Triangles show direction and cost. Yellow squares mark
+  crossings.
 - `chamberstate.cpp` tracks edits, preview status, compile time and export IDs.
   Opposite sides of a shared face export under the same ID.
 - `chambervoxels.cpp` clamps each chamber dimension to 1 through 25.
@@ -508,7 +529,7 @@ new one. Add `-CheckAssembly` to compare the original and rebuilt objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 8,641 original instructions, 879 references
+The remaining assembly has 6,447 original instructions, 541 references
 and no embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
@@ -786,7 +807,7 @@ substitution, input and output connections, overlays, export limits and
 39 puzzle tag rules. It uses test implementations of the chamber, item
 factory and connection formatter. The Win32 declarations in
 `itemVMFExport.h` describe the fields the exporter reads from those
-objects. The rebuilt client uses the C++ factory and the assembled chamber data model.
+objects. The rebuilt client uses the C++ factory and chamber methods.
 
 `tests/connection_view_probe.cpp` uses that same item probe to check the
 preview while dragging a connection. It records projected points for all
@@ -1146,6 +1167,17 @@ The standalone `editorbackend_probe.cpp` simulates missing, unreadable and
 successful selection meshes. It verifies all 24 fallback vertices, UVs,
 12 triangles, repeat loads and unloads, animation defaults, material
 precedence and graphics state. The missing mesh diagnostics are expected.
+
+The standalone `chamber_file_probe.cpp` uses the real KeyValues writer and
+parser with an in-memory filesystem and test item callbacks. It round-trips
+two grids, checks each boundary bit, exercises timestamp fallback and
+rejects nine failed or malformed loads without clearing unsaved edits.
+The separate versioning probe covers upgrades.
+
+The standalone `chamber_render_probe.cpp` compares drawing commands with
+traces from the supplied Win32 routines. It covers goo visibility, picking
+with and without an eligible item, a pending map and processed nodes on
+all six face orientations. It uses a test viewport and batch submitters.
 
 The standalone `chamber_vmf_probe.cpp` checks material selection, face IDs,
 brush planes, ambient lights, export limits and repeated exports. It compares
