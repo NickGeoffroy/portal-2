@@ -93,7 +93,10 @@ public:
 };
 struct AntLineNode_t;
 enum VoxelGooState_t { GOO_NONE, GOO_FILLED, GOO_TOP };
-enum MaterialGridType_t { GRID_SMALL = 3, GRID_DEFAULT = 5 };
+enum MaterialGridType_t
+{
+	GRID_1X1, GRID_2X1, GRID_2X2, GRID_SMALL, GRID_CHECKERED, GRID_DEFAULT
+};
 struct VoxelSurface_t;
 struct VoxelData_t
 {
