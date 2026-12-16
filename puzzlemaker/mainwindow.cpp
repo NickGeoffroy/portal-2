@@ -26,7 +26,7 @@ CVoxelTestChamber::~CVoxelTestChamber()
 	for ( int x = GridSize - 1; x >= 0; --x )
 		for ( int y = GridSize - 1; y >= 0; --y )
 			for ( int z = GridSize - 1; z >= 0; --z )
-				delete m_extraVoxelData[x][y][z];
+				delete m_extraVoxelData[x][y][z].entries;
 }
 
 CQP2EditorMainWindow *GetMainWindow()

@@ -147,7 +147,7 @@ struct PlacementProbe : CEditorItemBase
 		entries.AddToTail( { &other, &obstacle } );
 		// Substitute one cell for the duration of a synchronous query.
 		const int origin = CVoxelTestChamber::GridOrigin;
-		auto &slot = g_TestChamber.m_extraVoxelData[origin+cell.x()][origin+cell.y()][origin+cell.z()];
+		auto &slot = g_TestChamber.m_extraVoxelData[origin+cell.x()][origin+cell.y()][origin+cell.z()].entries;
 		auto *previous = slot;
 		slot = &entries;
 		QVector<IntVector3D> invalid;

@@ -86,6 +86,11 @@ private:
 template <typename T> class QVector;
 class CEditorItemBase;
 struct CollisionEntry_t;
+class ExtraVoxelData_t
+{
+public:
+	QVector<CollisionEntry_t> *entries;
+};
 struct AntLineNode_t;
 enum VoxelGooState_t { GOO_NONE, GOO_FILLED, GOO_TOP };
 enum MaterialGridType_t { GRID_SMALL = 3, GRID_DEFAULT = 5 };
@@ -193,6 +198,8 @@ public:
 	void ClearAllGoo();
 	void FloodFillSurfaceSelection();
 	void FloodFillGoo( const IntVector3D & );
+	const ExtraVoxelData_t &GetVoxelExtraData( int, int, int ) const;
+	const ExtraVoxelData_t &GetVoxelExtraData( const IntVector3D & ) const;
 	void AddCollisionEntry( const IntVector3D &, const CollisionEntry_t & );
 	void AntLineNeedsUpdate();
 	void ClearAllCollisioEntries();
@@ -239,12 +246,12 @@ public:
 		return unsigned( pos.x() ) < ChamberSize && unsigned( pos.y() ) < ChamberSize &&
 			unsigned( pos.z() ) < ChamberSize && voxels[pos.x()][pos.y()][pos.z()].m_gooState == GOO_FILLED;
 	}
-	QVector<CollisionEntry_t> *m_extraVoxelData[GridSize][GridSize][GridSize];
+	ExtraVoxelData_t m_extraVoxelData[GridSize][GridSize][GridSize];
 	const QVector<CollisionEntry_t> *CollisionEntries( const IntVector3D &pos ) const
 	{
 		int x = pos.x() + GridOrigin, y = pos.y() + GridOrigin, z = pos.z() + GridOrigin;
 		if ( x < 0 || y < 0 || z < 0 || x >= GridSize || y >= GridSize || z >= GridSize ) return nullptr;
-		return m_extraVoxelData[x][y][z];
+		return m_extraVoxelData[x][y][z].entries;
 	}
 	CUtlVector<IntVector3D> markedVoxels;
 	CUtlVector<AdditionalFace_t> additionalFaces;

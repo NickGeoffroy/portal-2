@@ -150,7 +150,7 @@ void TestCube( CEditorItemFactory::ItemData &data, QString *values )
 	list.AddToTail( CollisionEntry_t{ &cube, &voxel } );
 	list.AddToTail( CollisionEntry_t{ dropper, &voxel } );
 	const int k = CVoxelTestChamber::GridOrigin;
-	auto &slot = g_TestChamber.m_extraVoxelData[k+1][k+2][k+2];
+	auto &slot = g_TestChamber.m_extraVoxelData[k+1][k+2][k+2].entries;
 	slot = &list;
 	GetViewport()->m_iEnabledGeometryTypes = 8;
 	for ( int i = -1; i < 5; ++i )

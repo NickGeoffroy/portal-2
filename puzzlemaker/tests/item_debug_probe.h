@@ -84,7 +84,7 @@ struct ItemDebugProbe : ConnectionPointProbe
 			auto cell = Support( Axis( 2 ) );
 			if ( i == 0 ) cell = { 2,2,1 };
 			if ( i > 1 ) cell -= Axis( 2 );
-			auto &slot = g_TestChamber.m_extraVoxelData[origin+cell.x()][origin+cell.y()][origin+cell.z()];
+			auto &slot = g_TestChamber.m_extraVoxelData[origin+cell.x()][origin+cell.y()][origin+cell.z()].entries;
 			auto *savedSlot = slot;
 			slot = &entries;
 			m_collisionVoxels.EnsureCount( 1 );

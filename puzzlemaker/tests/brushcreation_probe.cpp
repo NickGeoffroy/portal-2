@@ -119,14 +119,14 @@ static void Volumes()
 	{
 		if ( i ) entries[i].AddToTail( { &other, &voxels[i] } );
 		if ( i < 2 ) entries[i].AddToTail( { &item, &voxels[i] } );
-		g_TestChamber.m_extraVoxelData[base+i][base][base+1] = &entries[i];
+		g_TestChamber.m_extraVoxelData[base+i][base][base+1].entries = &entries[i];
 	}
 	limits = {};
 	output = QString();
 	GenerateEmbeddingHull( &item, limits, &output );
 	printf( "hull limits %d %d\n%s", limits.m_nBrushCount, limits.m_nBrushSideCount, output.Get() );
 	if ( limits.m_nBrushCount != 10 ) abort();
-	for ( int i = 0; i < 3; ++i ) g_TestChamber.m_extraVoxelData[base+i][base][base+1] = nullptr;
+	for ( int i = 0; i < 3; ++i ) g_TestChamber.m_extraVoxelData[base+i][base][base+1].entries = nullptr;
 }
 
 #include "viewport_fixture.h"

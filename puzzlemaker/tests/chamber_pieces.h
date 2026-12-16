@@ -243,7 +243,7 @@ static void PieceQueries( CVoxelTestChamber &c )
 	c.chamberItems.RemoveAll();
 
 	const IntVector3D border( -1, 0, 0 );
-	auto &entries = c.m_extraVoxelData[c.GridOrigin - 1][c.GridOrigin][c.GridOrigin];
+	auto &entries = c.m_extraVoxelData[c.GridOrigin - 1][c.GridOrigin][c.GridOrigin].entries;
 	QVector<CollisionEntry_t> collisions;
 	CEditorItemFactory::OccupiedVoxel voxel;
 	CHECK( !c.ItemEmbedsAtVoxel( border, &item ) );

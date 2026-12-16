@@ -37,7 +37,7 @@ namespace FactoryPlacementProbe
 		left.m_bIsAnchor = right.m_bIsAnchor = true;
 		left.m_fCollisionFlags = right.m_fCollisionTypeFlags = 1;
 		const int origin = CVoxelTestChamber::GridOrigin;
-		auto &slot = g_TestChamber.m_extraVoxelData[origin+2][origin+2][origin+1];
+		auto &slot = g_TestChamber.m_extraVoxelData[origin+2][origin+2][origin+1].entries;
 		auto *prior = slot;
 		QVector<CollisionEntry_t> entries;
 		slot = &entries;
