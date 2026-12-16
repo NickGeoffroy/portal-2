@@ -787,6 +787,10 @@ def compare(name):
             "?PieceAcrossFrom@CVoxelTestChamber@@QAEXPBVCEditorItemBase@@ABVIntVector3D@@1PAV3@H_N@Z",
             "?PieceAcrossFrom@CVoxelTestChamber@@QAEXPBVCEditorItemBase@@PAVIntVector3D@@H_N@Z",
         }
+        owners["chamberdelete.obj"] = {
+            "?SelectionItemCount@CVoxelTestChamber@@QAEHXZ", "?OnDoubleClicked@CVoxelTestChamber@@QAEXXZ",
+            "?DeleteSelection@CVoxelTestChamber@@QAEX_N@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

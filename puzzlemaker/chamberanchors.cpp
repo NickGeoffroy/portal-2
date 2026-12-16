@@ -6,7 +6,7 @@ static_assert( offsetof( CEditorItemFactory::ItemData, m_locked ) == 0x54 &&
 	offsetof( CEditorItemFactory::OccupiedVoxel, m_bIsAnchor ) == 13, "Win32 extrusion item layout" );
 
 // Anchors immediately outside a volume can belong to its outer walls.
-static void AdjacentPlane( const IntVector3D &low, const IntVector3D &high, const IntVector3D &normal,
+void CVoxelTestChamber::AdjacentPlane( const IntVector3D &low, const IntVector3D &high, const IntVector3D &normal,
 	IntVector3D &planeLow, IntVector3D &planeHigh )
 {
 	IntVector3D offset = normal;

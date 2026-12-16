@@ -266,6 +266,8 @@ private:
 		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
 	}
 	bool ValidFloodPos( const IntVector3D &, const IntVector3D & );
+	static void AdjacentPlane( const IntVector3D &, const IntVector3D &, const IntVector3D &,
+		IntVector3D &, IntVector3D & );
 	void FinishExtrusion();
 	void ResetDirty();
 	void ResetExportID();
