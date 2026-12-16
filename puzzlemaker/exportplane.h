@@ -149,6 +149,9 @@ public:
 	int GetCurrentMaxSizeOnAxis( const IntVector3D & );
 	bool CanExpandWorld( const IntVector3D &, const IntVector3D & );
 	bool CanExtrudeVoid( const IntVector3D &, const IntVector3D &, const IntVector3D & );
+	bool CanMoveAnchoredItems( const IntVector3D &, const IntVector3D &, const IntVector3D &, const IntVector3D & );
+	bool CanExtrudeVolume( const IntVector3D &, const IntVector3D &, const IntVector3D & );
+	void MoveItems( const IntVector3D &, const IntVector3D &, const IntVector3D &, bool, IntVector3D * );
 	bool CanExtrudeSolid();
 	bool IsAtCurrentCarat( const IntVector3D & );
 	bool ExtrudeSolid();
