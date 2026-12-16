@@ -27,7 +27,7 @@ helper `D3DX9_43.dll`.
 | `bin` | mdllib, bsppack, vtex_dll, texturecompile_dll, bugreporter_public, bugreporter_filequeue, unitlib |
 | `bin` | simdtest.exe, traceperf.exe |
 | `bin` | vbsp.exe, vvis.exe, vrad.exe |
-| `bin` | vphysics and filesystemopendialog (optional) |
+| `bin` | vphysics, filesystemopendialog and dxvk_d3d9 (optional) |
 
 ## Choosing a renderer
 
@@ -37,10 +37,10 @@ select `shaderapivk.dll`. The existing `-noshaderapi` and explicit
 
 The Vulkan target compiles the same shader API sources as the Direct3D 9
 target and links `Direct3DCreate9` to the game's 32-bit `bin\dxvk_d3d9.dll`.
-DXVK translates the rendering calls to Vulkan. The game installation supplies
-DXVK and the graphics driver must provide 32-bit Vulkan support. The build
-generates the import library only. It leaves the Windows Direct3D runtime
-and the installed game files untouched.
+DXVK translates the rendering calls to Vulkan. The graphics driver must
+provide 32-bit Vulkan support. By default the game uses the installed DXVK
+runtime. Add `--with-dxvk` to compile the runtime as well. Neither build
+changes the Windows Direct3D runtime or the installed game files.
 
 To build and check just the launcher and renderer targets, run
 
@@ -57,10 +57,50 @@ copy, launch from that game's root directory.
 
 Omit `-vulkan` to switch back to Direct3D 9.
 
+## Building DXVK from source
+
+The optional Win32 runtime uses [doitsujin/dxvk v3.2.1](https://github.com/doitsujin/dxvk/tree/83247ae03db742faee609d31619a86dcdbfe0a3e).
+This is a newer implementation than the DXVK Native 1.9.1a derivative in
+the tested Steam installation. Keep the Steam runtime available for machines
+that cannot run the newer version. Only Vulkan mode uses this DLL.
+
+Use the same Visual Studio 2022 and Windows SDK tools as the game build.
+Put `glslang` or `glslangValidator` from the Vulkan SDK on PATH. The tested
+setup uses Python 3.12, Meson 1.12.1 and Ninja 1.13.2. From the repository
+root, prepare the ignored checkout and Python tools once.
+
+```powershell
+python -m pip install meson==1.12.1 ninja==1.13.2
+$src = ".build-tools\dxvk-3.2.1"
+git clone --branch v3.2.1 --depth 1 https://github.com/doitsujin/dxvk.git $src
+git -C $src submodule update --init --depth 1 --recursive -- include/vulkan include/spirv subprojects/dxbc-spirv subprojects/libdisplay-info
+```
+
+The build checks the pinned revision and tracked source changes, then runs
+Meson with dependency downloads disabled. Use the first two commands for
+an input check and a standalone runtime build. The last command builds
+the game with all three optional components.
+
+```powershell
+.\build_all.bat --check --target dxvk_d3d9
+.\build_all.bat --target dxvk_d3d9
+.\build_all.bat --with-dxvk --with-physics --with-mfc
+```
+
+The game loads the result from `bin\dxvk_d3d9.dll`. The upstream intermediate
+`d3d9.dll` stays in the Meson build tree. Placing it in the game's DLL search
+path could also redirect the default Direct3D renderer. The generated import
+library keeps the game-specific name. The build copies the upstream notices
+to `licenses\dxvk` in the output directory and checks the new DLL's architecture
+and entry point. With `--with-dxvk`, `--import-dir` still checks other runtime
+dependencies but does not require an installed DXVK DLL.
+
 ## Library inventory
 
-The full build with both options produces 44 static libraries and 54 import
-libraries. The Win32 manifests now use zero precompiled repository libraries.
+With VPhysics and the MFC dialog enabled, the build produces 44 static
+libraries and 54 import libraries. Adding DXVK builds one more DLL and
+reuses the existing import library. The Win32 manifests use no precompiled
+repository libraries.
 The table accounts for 35 of the 45 original archives. The other ten are
 covered below. These counts exclude compiler and system libraries.
 
@@ -314,7 +354,8 @@ The first command builds the dialog and its JPEG library. The dialog uses
 `jpeglib_mfc.lib` compiled with MSVC 2022. The engine and client use
 `jpeglib.lib` compiled with Visual C++ 2010. Both use the same source list
 and each links against its consumer's C runtime. The second command
-builds all 51 executables and DLLs, including both optional targets.
+builds 51 executables and DLLs with VPhysics and the MFC dialog. Adding
+`--with-dxvk` brings the total to 52, excluding the build tool.
 
 ## Optional VPhysics build
 
