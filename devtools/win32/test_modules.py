@@ -33,6 +33,16 @@ def check_imports(out, tools):
     with (out / inventory.REPORT).open(encoding="utf-8-sig", newline="") as stream:
         products = {r["Targets"]: out / r["Path"] for r in csv.DictReader(stream)
                     if r["Kind"].startswith("Built ")}
+    if "dxvk_d3d9" in products:
+        text = sp.check_output([tools / "dumpbin.exe", "/nologo", "/exports", "/loadconfig",
+                                products["dxvk_d3d9"]], encoding="mbcs", errors="replace")
+        if not re.search(r"^ +37 +[0-9A-F]+ +[0-9A-F]{8} +Direct3DCreate9\b", text, re.M):
+            raise RuntimeError("DXVK is missing Direct3DCreate9 at ordinal 37")
+        if not re.search(r"^ +[1-9A-F][0-9A-F]* Safe Exception Handler Count", text, re.M):
+            raise RuntimeError("DXVK is missing its x86 SafeSEH table")
+        if (out / "bin/d3d9.dll").exists():
+            raise RuntimeError("A local d3d9.dll would override the default renderer")
+        print("DXVK entry point, SafeSEH and runtime filename checks passed")
     manifests = all_specs()
     # Both providers export Direct3DCreate9. Verify the DLL as well as the symbol.
     for target, provider in (("shaderapidx9", "d3d9.dll"), ("shaderapivk", "dxvk_d3d9.dll")):

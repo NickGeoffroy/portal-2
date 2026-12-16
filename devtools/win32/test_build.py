@@ -1,10 +1,12 @@
 import hashlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 import audit_libraries
 import build
+import dxvk
 
 
 class PhysicsSourcesTest(unittest.TestCase):
@@ -75,6 +77,55 @@ class DependencyTest(unittest.TestCase):
         for target, spec in manifests.items():
             for path in spec.get("libraries", []):
                 self.assertIn(path, generated, f"{target} needs a build recipe for {path}")
+
+
+class DxvkTest(unittest.TestCase):
+    def test_source_revision_and_submodules(self):
+        with TemporaryDirectory() as folder, patch.object(dxvk.sp, "check_output") as git:
+            src = Path(folder)
+            (src / "meson.build").touch()
+            git.return_value = "wrong"
+            with self.assertRaisesRegex(ValueError, "commit"):
+                dxvk.check_source(src)
+            git.return_value = dxvk.REVISION
+            with self.assertRaisesRegex(FileNotFoundError, "submodules"):
+                dxvk.check_source(src)
+            for path in dxvk.NOTICES:
+                (src / path).parent.mkdir(parents=True, exist_ok=True)
+                (src / path).touch()
+            git.side_effect = [dxvk.REVISION, " M include/vulkan", dxvk.REVISION, ""]
+            with self.assertRaisesRegex(ValueError, "pinned"):
+                dxvk.check_source(src)
+            dxvk.check_source(src)
+
+    def test_dxvk_stays_separate_from_windows_d3d9(self):
+        self.assertIn("dxvk_d3d9", build.SELECTABLE)
+        self.assertNotIn("dxvk_d3d9", build.DEFAULT_TARGETS)
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            work = out / "dxvk_d3d9"
+            src = out / "source"
+            for path in dxvk.NOTICES:
+                (src / path).parent.mkdir(parents=True, exist_ok=True)
+                (src / path).write_text(path)
+            commands = []
+
+            def run(args, log, env):
+                commands.append(args)
+                if args[0] == "ninja":
+                    dll = work / "meson/src/d3d9/d3d9.dll"
+                    dll.parent.mkdir(parents=True)
+                    dll.write_bytes(b"runtime")
+
+            dll = dxvk.build_runtime(src, out, {"NINJA": "ninja"}, 4, run)
+            self.assertIn("--wrap-mode=nodownload", commands[0])
+            self.assertIn("-Denable_d3d9=true", commands[0])
+            self.assertEqual(commands[1][-2:], ["-j", "4"])
+            self.assertEqual(dll, out / "bin/dxvk_d3d9.dll")
+            self.assertEqual(dll.read_bytes(), b"runtime")
+            self.assertFalse((out / "bin/d3d9.dll").exists())
+            for path in dxvk.NOTICES:
+                self.assertEqual((out / "licenses/dxvk" / path).read_text(), path)
 
 
 class ImportLibraryTest(unittest.TestCase):

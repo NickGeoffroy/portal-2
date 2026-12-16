@@ -124,6 +124,22 @@ class InventoryTest(unittest.TestCase):
         for path in products.values():
             self.assertEqual(rows[path]["Matches build"], "Yes", path)
 
+    def test_dxvk_import_and_optional_dll(self):
+        name = "dxvk_d3d9"
+        specs = {name: {"imports": ["_Direct3DCreate9@4"], "undecorate": True}}
+        put(self.out / "lib/dxvk_d3d9.lib", b"import")
+        put(self.out / "bin/dxvk_d3d9.dll", b"runtime")
+        for selected, kinds in (([], ["Import library"]), ([name], ["Built DLL", "Import library"])):
+            inventory.write_build(self.out, selected, specs, [])
+            with (self.out / inventory.REPORT).open(encoding="utf-8-sig", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual([row["Kind"] for row in rows], kinds)
+            self.assertEqual(rows[-1]["Path"], "lib/dxvk_d3d9.lib")
+        put(self.game / "bin/dxvk_d3d9.dll", b"runtime")
+        inventory.compare(self.out, self.game, self.steam)
+        installed = read_rows(self.out / "Installed binaries.csv")
+        self.assertEqual(installed["bin/dxvk_d3d9.dll"]["Matches build"], "Yes")
+
     def test_external_import_library_locations(self):
         paths = {"d3d9": "dx9sdk/lib", "d3dx9_43": "dx9sdk/lib", "binkw32": "lib/common",
                  "mss32": "lib/common", "steam_api": "lib/public"}
