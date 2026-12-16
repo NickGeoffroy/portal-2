@@ -827,6 +827,12 @@ bool CSourceAppSystemGroup::Create()
 	// Load up the appropriate shader DLL
 	// This has to be done before connection.
 	char const *pDLLName = "shaderapidx9" DLL_EXT_STRING;
+#if defined( _WIN32 ) && !defined( _X360 )
+	if ( CommandLine()->FindParm( "-vulkan" ) )
+	{
+		pDLLName = "shaderapivk" DLL_EXT_STRING;
+	}
+#endif
 	const char* pArg = NULL;
 	if ( CommandLine()->FindParm( "-noshaderapi" ) )
 	{
