@@ -135,6 +135,7 @@ public:
 	void PieceAcrossFrom( const CEditorItemBase *, const IntVector3D &, const IntVector3D &, IntVector3D *, int, bool );
 	float PortalabilityFactor( const IntVector3D &, const IntVector3D &, bool );
 	float SelectionPortalabilityFactor( bool );
+	void ShiftCarat( const IntVector3D & );
 	void SetSelectionAllVolume();
 	bool IsSelectionAllSolid();
 	float SelectionSolidity();
