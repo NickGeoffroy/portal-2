@@ -211,6 +211,8 @@ public:
 	void InitializeRandom();
 	void InitializeBox();
 	QString voxelMap();
+	void InitializeEmpty();
+	void InitializeDefaultChamber();
 	void NewChamber();
 	void SetChamberSize( const IntVector3D & );
 	bool IsAntLineMapReady() const;

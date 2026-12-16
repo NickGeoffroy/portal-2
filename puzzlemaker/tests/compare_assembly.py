@@ -806,6 +806,10 @@ def compare(name):
             "?AntLineNeedsUpdate@CVoxelTestChamber@@QAEXXZ",
             "?IsAntLineMapReady@CVoxelTestChamber@@QBE_NXZ", "?FrameUpdate@CVoxelTestChamber@@QAEXXZ",
         }
+        owners["chamberinit.obj"] = {
+            "?InitializeEmpty@CVoxelTestChamber@@QAEXXZ",
+            "?InitializeDefaultChamber@CVoxelTestChamber@@QAEXXZ", "?NewChamber@CVoxelTestChamber@@QAEXXZ",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
