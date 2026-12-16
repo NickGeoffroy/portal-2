@@ -1506,13 +1506,6 @@ L206_10:
     popl %esi
     retl
 
-.section .text,"xr",one_only,"?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ"
-.p2align 4
-.def "?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ"; .scl 2; .type 32; .endef
-.globl "?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ"
-"?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ":
-    retl
-
 .section .rdata,"dr",discard,"__real@447a0000"
 .p2align 2
 .globl "__real@447a0000"
@@ -9023,113 +9016,6 @@ L1251_2f:
     popl %esi
     popl %ebp
     retl $4
-
-.section .text,"xr",one_only,"??0CVoxelTestChamber@@QAE@XZ"
-.p2align 4
-.def "??0CVoxelTestChamber@@QAE@XZ"; .scl 2; .type 32; .endef
-.globl "??0CVoxelTestChamber@@QAE@XZ"
-"??0CVoxelTestChamber@@QAE@XZ":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0xc, %esp
-    pushl %ebx
-    pushl %esi
-    movl %ecx, %esi
-    pushl %edi
-    leal 8(%esi), %ecx
-    movl $"??_7CVoxelTestChamber@@6B@", (%esi)
-    calll "??0CCarat@@QAE@XZ"
-    xorps %xmm0, %xmm0
-    movss %xmm0, 0x44(%esi)
-    xorl %ebx, %ebx
-    movl %ebx, 0x48(%esi)
-    movl %ebx, 0x4c(%esi)
-    movl %ebx, 0x50(%esi)
-    movl %ebx, 0x54(%esi)
-    movl %ebx, 0x58(%esi)
-    xorl %eax, %eax
-    leal 0xcdfe0(%esi), %edi
-    movl $0xd151f, %ecx
-    rep stosl %eax, (%edi)
-    movl %ebx, 0x41345c(%esi)
-    movl %ebx, 0x413460(%esi)
-    movl %ebx, 0x413464(%esi)
-    movl %ebx, 0x413468(%esi)
-    movl %ebx, 0x41346c(%esi)
-    leal 0x413484(%esi), %ecx
-    movl %ebx, 0x413470(%esi)
-    movl %ebx, 0x413474(%esi)
-    movl %ebx, 0x413478(%esi)
-    movl %ebx, 0x41347c(%esi)
-    movl %ebx, 0x413480(%esi)
-    calll "??0IntVector3D@@QAE@XZ"
-    pushl $4
-    pushl $6
-    pushl $8
-    leal -0xc(%ebp), %ecx
-    movl %ebx, 0x4134c0(%esi)
-    movl %ebx, 0x4134c4(%esi)
-    movl %ebx, 0x4134c8(%esi)
-    movl %ebx, 0x4134cc(%esi)
-    calll "??0IntVector3D@@QAE@HHH@Z"
-    movq (%eax), %xmm0
-    movq %xmm0, 0x413484(%esi)
-    movl 8(%eax), %eax
-    movl %eax, 0x41348c(%esi)
-    popl %edi
-    movl $0xe6ad, 0x5c(%esi)
-    movl %esi, %eax
-    popl %esi
-    popl %ebx
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
-.section .rdata,"dr",largest,"??_7CVoxelTestChamber@@6B@"
-.p2align 2
-    .long "??_R4CVoxelTestChamber@@6B@"
-.globl "??_7CVoxelTestChamber@@6B@"
-"??_7CVoxelTestChamber@@6B@":
-    .long "?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ"
-
-.section .rdata$r,"dr",discard,"??_R4CVoxelTestChamber@@6B@"
-.p2align 2
-.globl "??_R4CVoxelTestChamber@@6B@"
-"??_R4CVoxelTestChamber@@6B@":
-    .zero 12
-    .long "??_R0?AVCVoxelTestChamber@@@8"
-    .long "??_R3CVoxelTestChamber@@8"
-
-.section .data,"dw",discard,"??_R0?AVCVoxelTestChamber@@@8"
-.p2align 2
-.globl "??_R0?AVCVoxelTestChamber@@@8"
-"??_R0?AVCVoxelTestChamber@@@8":
-    .long "??_7type_info@@6B@"
-    .byte 0x00, 0x00, 0x00, 0x00, 0x2e, 0x3f, 0x41, 0x56, 0x43, 0x56, 0x6f, 0x78, 0x65, 0x6c, 0x54, 0x65
-    .byte 0x73, 0x74, 0x43, 0x68, 0x61, 0x6d, 0x62, 0x65, 0x72, 0x40, 0x40, 0x00
-
-.section .rdata$r,"dr",discard,"??_R3CVoxelTestChamber@@8"
-.p2align 2
-.globl "??_R3CVoxelTestChamber@@8"
-"??_R3CVoxelTestChamber@@8":
-    .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00
-    .long "??_R2CVoxelTestChamber@@8"
-
-.section .rdata$r,"dr",discard,"??_R2CVoxelTestChamber@@8"
-.p2align 2
-.globl "??_R2CVoxelTestChamber@@8"
-"??_R2CVoxelTestChamber@@8":
-    .long "??_R1A@?0A@EA@CVoxelTestChamber@@8"
-    .zero 1
-
-.section .rdata$r,"dr",discard,"??_R1A@?0A@EA@CVoxelTestChamber@@8"
-.p2align 2
-.globl "??_R1A@?0A@EA@CVoxelTestChamber@@8"
-"??_R1A@?0A@EA@CVoxelTestChamber@@8":
-    .long "??_R0?AVCVoxelTestChamber@@@8"
-    .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00
-    .byte 0x40, 0x00, 0x00, 0x00
-    .long "??_R3CVoxelTestChamber@@8"
 
 .section .rdata,"dr",discard,"??_C@_0BC@IAPPNJGN@ITEM_LIGHT_BRIDGE?$AA@"
 .p2align 2

@@ -855,6 +855,13 @@ def compare(name):
         owners["chamberfile.obj"] = {
             "?ExportVMFFile@CVoxelTestChamber@@QAE_NABVQString@@@Z",
         }
+        owners["chamberlifetime.obj"] = {
+            "?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ", "??0CVoxelTestChamber@@QAE@XZ",
+        }
+        chamber_metadata = {k for k in old.public() if k.startswith(("??_7", "??_R")) and "CVoxelTestChamber@@" in k}
+        assert len(chamber_metadata) == 6
+        owners["chamberlifetime.obj"] |= chamber_metadata
+        metadata |= chamber_metadata
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

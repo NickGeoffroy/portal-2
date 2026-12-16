@@ -138,7 +138,7 @@ static_assert( sizeof( AdditionalFace_t ) == 20, "Win32 export face layout" );
 class CVoxelTestChamber
 {
 public:
-	CVoxelTestChamber(); // Implemented in the chamber data model.
+	CVoxelTestChamber();
 	~CVoxelTestChamber();
 	bool GetChamberDirty() const;
 	bool GetPreviewDirty() const;
@@ -258,7 +258,6 @@ public:
 	// The Win32 editor stores one pointer per grid cell, including the
 	// border for negative coordinates. The chamber owns the lists.
 	enum { GridSize = 95, GridOrigin = 35, ChamberSize = 26 };
-	unsigned char chamberState[8];
 	CCarat m_carat;
 	float m_lastCompileTime;
 	QVector<CEditorItemBase *> chamberItems;
@@ -290,6 +289,9 @@ public:
 	double m_antLineTime;
 	int m_surfaceCount, m_antLineFrames;
 	ExportLimitData_t m_exportLimit;
+
+protected:
+	virtual void BroadcastModifiedStatusChanged();
 
 private:
 	friend struct ChamberProbe;
