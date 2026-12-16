@@ -29,7 +29,7 @@ TARGETS = (
     "engine", "server", "client",
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
-    "materialsystem", "shaderapidx9", "stdshader_dbg", "stdshader_dx9",
+    "materialsystem", "shaderapidx9", "shaderapivk", "stdshader_dbg", "stdshader_dx9",
     "tier0", "vscript", "serverbrowser", "vbsp", "vrad", "vrad_dll", "vvis", "vvis_dll",
     "dedicated", "srcds", "adminserver", "shaderapiempty", "serverplugin_empty",
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
@@ -42,6 +42,7 @@ OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 STANDALONE_LIBRARIES = ("resourcefile", "vbsp2lib")
 DEFAULT_TARGETS = TARGETS + STANDALONE_LIBRARIES
 BUILD_TOOLS = ("protoc",)
+MANIFEST_ALIASES = {"jpeglib_mfc": "jpeglib", "shaderapivk": "shaderapidx9"}
 SELECTABLE = DEFAULT_TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
@@ -315,6 +316,29 @@ def build(name, spec, out, tools, jobs):
     print(f"  Linked {product}")
 
 
+def load_spec(name):
+    # The Vulkan renderer shares the shader API sources with the D3D9 build.
+    # DXVK provides the D3D9 entry point in a separate, game-local DLL.
+    manifest = MANIFEST_ALIASES.get(name, name)
+    spec = json.loads((HERE / f"{manifest}.json").read_text(encoding="utf-8"))
+    if name == "shaderapivk":
+        libraries = spec["libraries"]
+        libraries[libraries.index("@d3d9.lib")] = "@dxvk_d3d9.lib"
+        defines = spec["defines"]
+        for key in ("DLLNAME", "MEMOVERRIDE_MODULE"):
+            defines[defines.index(f"{key}=shaderapidx9")] = f"{key}=shaderapivk"
+        defines.append("SHADERAPIVK")
+    elif name == "jpeglib_mfc":
+        # The MFC dialog and game use different C runtimes for JPEG file I/O.
+        spec["compiler"] = "msvc2022"
+    return spec
+
+
+def all_specs():
+    names = {path.stem for path in HERE.glob("*.json")} | MANIFEST_ALIASES.keys()
+    return {name: load_spec(name) for name in sorted(names)}
+
+
 def build_order(targets, specs):
     """Resolve in-run static and import libraries before their consumers."""
     ordered = []
@@ -383,11 +407,7 @@ def main():
         if name in HELPERS:
             needed.append(ROOT / HELPERS[name])
             continue
-        # The MFC dialog and game use different C runtimes for JPEG file I/O.
-        manifest = "jpeglib" if name == "jpeglib_mfc" else name
-        spec = json.loads((HERE / f"{manifest}.json").read_text())
-        if name == "jpeglib_mfc":
-            spec["compiler"] = "msvc2022"
+        spec = load_spec(name)
         specs[name] = spec
         if "imports" in spec:
             exports, symbols = import_names(spec)

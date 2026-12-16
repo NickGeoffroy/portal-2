@@ -1,0 +1,6 @@
+{
+  "imports": [
+    "_Direct3DCreate9@4"
+  ],
+  "undecorate": true
+}
