@@ -51,8 +51,6 @@ void CEditorItemFactory::GetItemsAt( const IntVector3D &, QVector<CEditorItemBas
 {
 	if ( haveItem ) out->AddToTail( &item );
 }
-CEditorItemBase *CEditorItemFactory::GetFirstItemAt( const IntVector3D &, const IntVector3D & ) const { return nullptr; }
-CEditorItemBase *CEditorItemFactory::CreateItem( const QString &, const IntVector3D &, const IntVector3D & ) { abort(); return nullptr; }
 void CEditorItemFactory::MarkItemDeleted( CEditorItemBase *p ) { CHECK( p == &item ); deleted = true; }
 void CEditorItemFactory::MarkItemNotDeleted( CEditorItemBase *p ) { CHECK( p == &item ); deleted = false; }
 bool CEditorItemFactory::DeleteItem( CEditorItemBase *, bool ) { abort(); return false; }
@@ -73,18 +71,11 @@ double g_flCurTime;
 void Camera_t::MovePivot( const QVector3D & ) { abort(); }
 void CEditorItemConnectionAntLine::OnWorldMoved( const IntVector3D & ) { abort(); }
 void CItemCatapult::AdjustCatapultWithHeight( float * ) { abort(); }
-CEditorItemBase *CEditorItemConnection::GetSender() const { abort(); return nullptr; }
-CEditorItemBase *CEditorItemConnection::GetReceiver() const { abort(); return nullptr; }
-ConnectionType_t CEditorItemConnection::GetType() const { abort(); return {}; }
 void CEditorItemFactory::DeleteConnection( CEditorItemConnection * ) { abort(); }
-bool CEditorItemFactory::MarkConnectionDeleted( CEditorItemConnection * ) { abort(); return false; }
-bool CEditorItemFactory::MarkConnectionNotDeleted( CEditorItemConnection * ) { abort(); return false; }
 void CEditorItemFactory::Transmute( CEditorItemBase *, const QString & ) { abort(); }
 CEditorItemConnection *CEditorItemFactory::ConnectionExists( CEditorItemBase *, CEditorItemBase * ) { abort(); return nullptr; }
 const QVector<CEditorItemConnection *> &CEditorItemBase::GetInputs() const { abort(); return m_Inputs; }
 const QVector<CEditorItemConnection *> &CEditorItemBase::GetOutputs() const { abort(); return m_Outputs; }
-bool CEditorItemBase::CanTakeInputs( bool ) { abort(); return false; }
-bool CEditorItemBase::CanGiveOutputs( bool ) { abort(); return false; }
 const QVector3D &CEditorItemBase::GetLocalPos() const { return m_vecLocalPos; }
 void CEditorItemBase::SetPos( const IntVector3D &pos, const QVector3D &local )
 {
@@ -94,7 +85,6 @@ void CEditorItemBase::SetPos( const IntVector3D &pos, const QVector3D &local )
 void CEditorItemBase::SetAngles( const IntVector3D &angles ) { m_ivAng = angles; }
 SelectState_t CEditorItemBase::GetSelectState() const { abort(); return {}; }
 void CEditorItemBase::SetSelectState( SelectState_t ) { abort(); }
-void CEditorItemBase::SetConfigAction( int ) { abort(); }
 ConnectionVisibility_t CEditorItemBase::GetConnectionVisibility() const { abort(); return {}; }
 void CEditorItemBase::SetConnectionVisibility( ConnectionVisibility_t ) { abort(); }
 QString CEditorItemBase::GetPropertyValue( ItemPropertyType_t ) const { abort(); return {}; }
@@ -244,6 +234,7 @@ static void Floods( CVoxelTestChamber &c )
 }
 
 #include "chamber_extrusion.h"
+#include "chamber_pieces.h"
 
 int main()
 {
@@ -252,6 +243,7 @@ int main()
 	Copies( g_TestChamber );
 	Floods( g_TestChamber );
 	Extrusions( g_TestChamber );
+	Pieces( g_TestChamber );
 	Rewind();
 	printf( "Chamber editing checks %d, failures %d\n", checks, failures );
 	return failures != 0;
