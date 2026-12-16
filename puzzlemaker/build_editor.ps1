@@ -109,7 +109,7 @@ try {
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
     $assemblyNames = 'puzzlemaker_internal','datamodel'
-    $names = @('editorfiles','editormodelrender','editormodelsetup','editorgeometry','editormodel','editortexture','editorrenderstate','editorgraphics','editorresources','editorpasses','editorframe','editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
+    $names = @('editormetadata','editorfiles','editormodelrender','editormodelsetup','editorgeometry','editormodel','editortexture','editorrenderstate','editorgraphics','editorresources','editorpasses','editorframe','editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
@@ -167,7 +167,7 @@ try {
     if (Select-String 'LNK4006' archive.log) { throw 'Duplicate definition in editor archive' }
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
-    if ($built.Count -ne 108 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
+    if ($built.Count -ne 109 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
     Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
 
     if (!$BuildOnly) {
@@ -176,7 +176,7 @@ try {
         Assert-BuildStep 'Read supplied archive'
         $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
-            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','editorframe.obj','editorpasses.obj','editorresources.obj','editorgraphics.obj','editorrenderstate.obj','editortexture.obj','editormodel.obj','editorgeometry.obj','editormodelsetup.obj','editormodelrender.obj','editorfiles.obj','viewportstartup.obj') { continue } # split reference objects
+            if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','editorframe.obj','editorpasses.obj','editorresources.obj','editorgraphics.obj','editorrenderstate.obj','editortexture.obj','editormodel.obj','editorgeometry.obj','editormodelsetup.obj','editormodelrender.obj','editorfiles.obj','editormetadata.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
             if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
@@ -580,6 +580,12 @@ try {
             '?NewPuzzle@CPuzzleMaker@@','?LoadPuzzle@CPuzzleMaker@@') {
             if (!($editorfilesMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ editorfiles symbol $symbol"
+            }
+        }
+        $editormetadataMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editormetadata\.obj$'
+        foreach ($symbol in '?TakeScreenshotAsync@CPuzzleMaker@@','?SetPuzzleInfo@CPuzzleMaker@@') {
+            if (!($editormetadataMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked C++ editormetadata symbol $symbol"
             }
         }
         $eventMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorevents\.obj$'

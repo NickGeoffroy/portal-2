@@ -412,6 +412,10 @@ def compare(name):
             "?GetSteamIDPath@CPuzzleMaker@@ABE?AVQString@@XZ", "?NewPuzzle@CPuzzleMaker@@UAEX_N@Z",
             "?LoadPuzzle@CPuzzleMaker@@UAEXPBD@Z",
         }
+        owners["editormetadata.obj"] = {
+            "?TakeScreenshotAsync@CPuzzleMaker@@UAEXP6AXPBD@Z_N2@Z",
+            "?SetPuzzleInfo@CPuzzleMaker@@UAEXABUPuzzleFilesInfo_t@@@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata

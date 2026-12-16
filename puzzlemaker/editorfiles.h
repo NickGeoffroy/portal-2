@@ -3,6 +3,9 @@
 #include "tier1/utlbuffer.h"
 
 // Win32 compatibility types shared with the chamber data model.
+struct PuzzleFilesInfo_t;
+QString PuzzleScreenshotPath( const PuzzleFilesInfo_t &info, bool usePuzzleName );
+
 class QWidget;
 class QFileInfo
 {
