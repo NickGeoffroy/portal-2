@@ -48,8 +48,8 @@ QString CVoxelTestChamber::voxelMap()
 	for ( int x = 0; x < m_ivChamberSize.x(); ++x )
 	{
 		for ( int y = 0; y < m_ivChamberSize.y(); ++y )
-			map.Append( voxels[x][y][0].m_bSolid ? "*" : " " );
-		map.Append( "\n" );
+			map += voxels[x][y][0].m_bSolid ? "*" : " ";
+		map += "\n";
 	}
 	return map;
 }
