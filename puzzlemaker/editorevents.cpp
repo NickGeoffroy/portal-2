@@ -1,7 +1,7 @@
 #include "editorevents.h"
 
-// The service constructor and destructor in puzzlemaker_internal.s call
-// the Win32 queue constructor, Pop and Purge by their decorated names.
+// Emit the full Win32 queue API for archive consumers. The C++ service
+// can inline the constructor and Purge when it owns the queue directly.
 template class CTSQueue<IQEvent *>;
 
 QPoint::QPoint() : m_x( 0 ), m_y( 0 ) {}

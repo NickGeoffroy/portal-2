@@ -101,6 +101,7 @@ try {
     $libpath="$root\lib\public"
     $linkFlags=@('/nologo','/SAFESEH','/MACHINE:X86','/SUBSYSTEM:CONSOLE','/OPT:REF',"/LIBPATH:$libpath",'tier1.lib','tier0.lib','vstdlib.lib','mathlib.lib','user32.lib','advapi32.lib','kernel32.lib')
 
+    $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
     $reference = "$root\lib\common\puzzlemaker_lib.lib"
     $candidate = "$work\puzzlemaker_lib.lib"
     $itemClasses = @('itembuttonfloor','itempedestalbutton','itemcatapulttarget','itembasedropper',
@@ -108,13 +109,13 @@ try {
         'itemlightbridge','itemstairs','itemangledpanel','itempanelflip','itempistonplatform','itempistonplatformextent',
         'itemrailplatform','itemrailplatformextent','itembarrieranchor','itembarrierextent','itembarrierhazard','itembarrierhazardextent',
         'itemlaseremitter','itemtbeam','itemgoo','itemexitdoor','itemturret')
-    $assemblyNames = 'puzzlemaker_internal','datamodel'
+    $assemblyNames = @('datamodel')
     $names = @('editoroverlay','editorlight','editorstartup','editorlevels','editorsave','editormetadata','editorfiles','editormodelrender','editormodelsetup','editorgeometry','editormodel','editortexture','editorrenderstate','editorgraphics','editorresources','editorpasses','editorframe','editorpresentation','editorstate','viewport','viewportstartup','editorcamera','viewportdispatch','viewportvoxels','viewportshading','viewportoverlay','viewportscene','viewportdrawing','viewportrender','viewportkeyboard','viewportmouse','viewportselection','viewportprojection','cameratransform','editorvectors','viewportcamera','viewportinit','viewportcursors','editorwidgets','editorevents','editorservice','mainwindow','mainwindow_state','editoritemfactory_create','editoritemfactory','stdafx','editoritembase','intvector','carat','editoritemconnection','exportplane','exportsolid','itemVMFExport',
         'antline_texture_manager','editoritemconnectionantline','keybindings','save_versioning','baserenderable',
         'editoruilabel','editoruipanel','editoruipushbutton','editoruicheckbox',
         'editoruidraggablebutton','editoruibordercontrols','editoruimenu','editoruibudgetbar',
         'editoruisubmenu','editoruisubmenuitem','editoruitimeritem','editoruiconnectionview',
-        'editoruimainmenu','editoruitoolbar','editoruipalette','editoruicallbacks','actionfactory','actions','brushcreation','render_batch','render_utils','vbsp_test','reader3ds','puzzlemaker_jpeg','utils','editoruimanager') + $itemClasses
+        'editoruimainmenu','editoruitoolbar','editoruipalette','editoruicallbacks','actionfactory','actions','brushcreation','render_batch','render_utils','vbsp_test','reader3ds','puzzlemaker_jpeg','utils','editoruimanager') + $itemClasses + 'puzzlemaker_internal'
     $sources = @($names | ForEach-Object { "$PSScriptRoot\$_.cpp" })
     $sources += "$root\common\debug_lib_check.cpp"
     $objects = @($sources | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) + '.obj' })
@@ -170,18 +171,17 @@ try {
     $built = @(& $librarian /nologo /list $candidate)
     Assert-BuildStep 'Check archive membership'
     if ($built.Count -ne 114 -or (Compare-Object $objects $built)) { throw 'Unexpected editor archive members' }
-    Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly sources."
+    Write-Host "Rebuilt $($built.Count) objects from $($sources.Count) C++ and $($assemblyNames.Count) assembly source."
 
     if (!$BuildOnly) {
         Copy-Item "$GameBin\tier0.dll","$GameBin\vstdlib.dll" -Destination $work
         $members = @(& $librarian /nologo /list $reference)
         Assert-BuildStep 'Read supplied archive'
-        $dumpbin = Join-Path (Split-Path $compiler) 'dumpbin.exe'
         foreach ($object in ($objects + 'keyvalues_qt.obj')) {
             if ($object -in 'editoritemfactory_create.obj','mainwindow_state.obj','editorservice.obj','editorevents.obj','editorwidgets.obj','viewportcursors.obj','viewportinit.obj','editorvectors.obj','viewportcamera.obj','cameratransform.obj','viewportprojection.obj','viewportselection.obj','viewportmouse.obj','viewportkeyboard.obj','viewportrender.obj','viewportdrawing.obj','viewportscene.obj','viewportoverlay.obj','viewportshading.obj','viewportvoxels.obj','viewportdispatch.obj','editorcamera.obj','editorstate.obj','editorpresentation.obj','editorframe.obj','editorpasses.obj','editorresources.obj','editorgraphics.obj','editorrenderstate.obj','editortexture.obj','editormodel.obj','editorgeometry.obj','editormodelsetup.obj','editormodelrender.obj','editorfiles.obj','editormetadata.obj','editorsave.obj','editorlevels.obj','editorstartup.obj','editorlight.obj','editoroverlay.obj','viewportstartup.obj') { continue } # split reference objects
             $match = @($members | Where-Object { (Split-Path -Leaf $_) -eq $object })
             if ($match.Count -ne 1) { throw "Expected one copy of $object" }
-            if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
+            if ($object -in 'editoritemfactory.obj','mainwindow.obj','viewport.obj','puzzlemaker_internal.obj' -or [IO.Path]::GetFileNameWithoutExtension($object) -in $assemblyNames) {
                 & $librarian /nologo "/extract:$($match[0])" "/out:original-$object" $reference
                 Assert-BuildStep "Extract comparison reference for $object"
             }
@@ -318,6 +318,10 @@ try {
         # their full virtual tables without pulling in the game runtime.
         $originalSlots = @(Get-ItemVirtualMethods 'original-puzzlemaker_internal.obj' @('CPuzzleMaker'))
         $originalSlots += @(Get-ItemVirtualMethods 'original-viewport.obj' @('CQP2EditorViewport'))
+        $serviceSlots = @(Get-ItemVirtualMethods 'puzzlemaker_internal.obj' @('CPuzzleMaker'))
+        if (Compare-Object $originalSlots[0..54] $serviceSlots -SyncWindow 0 -CaseSensitive) {
+            throw 'Live editor service virtual table changed'
+        }
         $liveSlots = @(Get-ItemVirtualMethods 'viewportstartup.obj' @('CQP2EditorViewport'))
         if (Compare-Object $originalSlots[55..74] $liveSlots -SyncWindow 0 -CaseSensitive) {
             throw 'Live viewport virtual table changed'
@@ -343,7 +347,7 @@ try {
         }
         Write-Host "Matched the constructor and $($cppWindow.Count) C++ window methods."
         if ($CheckAssembly) {
-            & python "$PSScriptRoot\tests\compare_assembly.py" viewport @assemblyNames
+            & python "$PSScriptRoot\tests\compare_assembly.py" viewport puzzlemaker_internal @assemblyNames
             Assert-BuildStep 'Compare recovered x86 code and data'
         }
 
@@ -488,6 +492,13 @@ try {
                 throw "No linked symbols for $name"
             }
         }
+        $lifetimeMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:puzzlemaker_internal\.obj$'
+        foreach ($symbol in '??0CPuzzleMaker@@','??1CPuzzleMaker@@','??_7CPuzzleMaker@@',
+            '?g_PuzzleMaker@@3VCPuzzleMaker@@A','?g_pPuzzleMaker@@3PAVIPuzzleMaker@@A') {
+            if (!($lifetimeMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked editor service symbol $symbol"
+            }
+        }
         $serviceMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorservice\.obj$'
         foreach ($method in 'GetMainWindow','UpdateQProcesses','ProcessQtEventQueue','GetKeyboardModifiers',
             'QueueKeyEvent','QueueMouseEvent','OnKeyCodeTyped','OnKeyCodeReleased','OnMousePressed',
@@ -628,9 +639,23 @@ try {
                 throw "Missing linked C++ editoroverlay symbol $symbol"
             }
         }
+        # MSVC inlines construction and Purge in the C++ service. Verify the
+        # complete queue API before linking and the retained methods in the DLL.
+        $queueSymbols = & $dumpbin /nologo /symbols "$work\editorevents.obj"
+        Assert-BuildStep 'Read event queue symbols'
+        foreach ($symbol in '??0?$CTSQueue@PAVIQEvent@@','?Purge@?$CTSQueue@PAVIQEvent@@') {
+            if (!($queueSymbols -cmatch (' SECT\w+ .*External\s+\| ' + [regex]::Escape($symbol)))) {
+                throw "Missing compiled event queue symbol $symbol"
+            }
+        }
+        foreach ($symbol in '??1?$CTSQueue@PAVIQEvent@@','?Pop@?$CTSQueue@PAVIQEvent@@') {
+            if (!($lifetimeMap | Where-Object { $_.Line.Contains(" $symbol") })) {
+                throw "Missing linked service queue symbol $symbol"
+            }
+        }
         $eventMap = Select-String -Path "$work\client.map" -Pattern 'puzzlemaker_lib:editorevents\.obj$'
         foreach ($symbol in '??0QEvent@@','??0QKeyEvent@@','??0QMouseEvent@@','??0QWheelEvent@@',
-            '??0QContextMenuEvent@@','?IsReady@QEvent@@','??0?$CTSQueue@PAVIQEvent@@','?Purge@?$CTSQueue@PAVIQEvent@@') {
+            '??0QContextMenuEvent@@','?IsReady@QEvent@@') {
             if (!($eventMap | Where-Object { $_.Line.Contains(" $symbol") })) {
                 throw "Missing linked C++ event symbol $symbol"
             }

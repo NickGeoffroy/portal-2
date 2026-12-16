@@ -899,6 +899,7 @@ public:
 	void AutoSave_Dev() override;
 	void UpdateSaveFileVersion( KeyValues *, const char * ) override;
 	bool IsInCoopSession() override;
+	CPuzzleMaker();
 	virtual ~CPuzzleMaker();
 
 	CQP2EditorMainWindow *GetMainWindow();

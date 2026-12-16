@@ -68,6 +68,8 @@ class Object:
                 # aliases. The reference uses SEARCH_LIBRARY for those slots.
                 if search == 1 and Path(path).name == "editorevents.obj":
                     assert name.startswith("??_EQ") and "Event@@" in name, name
+                elif search == 1 and Path(path).name == "puzzlemaker_internal.obj":
+                    assert name == "??_ECPuzzleMaker@@UAEPAXI@Z", name
                 elif search == 1 and Path(path).name == "editortexture.obj":
                     assert name == "??_ECPuzzleTexture@@UAEPAXI@Z", name
                 elif search == 1 and Path(path).name == "editormodelsetup.obj":
@@ -192,7 +194,7 @@ def event_symbols(name, old):
         return set(), set()
     keys = {key for key in old.public() if re.search(
         r"(?:IQEvent|Q(?:Input|Mouse|Key|Wheel|ContextMenu)?Event|QPoint)@@", key)}
-    # The static CUtlMemory index remains in the assembly data.
+    # MSVC emits the template constant only where needed.
     keys.remove("?INVALID_INDEX@?$CUtlMemory@PAVIQEvent@@H@@2HB")
     keys.remove("?Process@QEvent@@UAEXXZ")
     metadata = {k for k in keys if k.startswith(("??_7", "??_R"))}
@@ -308,6 +310,62 @@ def check_viewport(old, new, moved):
         size = 1 if key.endswith("3_NA") else 4
         assert initial(old, key, size) == initial(new, key, size), key
     print(f"viewport matched {len(methods)} methods, GetViewport and {len(fields)} globals")
+
+
+def check_service(old, new, moved):
+    # MSVC now instantiates the containers, inline helpers and local constants.
+    # Check every service method through its C++ owner and compare both tables.
+    methods = {k for k in old.public() if re.match(r"\?\w+@CPuzzleMaker@@", k)}
+    assert len(methods) == 85 and methods <= moved, methods - moved
+    tables = {k for k in old.public() if k.startswith(("??_7", "??_R"))
+              and re.search(r"[CI]PuzzleMaker@@", k)}
+    assert len(tables) == 12
+    for key in tables:
+        assert event_data(old, key) == event_data(new, key), key
+
+    service = "?g_PuzzleMaker@@3VCPuzzleMaker@@A"
+    interface = "?g_pPuzzleMaker@@3PAVIPuzzleMaker@@A"
+    ctor = "??0CPuzzleMaker@@QAE@XZ"
+    dtor = "??1CPuzzleMaker@@UAE@XZ"
+    required = {service, interface, ctor, dtor, "??_GCPuzzleMaker@@UAEPAXI@Z",
+                "??1CQP2EditorMainWindow@@QAE@XZ", "??1PuzzleFilesInfo_t@@QAE@XZ"}
+    assert required <= old.public() & new.public(), required - new.public()
+
+    def definition(obj, name):
+        sym, = [s for s in obj.symbols.values() if s.name == name and s.section > 0]
+        return sym, obj.sections[sym.section]
+
+    def targets(obj, name):
+        _, block = definition(obj, name)
+        return [obj.symbols[i].name for i, kind in block.relocations.values()]
+
+    init = "??__Eg_PuzzleMaker@@YAXXZ"
+    cleanup = "??__Fg_PuzzleMaker@@YAXXZ"
+    for obj in (old, new):
+        instance, storage = definition(obj, service)
+        assert storage.name == ".bss" and storage.alignment >= 8 and instance.offset % 8 == 0
+        end = min((obj.symbols[i].offset for i in storage.symbols
+                   if obj.symbols[i].offset > instance.offset), default=storage.size)
+        assert end - instance.offset == 176
+        pointer, data = definition(obj, interface)
+        target, kind = data.relocations[pointer.offset]
+        assert kind == 6 and obj.symbols[target].name == service
+        assert data.data[pointer.offset:pointer.offset + 4] == bytes(4)
+        startup = [obj.symbols[i].name for block in obj.sections.values() if block.name == ".CRT$XCU"
+                   for i, kind in block.relocations.values() if kind == 6]
+        assert startup.count(init) == 1
+        assert {service, ctor, cleanup, "_atexit"} <= set(targets(obj, init))
+        assert {service, dtor} <= set(targets(obj, cleanup))
+
+    def strings(obj, method):
+        for target in targets(obj, method):
+            if target.startswith("??_C@"):
+                sym, data = definition(obj, target)
+                yield data.data[sym.offset:].split(b"\0", 1)[0]
+
+    assert {b"models/error.mdl", b"vgui/white"} <= set(strings(new, ctor))
+    assert b"error.mdl" in strings(Object("editormodel.obj"), "?IsValid@CPuzzleModel@@QBE_NXZ")
+    print(f"puzzlemaker_internal matched {len(methods)} methods, service tables and global lifetime")
 
 
 def service_symbols(old, names):
@@ -638,6 +696,8 @@ def compare(name):
     assert moved <= old.public(), name
     if name == "viewport":
         return check_viewport(old, new, moved)
+    if name == "puzzlemaker_internal":
+        return check_service(old, new, moved)
     assert old.public() - moved == new.public(), name
     moved_refs = 0
     symbols = {new.symbols[i].name: new.symbols[i] for sec in new.sections.values()
@@ -655,27 +715,6 @@ def compare(name):
             # The input switches include local jump tables in the same section.
             assert all(old.symbols[i].storage != 2 for i in rest), key
             moved_refs += len(section.relocations)
-            continue
-        if name == "puzzlemaker_internal" and key.startswith((
-            "local_3757_?puzzlemaker_zoom_to_mouse@", "local_3763_?puzzlemaker_drawselectionmeshes@",
-            "local_3769_?$S2@?1??RenderPuzzleMaker@",
-            "local_2134_?mat_queue_mode@", "local_2140_?$S1@?1??EnableMatQueueMode@",
-        )):
-            # ConVarRef objects and their static initialization guards.
-            assert section.name == ".bss" and section.size == (4 if "_?$S" in key else 8)
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        if name == "puzzlemaker_internal" and key.startswith((
-            "local_4058_?minZoomScale@", "local_4061_?duration@",
-        )):
-            value = 0.5 if "minZoomScale" in key else 0.4
-            assert section.name == ".data" and section.data == struct.pack("<f", value)
-            assert not rest and not section.relocations and key not in symbols
-            continue
-        if name == "puzzlemaker_internal" and key.startswith("local_1008_?flLastAutosaveTime@"):
-            # DoAutosave now owns its private, initially overdue clock in C++.
-            assert section.name == ".data" and section.data == struct.pack("<d", -3.4028234663852886e38)
-            assert not rest and not section.relocations and key not in symbols
             continue
         target = symbols[key]
         j = target.section
@@ -719,7 +758,6 @@ def compare(name):
     # corresponding local instruction/table byte when assemblers use section offsets.
     assert len(pairs) + moved_refs == sum(len(s.relocations) for s in old.sections.values())
     assert len(pairs) == sum(len(s.relocations) for s in new.sections.values())
-    fallback_paths = 0
     for k, a, j, b in pairs:
         src = old.sections[k]
         dst = new.sections[j]
@@ -730,24 +768,12 @@ def compare(name):
         new_add = struct.unpack_from("<i", dst.data, b)[0]
         ref = old.symbols[i]
         rebuilt = new.symbols[other]
-        # Only the constructor loads the full path. IsValid must still compare
-        # the original basename, which is checked by the normal relocation rule.
-        if (name == "puzzlemaker_internal" and
-                old.source_name(src.symbols[0]) == "??0CPuzzleMaker@@QAE@XZ" and
-                ref.name == "??_C@_09BBKEEMCJ@error?4mdl?$AA@"):
-            assert kind == 6 and add == new_add == 0
-            assert rebuilt.name == "pm_fallback_model_path" and rebuilt.storage == 3
-            data = new.sections[rebuilt.section]
-            assert data.name == ".rdata" and data.data.startswith(b"models/error.mdl\0", rebuilt.offset)
-            fallback_paths += 1
-            continue
         if (ref.storage in (3, 6) and not ref.kind
                 and old.sections[ref.section].name.startswith(".text")):
             assert addresses[ref.section, ref.offset + add] == (
                 rebuilt.section, rebuilt.offset + new_add), ref.name
         else:
             assert (old.source_name(i), add) == (rebuilt.name, new_add), ref.name
-    assert fallback_paths == (1 if name == "puzzlemaker_internal" else 0)
     print(f"{name} matched {instructions} instructions, {len(pairs)} references, "
           f"{tables} embedded table regions")
 

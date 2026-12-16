@@ -11,6 +11,7 @@ CMaterialReference::CMaterialReference( const char *, const char *, bool ) : m_p
 CMaterialReference::~CMaterialReference() = default;
 #endif
 
+CPuzzleMaker::CPuzzleMaker() = default;
 CPuzzleMaker::~CPuzzleMaker() = default;
 void CPuzzleMaker::ApplySchemeSettings( vgui::IScheme * ) { UnexpectedServiceCall(); }
 bool CPuzzleMaker::FrameUpdate( bool ) { UnexpectedServiceCall(); }
