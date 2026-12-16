@@ -419,6 +419,9 @@ def compare(name):
         owners["editorsave.obj"] = {
             "?SavePuzzle@CPuzzleMaker@@UAEX_N@Z",
         }
+        owners["editorlevels.obj"] = {
+            "?LevelInitPreEntity@CPuzzleMaker@@UAEXXZ", "?LevelShutdownPostEntity@CPuzzleMaker@@UAEXXZ",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
