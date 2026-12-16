@@ -146,6 +146,7 @@ try {
     $tests += "$PSScriptRoot\tests\chamber_init_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_surface_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_vmf_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editorfilebuffer_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_file_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_render_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_probe.cpp"
@@ -446,6 +447,10 @@ try {
         Assert-BuildStep 'Link the chamber VMF probe'
         & "$work\chamber_vmf.exe"
         Assert-BuildStep 'Verify materials, face IDs, world brushes, lights, export limits and VMF writes'
+        & $linker @linkFlags /out:editorfilebuffer.exe editorfilebuffer_probe.obj $candidate
+        Assert-BuildStep 'Link the editor file buffer probe'
+        & "$work\editorfilebuffer.exe"
+        Assert-BuildStep 'Check binary file access, stream positions and KeyValues reads'
         & $linker @linkFlags /out:chamber_file.exe chamber_file_probe.obj editorkeyvalues.obj chamberread.obj chamberwrite.obj chamberlifetime.obj chamberstate.obj factory_fixture.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the chamber file probe'
         & "$work\chamber_file.exe"
