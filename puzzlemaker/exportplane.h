@@ -85,6 +85,7 @@ private:
 
 template <typename T> class QVector;
 class CEditorItemBase;
+class QColor;
 struct CollisionEntry_t;
 class ExtraVoxelData_t
 {
@@ -298,6 +299,8 @@ private:
 	void NeighboringSurfaces();
 	QString VMFFace( int, int, int, Orientation_t, bool, bool );
 	void VMFSolid( int, int, int, ExportLimitData_t &, QString * );
+	void VMFLight( int, int, int, const QColor &, int, ExportLimitData_t &, QString * );
+	void AutoLightAmbient( QString * );
 	void UpdateCachedExportLimit();
 	void ResetDirty();
 	void ResetExportID();

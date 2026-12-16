@@ -839,6 +839,10 @@ def compare(name):
             "?VMFFace@CVoxelTestChamber@@AAE?AVQString@@HHHW4Orientation_t@@_N1@Z",
             "?VMFSolid@CVoxelTestChamber@@AAEXHHHAAUExportLimitData_t@@PAVQString@@@Z",
         }
+        owners["chamberlights.obj"] = {
+            "?VMFLight@CVoxelTestChamber@@AAEXHHHABVQColor@@HAAUExportLimitData_t@@PAVQString@@@Z",
+            "?AutoLightAmbient@CVoxelTestChamber@@AAEXPAVQString@@@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
