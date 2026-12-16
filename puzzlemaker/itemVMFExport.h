@@ -949,9 +949,8 @@ private:
 	CTSQueue<IQEvent *> m_events;
 	CUtlVector<CPuzzleModel *> m_models;
 	CUtlVector<CPuzzleTexture *> m_textures;
-	unsigned char renderState[8];
-	alignas(4) unsigned char m_depthMaterial[4]; // CMaterialReference owned by the backend
-	unsigned char materialState[4];
+	CTextureReference m_securityLight, m_flashlight;
+	CMaterialReference m_depthMaterial, m_freezeFrame;
 	bool m_renderWorld;
 	int m_savedQueueMode;
 	int m_cursorX, m_cursorY;

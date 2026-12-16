@@ -4,6 +4,13 @@
 // Standalone probes have no game or graphics backend. Fail on unexpected virtual calls.
 __declspec(noreturn) static void UnexpectedServiceCall() { abort(); }
 
+CTextureReference::CTextureReference() : m_pTexture( nullptr ) {}
+CTextureReference::~CTextureReference() = default;
+#ifndef PUZZLEMAKER_TEST_MATERIAL_REFERENCES
+CMaterialReference::CMaterialReference( const char *, const char *, bool ) : m_pMaterial( nullptr ) {}
+CMaterialReference::~CMaterialReference() = default;
+#endif
+
 CPuzzleMaker::~CPuzzleMaker() = default;
 void CPuzzleMaker::ApplySchemeSettings( vgui::IScheme * ) { UnexpectedServiceCall(); }
 bool CPuzzleMaker::FrameUpdate( bool ) { UnexpectedServiceCall(); }

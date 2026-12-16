@@ -19,8 +19,7 @@ void CPuzzleMaker::UpdateDepthShadowMap( FlashlightState_t *light, CTextureRefer
 {
 	static_assert( offsetof( FlashlightState_t, m_flShadowMapResolution ) == 0x74 &&
 		offsetof( FlashlightState_t, m_flShadowDepthBias ) == 0x80, "Win32 shadow settings" );
-	static_assert( offsetof( CPuzzleMaker, m_depthMaterial ) == 0x80 &&
-		sizeof( CMaterialReference ) == sizeof( m_depthMaterial ), "Win32 shadow material" );
+	static_assert( offsetof( CPuzzleMaker, m_depthMaterial ) == 0x80, "Win32 shadow material" );
 
 	CGLStateScope scope;
 	if ( !light )
@@ -37,7 +36,7 @@ void CPuzzleMaker::UpdateDepthShadowMap( FlashlightState_t *light, CTextureRefer
 	context->SetShadowDepthBiasFactors( light->m_flShadowSlopeScaleDepthBias, light->m_flShadowDepthBias );
 	context->DepthRange( 0, 1 );
 	modelrender->ForcedMaterialOverride( nullptr, OVERRIDE_DEPTH_WRITE );
-	g_PuzzleMaker.GLState().overrideMaterial = *reinterpret_cast<CMaterialReference *>( m_depthMaterial );
+	g_PuzzleMaker.GLState().overrideMaterial = m_depthMaterial;
 	m_window->m_pViewport->EnableShadowMap( true, size );
 	m_window->m_pViewport->Draw3DScene( RenderPass_t( 3 ) );
 	g_PuzzleMaker.GLState().overrideMaterial = CMaterialReference();

@@ -422,6 +422,10 @@ def compare(name):
         owners["editorlevels.obj"] = {
             "?LevelInitPreEntity@CPuzzleMaker@@UAEXXZ", "?LevelShutdownPostEntity@CPuzzleMaker@@UAEXXZ",
         }
+        owners["editorstartup.obj"] = {
+            "?PostInit@CPuzzleMaker@@UAEXPAVCPuzzleMakerFrame@@@Z",
+            "?ApplySchemeSettings@CPuzzleMaker@@UAEXPAVIScheme@vgui@@@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata

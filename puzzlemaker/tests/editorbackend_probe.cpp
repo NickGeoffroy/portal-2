@@ -1,6 +1,7 @@
 #include "../editorgraphics.h"
 #include "../editorresources.h"
 #include "studio.h"
+#define PUZZLEMAKER_TEST_MATERIAL_REFERENCES
 #include "service_fixture.h"
 #include "editormodel_fixture.h"
 #include <stdio.h>
