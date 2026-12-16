@@ -626,6 +626,7 @@ public:
 		void MarkSlice( const IntVector3D &, const IntVector3D & );
 		void MarkPartialSlice( const IntVector3D &, const IntVector3D &, const IntVector3D &, int );
 		bool Intersects( const OccupiedVoxel & ) const;
+		bool IsCollisionAt( const IntVector3D &, Orientation_t, int ) const;
 		IntVector3D m_ivPos;
 		bool m_bOccupiesEntireVoxel = true, m_bIsAnchor = true, m_bIsEmbedded = false;
 		unsigned m_fCollisionFlags = 0, m_fCollisionTypeFlags = 0;

@@ -810,6 +810,13 @@ def compare(name):
             "?InitializeEmpty@CVoxelTestChamber@@QAEXXZ",
             "?InitializeDefaultChamber@CVoxelTestChamber@@QAEXXZ", "?NewChamber@CVoxelTestChamber@@QAEXXZ",
         }
+        owners["chambernodes.obj"] = {
+            "?GetAntLineNode@CVoxelTestChamber@@QAEPAUAntLineNode_t@@ABVIntVector3D@@W4Orientation_t@@ABVQVector3D@@@Z",
+            "?IsValidAntLineNode@CVoxelTestChamber@@QAE_NPAUAntLineNode_t@@@Z",
+            "?IsValidAntLinePosition@CVoxelTestChamber@@QAE_NABVIntVector3D@@W4Orientation_t@@ABVQVector3D@@@Z",
+            "?HasAntLineNodes@VoxelSurface_t@@QBE_NXZ",
+            "?IsCollisionAt@OccupiedVoxel@CEditorItemFactory@@QBE_NABVIntVector3D@@W4Orientation_t@@H@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
