@@ -919,6 +919,8 @@ public:
 private:
 	friend struct EditorServiceProbe;
 	bool IsVisible_Internal();
+	void SetPuzzleName( const char * );
+	QString GetSteamIDPath() const;
 	void DoAutosave();
 	void UpdateSaveAsync();
 	void UpdateScreenshotAsync();

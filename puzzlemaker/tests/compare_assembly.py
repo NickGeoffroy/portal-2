@@ -406,6 +406,12 @@ def compare(name):
         owners["editormodelrender.obj"] = {
             "?Render@CPuzzleModel@@QAEX_NHM@Z", "?glCallList@@YAXHHM_N@Z",
         }
+        owners["editorfiles.obj"] = {
+            "?SetPuzzleName@CPuzzleMaker@@AAEXPBD@Z", "?LoadPuzzle_Dev@CPuzzleMaker@@UAEXPBD@Z",
+            "?SavePuzzle_Dev@CPuzzleMaker@@UAEXPBD@Z", "?ExportPuzzle_Dev@CPuzzleMaker@@UAEXPBD@Z",
+            "?GetSteamIDPath@CPuzzleMaker@@ABE?AVQString@@XZ", "?NewPuzzle@CPuzzleMaker@@UAEX_N@Z",
+            "?LoadPuzzle@CPuzzleMaker@@UAEXPBD@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
