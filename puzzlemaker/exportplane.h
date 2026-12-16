@@ -89,6 +89,7 @@ struct CollisionEntry_t;
 struct AntLineNode_t;
 enum VoxelGooState_t { GOO_NONE, GOO_FILLED, GOO_TOP };
 enum MaterialGridType_t { GRID_SMALL = 3, GRID_DEFAULT = 5 };
+struct VoxelSurface_t;
 struct VoxelData_t
 {
 	bool m_bSolid;
@@ -96,8 +97,9 @@ struct VoxelData_t
 	unsigned char surfaceFlags[3];
 	bool dark[3];
 	unsigned char material[3];
-	bool drawDecorators;
-	unsigned char surfaceData[30];
+	unsigned char drawDecorators; // One bit per visible face.
+	unsigned char vertexShading[6];
+	VoxelSurface_t *surfaces[6];
 };
 static_assert( sizeof( VoxelData_t ) == 48, "Unexpected Win32 voxel layout" );
 struct ExportLimitData_t
@@ -178,6 +180,9 @@ public:
 	unsigned GetNextExportID();
 	unsigned GetExportIDForVoxelSurface( int x, int y, int z, Orientation_t side );
 	unsigned AddAdditionalFace( const IntVector3D &, Orientation_t );
+	VoxelData_t &GetVoxel( int, int, int );
+	VoxelData_t &GetVoxel( const IntVector3D & );
+	VoxelSurface_t *GetSurface( const IntVector3D &, Orientation_t );
 	bool HasSurface( const IntVector3D &, Orientation_t );
 	bool HasSmallGridItem( const IntVector3D &, Orientation_t );
 	void GetMaterial( const IntVector3D &, Orientation_t, unsigned &, bool & );

@@ -687,6 +687,20 @@ def compare(name):
             "?ResetExportID@CVoxelTestChamber@@AAEXXZ",
             "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z",
         }
+        owners["chambervoxels.obj"] = {
+            "?GetVoxel@CVoxelTestChamber@@QAEAAUVoxelData_t@@HHH@Z",
+            "?GetVoxel@CVoxelTestChamber@@QAEAAUVoxelData_t@@ABVIntVector3D@@@Z",
+            "?GetSurface@CVoxelTestChamber@@QAEPAUVoxelSurface_t@@ABVIntVector3D@@W4Orientation_t@@@Z",
+            "?SetChamberSize@CVoxelTestChamber@@QAEXABVIntVector3D@@@Z",
+            "?IsPositionInBound@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z",
+            "?IsBoxInBound@CVoxelTestChamber@@QAE_NABVIntVector3D@@0@Z",
+            "?IsSolid@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z",
+            "?IsGoo@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z",
+            "?SetSolid@CVoxelTestChamber@@QAEXABVIntVector3D@@_N@Z",
+            "?ClearAllGoo@CVoxelTestChamber@@QAEXXZ",
+            "?HasSurface@CVoxelTestChamber@@QAE_NABVIntVector3D@@W4Orientation_t@@@Z",
+            "?GetCachedVertexShading@CVoxelTestChamber@@QAEXABVIntVector3D@@W4Orientation_t@@AAH222@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
