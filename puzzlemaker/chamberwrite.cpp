@@ -50,5 +50,5 @@ bool CVoxelTestChamber::WriteP2CFile( const QString &path )
 		}
 	}
 	g_ItemManager.WriteDataToKeyValues( root );
-	return root->SaveToFile( g_pFullFileSystem, path.Get() );
+	return root->SaveToFile( path.Get() );
 }

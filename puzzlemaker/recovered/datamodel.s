@@ -1094,34 +1094,6 @@ L162_36:
     popl %ebp
     retl $4
 
-.section .text,"xr",discard,"?SaveToFile@CKeyValues@@QAE_NPBD@Z"
-.p2align 4
-.def "?SaveToFile@CKeyValues@@QAE_NPBD@Z"; .scl 2; .type 32; .endef
-.globl "?SaveToFile@CKeyValues@@QAE_NPBD@Z"
-"?SaveToFile@CKeyValues@@QAE_NPBD@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl "?g_pFullFileSystem@@3PAVIFileSystem@@A", %eax
-    testl %eax, %eax
-    je L186_1f
-    movl 8(%ebp), %edx
-    pushl $0
-    addl $4, %eax
-    pushl %edx
-    pushl %eax
-    calll "?SaveToFile@KeyValues@@QAE_NPAVIBaseFileSystem@@PBD1@Z"
-    popl %ebp
-    retl $4
-L186_1f:
-    movl 8(%ebp), %edx
-    xorl %eax, %eax
-    pushl %eax
-    pushl %edx
-    pushl %eax
-    calll "?SaveToFile@KeyValues@@QAE_NPAVIBaseFileSystem@@PBD1@Z"
-    popl %ebp
-    retl $4
-
 .section .text,"xr",discard,"?GetFirstSubKey@CKeyValues@@QAEPAV1@XZ"
 .p2align 4
 .def "?GetFirstSubKey@CKeyValues@@QAEPAV1@XZ"; .scl 2; .type 32; .endef
@@ -5723,90 +5695,6 @@ L954_2c:
 L954_33:
     popl %esi
     retl
-
-.section .text,"xr",discard,"?LoadFromFile@CKeyValues@@QAE_NPBD@Z"
-.p2align 4
-.def "?LoadFromFile@CKeyValues@@QAE_NPBD@Z"; .scl 2; .type 32; .endef
-.globl "?LoadFromFile@CKeyValues@@QAE_NPBD@Z"
-"?LoadFromFile@CKeyValues@@QAE_NPBD@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x30, %esp
-    pushl %esi
-    pushl %edi
-    pushl $0
-    pushl $0
-    movl %ecx, %esi
-    pushl $0
-    leal -0x30(%ebp), %ecx
-    calll "??0CUtlBuffer@@QAE@HHH@Z"
-    movl "?g_pFullFileSystem@@3PAVIFileSystem@@A", %ecx
-    movl 4(%ecx), %eax
-    movl 8(%ebp), %edi
-    movl 0x38(%eax), %eax
-    pushl $0
-    pushl $0
-    pushl $0
-    leal -0x30(%ebp), %edx
-    pushl %edx
-    addl $4, %ecx
-    pushl $0
-    pushl %edi
-    calll *%eax
-    testb %al, %al
-    jne L956_64
-    cmpl $0, -0x28(%ebp)
-    jl L956_5a
-    movl -0x30(%ebp), %eax
-    testl %eax, %eax
-    je L956_5a
-    movl "__imp__g_pMemAlloc", %ecx
-    movl (%ecx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-L956_5a:
-    popl %edi
-    xorb %al, %al
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
-L956_64:
-    pushl %ebx
-    pushl $1
-    pushl $1
-    leal -0x30(%ebp), %ecx
-    calll "?SetBufferType@CUtlBuffer@@QAEX_N0@Z"
-    pushl $0
-    pushl $0
-    pushl $0
-    leal -0x30(%ebp), %ecx
-    pushl %ecx
-    pushl %edi
-    movl %esi, %ecx
-    calll "?LoadFromBuffer@KeyValues@@QAE_NPBDAAVCUtlBuffer@@PAVIBaseFileSystem@@0P6A_N0@Z@Z"
-    cmpl $0, -0x28(%ebp)
-    movb %al, %bl
-    jl L956_a2
-    movl -0x30(%ebp), %eax
-    testl %eax, %eax
-    je L956_a2
-    movl "__imp__g_pMemAlloc", %edx
-    movl (%edx), %ecx
-    movl (%ecx), %edx
-    pushl %eax
-    movl 0x14(%edx), %eax
-    calll *%eax
-L956_a2:
-    movb %bl, %al
-    popl %ebx
-    popl %edi
-    popl %esi
-    movl %ebp, %esp
-    popl %ebp
-    retl $4
 
 .section .rdata,"dr",discard,"__real@41000000"
 .p2align 2

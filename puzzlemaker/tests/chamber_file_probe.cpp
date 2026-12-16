@@ -17,7 +17,13 @@ class Capture : public CFileSystemPassThru
 public:
 	char bytes[256 * 1024];
 	int count;
-	bool reject;
+	bool reject, rejectRead;
+	bool ReadFile( const char *, const char *, CUtlBuffer &out, int, int, FSAllocFunc_t ) override
+	{
+		if ( rejectRead ) return false;
+		out.Put( bytes, count );
+		return true;
+	}
 	FileHandle_t Open( const char *, const char *, const char * ) override
 	{
 		count = 0;
@@ -59,22 +65,35 @@ void CEditorItemFactory::WriteDataToKeyValues( CKeyValues *root ) { root->SetInt
 void CEditorItemFactory::ReadDataFromKeyValues( CKeyValues *root ) { CHECK( root->GetInt( "Marker" ) == 42 ); ++loads; }
 void UpdateSaveFileVersionInternal( CKeyValues *, const QString & ) {}
 
-static int scenario;
-bool CKeyValues::LoadFromFile( const char *path )
+// Feed invalid serialized files through the same file reader as valid puzzles.
+static void RejectLoads( CVoxelTestChamber &c, const QString &path )
 {
-	if ( scenario == 1 || !LoadFromBuffer( path, capture.bytes ) ) return false;
-	switch ( scenario )
+	capture.rejectRead = true;
+	CHECK( !c.ReadP2CFile( path ) );
+	capture.rejectRead = false;
+	CHECK( c.m_chamberDirty && window.m_puzzle.m_strPuzzleTitle == "Unsaved" && c.voxels[1][0][0].m_bSolid );
+	const QString original( capture.bytes );
+	for ( int scenario = 2; scenario <= 9; ++scenario )
 	{
-	case 2: SetInt( "AppID", 1 ); break;
-	case 3: SetInt( "Version", 15 ); break;
-	case 4: SetString( "ChamberSize", "26 2 1" ); break;
-	case 5: SetString( "ChamberSize", "1 -1 1" ); break;
-	case 6: SetString( "Voxels/Solid/Z0/Y0", "f0" ); break;
-	case 7: SetString( "Voxels/Portal2/Z1/Y2", "f010x" ); break;
-	case 8: SetString( "Voxels/Portal1/Z0/Y1", "f00000" ); break;
-	case 9: SetString( "Voxels/Portal0/Z1/Y0", "a0101" ); break;
+		auto *root = new CKeyValues( "portal2_puzzle" );
+		KeyValues::AutoDelete cleanup( root );
+		root->UsesEscapeSequences( true );
+		CHECK( root->LoadFromBuffer( path.Get(), original.Get() ) );
+		switch ( scenario )
+		{
+		case 2: root->SetInt( "AppID", 1 ); break;
+		case 3: root->SetInt( "Version", 15 ); break;
+		case 4: root->SetString( "ChamberSize", "26 2 1" ); break;
+		case 5: root->SetString( "ChamberSize", "1 -1 1" ); break;
+		case 6: root->SetString( "Voxels/Solid/Z0/Y0", "f0" ); break;
+		case 7: root->SetString( "Voxels/Portal2/Z1/Y2", "f010x" ); break;
+		case 8: root->SetString( "Voxels/Portal1/Z0/Y1", "f00000" ); break;
+		case 9: root->SetString( "Voxels/Portal0/Z1/Y0", "a0101" ); break;
+		}
+		CHECK( root->SaveToFile( path.Get() ) );
+		CHECK( !c.ReadP2CFile( path ) );
+		CHECK( c.m_chamberDirty && window.m_puzzle.m_strPuzzleTitle == "Unsaved" && c.voxels[1][0][0].m_bSolid );
 	}
-	return true;
 }
 
 int main()
@@ -130,11 +149,7 @@ int main()
 	}
 	c.m_chamberDirty = true;
 	info.m_strPuzzleTitle = "Unsaved";
-	for ( scenario = 1; scenario <= 9; ++scenario )
-	{
-		CHECK( !c.ReadP2CFile( path ) );
-		CHECK( c.m_chamberDirty && info.m_strPuzzleTitle == "Unsaved" && c.voxels[1][0][0].m_bSolid );
-	}
+	RejectLoads( c, path );
 	capture.reject = true;
 	CHECK( !c.WriteP2CFile( path ) && !cursorDepth && loads == 2 );
 	printf( "Chamber file checks %d, failures %d\n", checks, failures );
