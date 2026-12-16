@@ -426,6 +426,9 @@ def compare(name):
             "?PostInit@CPuzzleMaker@@UAEXPAVCPuzzleMakerFrame@@@Z",
             "?ApplySchemeSettings@CPuzzleMaker@@UAEXPAVIScheme@vgui@@@Z",
         }
+        owners["editorlight.obj"] = {
+            "?GetDepthShadowState@CPuzzleMaker@@UAE_NAAUFlashlightState_t@@@Z",
+        }
         methods -= deferred
     if methods:
         owners["editorevents.obj"] = methods | metadata
