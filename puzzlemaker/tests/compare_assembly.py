@@ -763,6 +763,14 @@ def compare(name):
             "?ExpandWorldSize@CVoxelTestChamber@@QAE_NABVIntVector3D@@0@Z",
             "?FixUpWorldSize@CVoxelTestChamber@@QAEXXZ",
         }
+        owners["chamberextrusion.obj"] = {
+            "?ExtrudeSolid@CVoxelTestChamber@@QAEXABVIntVector3D@@00@Z",
+            "?ExtrudeSolid@CVoxelTestChamber@@QAE_NXZ",
+            "?ExtrudeVoid@CVoxelTestChamber@@QAEXABVIntVector3D@@00_N@Z",
+            "?ExtrudeVoid@CVoxelTestChamber@@QAE_NXZ",
+            "?ExtrudeVolume@CVoxelTestChamber@@QAEXABVIntVector3D@@00_N@Z",
+            "?ExtrudeVolume@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

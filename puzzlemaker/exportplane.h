@@ -154,6 +154,8 @@ public:
 	void MoveItems( const IntVector3D &, const IntVector3D &, const IntVector3D &, bool, IntVector3D * );
 	bool CanExtrudeSolid();
 	bool IsAtCurrentCarat( const IntVector3D & );
+	void ExtrudeSolid( const IntVector3D &, const IntVector3D &, const IntVector3D & );
+	void ExtrudeVoid( const IntVector3D &, const IntVector3D &, const IntVector3D &, bool );
 	bool ExtrudeSolid();
 	bool ExtrudeVoid();
 	bool ExtrudeVolume( const IntVector3D & );
@@ -261,6 +263,7 @@ private:
 		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
 	}
 	bool ValidFloodPos( const IntVector3D &, const IntVector3D & );
+	void FinishExtrusion();
 	void ResetDirty();
 	void ResetExportID();
 };

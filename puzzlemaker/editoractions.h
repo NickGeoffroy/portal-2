@@ -47,6 +47,7 @@ public:
 	void DebugPrintStack();
 
 private:
+	friend class CVoxelTestChamber;
 	friend class CEditorItemFactory;
 	friend class CQP2EditorViewport;
 	typedef QList<IEditorAction *> Stack;
