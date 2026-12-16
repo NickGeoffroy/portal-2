@@ -162,6 +162,13 @@ public:
 	void SetSelectionVolumePortalableInvert();
 	int SelectionItemCount();
 	bool IsBoxInBound( const IntVector3D &, const IntVector3D & );
+	bool IsSideAllSolid( Orientation_t );
+	bool IsValidSolid( const IntVector3D & );
+	bool ShouldCopyVoxel( const IntVector3D & );
+	bool ShouldExportVoxel( int, int, int );
+	void SetVoxelTo( const IntVector3D &, bool, bool );
+	void CopyVoxel( const IntVector3D &, const IntVector3D & );
+	void CopyVolume( const IntVector3D &, const IntVector3D &, const IntVector3D & );
 	bool IsSolid( const IntVector3D & );
 	bool ItemEmbedsAtVoxel( const IntVector3D &, const CEditorItemBase * ) const;
 	bool IsGoo( const IntVector3D & );
