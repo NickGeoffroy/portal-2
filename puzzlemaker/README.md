@@ -23,15 +23,14 @@ keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 149 objects from 148 C++ sources and one assembly source.
+contains 150 objects built entirely from C++ sources.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
 and implements the puzzle metadata setters, viewport preferences, file path
 handling and Win32 tool launch, polling, pipe reads and cleanup. The chamber
-constructor lives in `chamberlifetime.cpp`. Shared file helpers remain
-in `datamodel.s`. The viewport constructor and destructor come from
-`viewportstartup.cpp`.
+constructor lives in `chamberlifetime.cpp`. The viewport constructor and
+destructor come from `viewportstartup.cpp`.
 The chamber owns the per-cell collision lists. Headless unit tests use
 `tests/chamber_fixture.h` to supply their own chamber without game services.
 
@@ -380,7 +379,7 @@ and VRAD pipeline, preview and publishing controls, and the close event.
 The game has no desktop geometry or file-picker backend. The corresponding
 hooks preserve the behavior of the supplied Win32 build. The build compares
 the constructor and decorated method names against the original and verifies
-the linked client map. The remaining assembly is editable under `recovered/`.
+the linked client map.
 
 The Win32 startup check looks for `puzzles\autosave.p2c.p2c`. The normal
 autosave uses `puzzles\<user>\autosave.p2c`, and opening that relative
@@ -390,9 +389,12 @@ truncated by the 260-byte Win32 path buffer.
 
 Thirty-five C++ files implement 129 chamber methods and the constructor.
 This includes both overloads of `GetVoxel` and `GetVoxelExtraData`.
-The only remaining assembly source in Puzzle Maker is `recovered/datamodel.s`.
-It still supplies shared helpers and data, including KeyValues file loading,
-container operations and batch submission.
+The editor uses the C++ file and stream routines in `editorfilebuffer.cpp`
+and `editorkeyvalues.cpp`. The file writer tests access with one zero byte.
+Closing a writable file replaces that byte with the buffered payload.
+KeyValues reads use the game filesystem and switch the binary buffer to
+CRLF text before parsing. The antline frame clocks live in `chamberprogress.cpp`.
+The compiler emits container operations from the SDK templates.
 
 - `chamberlifetime.cpp` creates the initial 8 by 6 by 4 chamber and reserves
   face IDs. The Win32 modification callback is empty. `MarkAllDirty` calls
@@ -501,6 +503,8 @@ container operations and batch submission.
 - `chamberfile.cpp` writes the VMF text through the editor file buffer
   without a trailing null byte.
 
+The comparison fixture `recovered/datamodel.s` stays outside the library.
+It retains the original inline helpers, constants and static initializers.
 The assembly uses AT&T syntax and MSVC linkage names from the supplied
 Win32 library. Each function uses instruction mnemonics and symbolic branch
 targets. Data directives define constants, tables and initializers.
@@ -512,10 +516,10 @@ game unchanged.
 
 ## Build and compare
 
-The assembly step uses Zig 0.13.0's integrated Clang assembler. Pass
+The normal client build and editor probes require no assembler for Puzzle
+Maker. Only `-CheckAssembly` uses Zig 0.13.0, Python and iced-x86. Pass
 `-Zig` with the path to `zig.exe` or put it on PATH. The script first
-checks the local Python installation shown below. The optional assembly
-comparison needs Python and iced-x86. To set up both in PowerShell, run
+checks the local Python installation shown below.
 
 ```powershell
 $env:PYTHONPATH = "$env:TEMP\pm-compiler"
@@ -529,8 +533,10 @@ new one. Add `-CheckAssembly` to compare the original and rebuilt objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 6,447 original instructions, 541 references
-and no embedded table regions. For the C++ viewport, the checker verifies
+The fixture has 6,134 original instructions, 510 references and no embedded
+table regions. The checker verifies the C++ file and stream symbols and
+compares both antline clock defaults with the original object.
+For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
 with the supplied object. The startup probe checks the four paths and
@@ -618,14 +624,16 @@ powershell -NoProfile -File .\puzzlemaker\build_editor.ps1
 To test a client produced by `build_all.bat`, pass its linker response file
 and the matching bitmap library. The relink writes the DLL and symbol map
 to a fresh directory. Keep the referenced client objects available. The
-script checks all 73 editor objects in the link map, excluding the common
-debug library check. It verifies the C++ window constructor, globals,
-viewport preferences, file and process helpers, and window methods.
+script checks 147 editor objects in the link map. It excludes the common
+debug library check and two objects tested directly by the probes. It
+also confirms that the assembly fixture stays out of the client and checks
+that the C++ window constructor, globals, viewport preferences, file and
+process helpers and window methods are linked.
 It does not launch the game.
 
 ```powershell
 $build = Join-Path .\out\win32 (Get-Content .\out\win32\latest.txt -Raw).Trim()
-powershell -NoProfile -File .\puzzlemaker\build_editor.ps1 -SdkRoot "$PWD\.build-tools\sdk" -Zig "$PWD\.build-tools\zig\zig.exe" -BitmapLibrary "$PWD\$build\lib\bitmap.lib" -ClientLinkResponse "$PWD\$build\client\link.rsp"
+powershell -NoProfile -File .\puzzlemaker\build_editor.ps1 -SdkRoot "$PWD\.build-tools\sdk" -BitmapLibrary "$PWD\$build\lib\bitmap.lib" -ClientLinkResponse "$PWD\$build\client\link.rsp"
 ```
 
 The script prints the temporary output directory and compares 4,721 lines
@@ -1167,6 +1175,11 @@ The standalone `editorbackend_probe.cpp` simulates missing, unreadable and
 successful selection meshes. It verifies all 24 fallback vertices, UVs,
 12 triangles, repeat loads and unloads, animation defaults, material
 precedence and graphics state. The missing mesh diagnostics are expected.
+
+The standalone `editorfilebuffer_probe.cpp` checks the file operations
+against the Win32 payloads. It tests failed opens, embedded zeros, cursor
+rewinds, buffer errors, repeated closes and a destructor flush. The text
+test reads escaped KeyValues from a CRLF buffer.
 
 The standalone `chamber_file_probe.cpp` uses the real KeyValues writer and
 parser with an in-memory filesystem and test item callbacks. It round-trips

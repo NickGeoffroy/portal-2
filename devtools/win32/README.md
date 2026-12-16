@@ -170,8 +170,6 @@ length and code page limits. The tested setup uses
 - The x86 Visual C++ 2010 compiler and Windows SDK 7.1 headers and libraries.
   Use the extracted SDK layout shown below. Keep all support files, including
   the IDE DLLs, with the compiler.
-- Zig 0.13.0 with its distribution files for the three Puzzle Maker assembly
-  sources. Only the client needs Zig.
 
 ```text
 .build-tools\
@@ -184,13 +182,13 @@ length and code page limits. The tested setup uses
     WinSDKBuild\Program Files\Microsoft SDKs\Windows\v7.1\
       Include\
       Lib\
-  zig\zig.exe
-  zig\lib\
 ```
 
 You can set `PORTAL2_SDK` to the directory containing `vc_stdx86` and
-`WinSDKBuild`, and `PORTAL2_ZIG` to the full path of `zig.exe`. The tool
-distributions are local and excluded from Git.
+`WinSDKBuild`. The tool distributions are local and excluded from Git.
+The client builds Puzzle Maker entirely from C++. Only the optional
+[Puzzle Maker assembly comparison](../../puzzlemaker/README.md#build-and-compare)
+uses Zig.
 
 ## Generating messages and the Game Coordinator schema
 
