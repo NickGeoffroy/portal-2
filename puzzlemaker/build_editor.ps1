@@ -142,6 +142,7 @@ try {
     $tests += "$PSScriptRoot\tests\editormodel_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorbackend_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_edit_probe.cpp"
+    $tests += "$PSScriptRoot\tests\chamber_init_probe.cpp"
     $tests += "$PSScriptRoot\tests\chamber_probe.cpp"
     $tests += "$PSScriptRoot\tests\editor_lifetime_probe.cpp"
     $tests += "$PSScriptRoot\tests\editoroverlay_probe.cpp"
@@ -430,6 +431,10 @@ try {
         Assert-BuildStep 'Link the chamber editing probe'
         & "$work\chamber_edit.exe"
         Assert-BuildStep 'Verify chamber edits, extrusion, resizing, item placement and connections'
+        & $linker @linkFlags /out:chamber_init.exe chamber_init_probe.obj chambercollision.obj chamberlayouts.obj chambercache.obj chamberinit.obj chamberstate.obj chambervoxels.obj chamberportal.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
+        Assert-BuildStep 'Link the chamber initialization probe'
+        & "$work\chamber_init.exe"
+        Assert-BuildStep 'Verify collision storage, chamber layouts, voxel shading and frame updates'
         & $linker @linkFlags /out:chamber.exe chamber_probe.obj chamberstate.obj chambervoxels.obj chamberselection.obj chamberportal.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the chamber probe'
         & "$work\chamber.exe"
