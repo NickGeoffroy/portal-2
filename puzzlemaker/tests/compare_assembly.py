@@ -701,6 +701,14 @@ def compare(name):
             "?HasSurface@CVoxelTestChamber@@QAE_NABVIntVector3D@@W4Orientation_t@@@Z",
             "?GetCachedVertexShading@CVoxelTestChamber@@QAEXABVIntVector3D@@W4Orientation_t@@AAH222@Z",
         }
+        owners["chamberselection.obj"] = {
+            "?IsInSelection@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z",
+            "?IsInSelectionBoundary@CVoxelTestChamber@@QAE_NABVIntVector3D@@W4Orientation_t@@@Z",
+            "?IsSelectionAllSolid@CVoxelTestChamber@@QAE_NXZ",
+            "?IsAtCurrentCarat@CVoxelTestChamber@@QAE_NABVIntVector3D@@@Z",
+            "?IsSelectingEverything@CVoxelTestChamber@@QAE_NXZ",
+            "?SelectionSolidity@CVoxelTestChamber@@QAEMXZ",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}
