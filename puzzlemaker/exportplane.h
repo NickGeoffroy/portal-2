@@ -173,6 +173,7 @@ public:
 	bool ItemEmbedsAtVoxel( const IntVector3D &, const CEditorItemBase * ) const;
 	bool IsGoo( const IntVector3D & );
 	void ClearAllGoo();
+	void FloodFillSurfaceSelection();
 	void FloodFillGoo( const IntVector3D & );
 	void AddCollisionEntry( const IntVector3D &, const CollisionEntry_t & );
 	void AntLineNeedsUpdate();
@@ -246,6 +247,7 @@ private:
 		const int sign = side < ORIENTATION_X_NEG ? 1 : -1;
 		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
 	}
+	bool ValidFloodPos( const IntVector3D &, const IntVector3D & );
 	void ResetDirty();
 	void ResetExportID();
 };
