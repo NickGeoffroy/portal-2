@@ -193,7 +193,7 @@ public:
 	enum { GridSize = 95, GridOrigin = 35, ChamberSize = 26 };
 	unsigned char chamberState[8];
 	CCarat m_carat;
-	float chamberSetting;
+	float m_lastCompileTime;
 	CUtlVector<CEditorItemBase *> chamberItems;
 	unsigned nextExportID;
 	VoxelData_t voxels[ChamberSize][ChamberSize][ChamberSize];
@@ -212,12 +212,18 @@ public:
 	CUtlVector<IntVector3D> markedVoxels;
 	CUtlVector<AdditionalFace_t> additionalFaces;
 	IntVector3D m_ivChamberSize;
-	unsigned char preview[9];
+	bool m_chamberDirty, m_previewDirty, m_hasPreviewed;
+	unsigned char preview[6];
 	bool m_bDoneGeneratingAntLineMap, m_bDoneNeighboringSurfaces;
 	unsigned char antLineProgress[13];
 	int m_nMaxCost;
 	unsigned char exportState[20];
 	ExportLimitData_t m_exportLimit;
+
+private:
+	friend struct ChamberProbe;
+	void ResetDirty();
+	void ResetExportID();
 };
 static_assert( sizeof( CVoxelTestChamber ) == 0x4134d0, "Unexpected Win32 chamber layout" );
 extern CVoxelTestChamber g_TestChamber;

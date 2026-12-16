@@ -676,6 +676,17 @@ def compare(name):
         assert len(dispatch) == len(dispatch_methods)
         owners["viewportdispatch.obj"] = dispatch
     elif name == "datamodel":
+        owners["chamberstate.obj"] = {
+            "?MarkAllDirty@CVoxelTestChamber@@QAEXXZ", "?ResetDirty@CVoxelTestChamber@@AAEXXZ",
+            "?MarkChamberDirty@CVoxelTestChamber@@QAEX_N@Z",
+            "?MarkPreviewDirty@CVoxelTestChamber@@QAEX_N@Z",
+            "?SetHasPreviewed@CVoxelTestChamber@@QAEX_N@Z", "?GetChamberDirty@CVoxelTestChamber@@QBE_NXZ",
+            "?GetPreviewDirty@CVoxelTestChamber@@QBE_NXZ", "?GetHasPreviewed@CVoxelTestChamber@@QBE_NXZ",
+            "?GetLastCompileTimeMS@CVoxelTestChamber@@QAEHXZ",
+            "?SetLastCompileTime@CVoxelTestChamber@@QAEXM@Z", "?GetNextExportID@CVoxelTestChamber@@QAEIXZ",
+            "?ResetExportID@CVoxelTestChamber@@AAEXXZ",
+            "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

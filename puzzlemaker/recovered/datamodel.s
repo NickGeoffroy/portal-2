@@ -4099,174 +4099,6 @@ L307_46:
     popl %ebp
     retl $8
 
-.section .text,"xr",one_only,"?MarkAllDirty@CVoxelTestChamber@@QAEXXZ"
-.p2align 4
-.def "?MarkAllDirty@CVoxelTestChamber@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?MarkAllDirty@CVoxelTestChamber@@QAEXXZ"
-"?MarkAllDirty@CVoxelTestChamber@@QAEXXZ":
-    movw $0x101, 0x413490(%ecx)
-    calll "?GetMainWindow@@YAPAVCQP2EditorMainWindow@@XZ"
-    movl %eax, %ecx
-    jmp "?ChamberModified@CQP2EditorMainWindow@@QAEXXZ"
-
-.section .text,"xr",one_only,"?ResetDirty@CVoxelTestChamber@@AAEXXZ"
-.p2align 4
-.def "?ResetDirty@CVoxelTestChamber@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ResetDirty@CVoxelTestChamber@@AAEXXZ"
-"?ResetDirty@CVoxelTestChamber@@AAEXXZ":
-    xorb %al, %al
-    movw $0, 0x413490(%ecx)
-    movb %al, 0x413492(%ecx)
-    calll "?GetMainWindow@@YAPAVCQP2EditorMainWindow@@XZ"
-    testl %eax, %eax
-    je L311_2f
-    calll "?GetViewport@@YAPAVCQP2EditorViewport@@XZ"
-    testl %eax, %eax
-    je L311_2f
-    calll "?GetViewport@@YAPAVCQP2EditorViewport@@XZ"
-    movb $1, 0xa54(%eax)
-L311_2f:
-    retl
-
-.section .text,"xr",one_only,"?MarkChamberDirty@CVoxelTestChamber@@QAEX_N@Z"
-.p2align 4
-.def "?MarkChamberDirty@CVoxelTestChamber@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?MarkChamberDirty@CVoxelTestChamber@@QAEX_N@Z"
-"?MarkChamberDirty@CVoxelTestChamber@@QAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 8(%ebp), %al
-    movb %al, 0x413490(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?MarkPreviewDirty@CVoxelTestChamber@@QAEX_N@Z"
-.p2align 4
-.def "?MarkPreviewDirty@CVoxelTestChamber@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?MarkPreviewDirty@CVoxelTestChamber@@QAEX_N@Z"
-"?MarkPreviewDirty@CVoxelTestChamber@@QAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 8(%ebp), %al
-    movb %al, 0x413491(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?SetHasPreviewed@CVoxelTestChamber@@QAEX_N@Z"
-.p2align 4
-.def "?SetHasPreviewed@CVoxelTestChamber@@QAEX_N@Z"; .scl 2; .type 32; .endef
-.globl "?SetHasPreviewed@CVoxelTestChamber@@QAEX_N@Z"
-"?SetHasPreviewed@CVoxelTestChamber@@QAEX_N@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movb 8(%ebp), %al
-    movb %al, 0x413492(%ecx)
-    popl %ebp
-    retl $4
-
-.section .text,"xr",one_only,"?GetChamberDirty@CVoxelTestChamber@@QBE_NXZ"
-.p2align 4
-.def "?GetChamberDirty@CVoxelTestChamber@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?GetChamberDirty@CVoxelTestChamber@@QBE_NXZ"
-"?GetChamberDirty@CVoxelTestChamber@@QBE_NXZ":
-    movb 0x413490(%ecx), %al
-    retl
-
-.section .text,"xr",one_only,"?GetPreviewDirty@CVoxelTestChamber@@QBE_NXZ"
-.p2align 4
-.def "?GetPreviewDirty@CVoxelTestChamber@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?GetPreviewDirty@CVoxelTestChamber@@QBE_NXZ"
-"?GetPreviewDirty@CVoxelTestChamber@@QBE_NXZ":
-    movb 0x413491(%ecx), %al
-    retl
-
-.section .text,"xr",one_only,"?GetHasPreviewed@CVoxelTestChamber@@QBE_NXZ"
-.p2align 4
-.def "?GetHasPreviewed@CVoxelTestChamber@@QBE_NXZ"; .scl 2; .type 32; .endef
-.globl "?GetHasPreviewed@CVoxelTestChamber@@QBE_NXZ"
-"?GetHasPreviewed@CVoxelTestChamber@@QBE_NXZ":
-    movb 0x413492(%ecx), %al
-    retl
-
-.section .text,"xr",one_only,"?GetNextExportID@CVoxelTestChamber@@QAEIXZ"
-.p2align 4
-.def "?GetNextExportID@CVoxelTestChamber@@QAEIXZ"; .scl 2; .type 32; .endef
-.globl "?GetNextExportID@CVoxelTestChamber@@QAEIXZ"
-"?GetNextExportID@CVoxelTestChamber@@QAEIXZ":
-    movl 0x5c(%ecx), %eax
-    incl %eax
-    movl %eax, 0x5c(%ecx)
-    retl
-
-.section .text,"xr",one_only,"?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z"
-.p2align 4
-.def "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z"; .scl 2; .type 32; .endef
-.globl "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z"
-"?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movl 0x14(%ebp), %edx
-    xorl %eax, %eax
-    cmpl $5, %edx
-    ja L327_72
-    jmpl *L327_78(,%edx,4)
-L327_14:
-    movl 0x10(%ebp), %eax
-    movl 0xc(%ebp), %edx
-    pushl $3
-    pushl %eax
-    movl 8(%ebp), %eax
-    pushl %edx
-    incl %eax
-    pushl %eax
-    calll "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z"
-    popl %ebp
-    retl $0x10
-L327_2c:
-    movl 0x10(%ebp), %edx
-    movl 0xc(%ebp), %eax
-    pushl $4
-    pushl %edx
-    movl 8(%ebp), %edx
-    incl %eax
-    pushl %eax
-    pushl %edx
-    calll "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z"
-    popl %ebp
-    retl $0x10
-L327_44:
-    movl 0x10(%ebp), %eax
-    movl 0xc(%ebp), %edx
-    pushl $5
-    incl %eax
-    pushl %eax
-    movl 8(%ebp), %eax
-    pushl %edx
-    pushl %eax
-    calll "?GetExportIDForVoxelSurface@CVoxelTestChamber@@QAEIHHHW4Orientation_t@@@Z"
-    popl %ebp
-    retl $0x10
-L327_5c:
-    movl 8(%ebp), %eax
-    imull $0x1b, %eax
-    addl 0xc(%ebp), %eax
-    imull $0x1b, %eax
-    addl 0x10(%ebp), %eax
-    leal (%edx,%eax,2), %ecx
-    leal 1(%eax,%ecx), %eax
-L327_72:
-    popl %ebp
-    retl $0x10
-    movl %edi, %edi
-    .p2align 2
-L327_78:
-    .long L327_14
-    .long L327_2c
-    .long L327_44
-    .long L327_5c
-    .long L327_5c
-    .long L327_5c
-
 .section .text,"xr",discard,"?IsSwappingBytes@CByteswap@@QAE_NXZ"
 .p2align 4
 .def "?IsSwappingBytes@CByteswap@@QAE_NXZ"; .scl 2; .type 32; .endef
@@ -5859,33 +5691,11 @@ L375_6c:
 "?BroadcastModifiedStatusChanged@CVoxelTestChamber@@MAEXXZ":
     retl
 
-.section .text,"xr",one_only,"?GetLastCompileTimeMS@CVoxelTestChamber@@QAEHXZ"
-.p2align 4
-.def "?GetLastCompileTimeMS@CVoxelTestChamber@@QAEHXZ"; .scl 2; .type 32; .endef
-.globl "?GetLastCompileTimeMS@CVoxelTestChamber@@QAEHXZ"
-"?GetLastCompileTimeMS@CVoxelTestChamber@@QAEHXZ":
-    movss 0x44(%ecx), %xmm0
-    mulss "__real@447a0000", %xmm0
-    cvttss2si %xmm0, %eax
-    retl
-
 .section .rdata,"dr",discard,"__real@447a0000"
 .p2align 2
 .globl "__real@447a0000"
 "__real@447a0000":
     .byte 0x00, 0x00, 0x7a, 0x44
-
-.section .text,"xr",one_only,"?SetLastCompileTime@CVoxelTestChamber@@QAEXM@Z"
-.p2align 4
-.def "?SetLastCompileTime@CVoxelTestChamber@@QAEXM@Z"; .scl 2; .type 32; .endef
-.globl "?SetLastCompileTime@CVoxelTestChamber@@QAEXM@Z"
-"?SetLastCompileTime@CVoxelTestChamber@@QAEXM@Z":
-    pushl %ebp
-    movl %esp, %ebp
-    movss 8(%ebp), %xmm0
-    movss %xmm0, 0x44(%ecx)
-    popl %ebp
-    retl $4
 
 .section .text,"xr",discard,"??B?$CFmtStrN@$0BAA@@@QBEPBDXZ"
 .p2align 4
@@ -7755,14 +7565,6 @@ L623_4d:
     movl %ebp, %esp
     popl %ebp
     retl $0xc
-
-.section .text,"xr",one_only,"?ResetExportID@CVoxelTestChamber@@AAEXXZ"
-.p2align 4
-.def "?ResetExportID@CVoxelTestChamber@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ResetExportID@CVoxelTestChamber@@AAEXXZ"
-"?ResetExportID@CVoxelTestChamber@@AAEXXZ":
-    movl $0xe6ad, 0x5c(%ecx)
-    retl
 
 .section .text,"xr",discard,"?PeekPut@CUtlBuffer@@QAEPAXH@Z"
 .p2align 4
