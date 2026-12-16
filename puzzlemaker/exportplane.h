@@ -287,6 +287,7 @@ private:
 	static void AdjacentPlane( const IntVector3D &, const IntVector3D &, const IntVector3D &,
 		IntVector3D &, IntVector3D & );
 	void FinishExtrusion();
+	void UpdateAntLineSurfaceTopology();
 	void GenerateSurfaces();
 	void NeighboringSurfaces();
 	void UpdateCachedExportLimit();

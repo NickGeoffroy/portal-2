@@ -802,6 +802,7 @@ def compare(name):
             "?InitializeBox@CVoxelTestChamber@@QAEXXZ", "?voxelMap@CVoxelTestChamber@@QAE?AVQString@@XZ",
         }
         owners["chambercache.obj"] = {
+            "?UpdateAntLineSurfaceTopology@CVoxelTestChamber@@AAEXXZ",
             "?UpdateVoxelCachedData@CVoxelTestChamber@@QAEXXZ",
             "?AntLineNeedsUpdate@CVoxelTestChamber@@QAEXXZ",
             "?IsAntLineMapReady@CVoxelTestChamber@@QBE_NXZ", "?FrameUpdate@CVoxelTestChamber@@QAEXXZ",
@@ -816,6 +817,11 @@ def compare(name):
             "?IsValidAntLinePosition@CVoxelTestChamber@@QAE_NABVIntVector3D@@W4Orientation_t@@ABVQVector3D@@@Z",
             "?HasAntLineNodes@VoxelSurface_t@@QBE_NXZ",
             "?IsCollisionAt@OccupiedVoxel@CEditorItemFactory@@QBE_NABVIntVector3D@@W4Orientation_t@@H@Z",
+        }
+        owners["chamberprogress.obj"] = {
+            "?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ",
+            "?ResetAntLineTempData@CVoxelTestChamber@@QAEXXZ",
+            "?ResetAntLineTempData@VoxelSurface_t@@QAEXXZ",
         }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}

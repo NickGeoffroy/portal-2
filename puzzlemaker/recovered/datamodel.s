@@ -1501,50 +1501,6 @@ L206_10:
     seteb %al
     retl
 
-.section .text,"xr",one_only,"?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ"
-.p2align 4
-.def "?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ"; .scl 2; .type 32; .endef
-.globl "?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ"
-"?CanUpdateAntLine@CVoxelTestChamber@@QAE_NXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    movsd "?g_antLineLastUpdateTime@@3NA", %xmm1
-    movsd "?g_flCurTime@@3NA", %xmm0
-    subl $8, %esp
-    ucomisd %xmm0, %xmm1
-    lahf
-    testb $0x44, %ah
-    jnp L341_34
-    movsd %xmm0, "?g_antLineLastUpdateTime@@3NA"
-    calll *"__imp__Plat_FloatTime"
-    fstpl "?g_antLineStartUpdateTime@@3NA"
-L341_34:
-    movsd "?g_flDeltaTime@@3NA", %xmm0
-    mulsd "__real@3fd3333340000000", %xmm0
-    movsd "__real@3f847ae147ae147b", %xmm1
-    comisd %xmm0, %xmm1
-    jbe L341_59
-    movsd %xmm1, -8(%ebp)
-    jmp L341_5e
-L341_59:
-    movsd %xmm0, -8(%ebp)
-L341_5e:
-    calll *"__imp__Plat_FloatTime"
-    fsubl "?g_antLineStartUpdateTime@@3NA"
-    fldl -8(%ebp)
-    fcomip %st(1), %st
-    fstp %st(0)
-    jbe L341_7c
-    movl $1, %eax
-    movl %ebp, %esp
-    popl %ebp
-    retl
-L341_7c:
-    xorl %eax, %eax
-    movl %ebp, %esp
-    popl %ebp
-    retl
-
 .section .rdata,"dr",discard,"__real@3f847ae147ae147b"
 .p2align 3
 .globl "__real@3f847ae147ae147b"
@@ -8458,75 +8414,6 @@ L1069_6f:
 "??1?$QVector@UCollisionEntry_t@@@@QAE@XZ":
     jmp "??1?$CUtlVector@UCollisionEntry_t@@V?$CUtlMemory@UCollisionEntry_t@@H@@@@QAE@XZ"
 
-.section .text,"xr",discard,"?ResetAntLineTempData@VoxelSurface_t@@QAEXXZ"
-.p2align 4
-.def "?ResetAntLineTempData@VoxelSurface_t@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ResetAntLineTempData@VoxelSurface_t@@QAEXXZ"
-"?ResetAntLineTempData@VoxelSurface_t@@QAEXXZ":
-    xorl %edx, %edx
-    cmpl %edx, 0x10(%ecx)
-    jle L1073_10d
-    pushl %esi
-    pushl %edi
-    xorl %eax, %eax
-    orl $0xffffffff, %edi
-L1073_12:
-    movl 4(%ecx), %esi
-    movl (%eax,%esi), %esi
-    movl $0x7fffffff, (%esi)
-    movb %dl, 4(%esi)
-    movl %edi, 8(%esi)
-    movl %edx, 0xc(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0x38(%esi)
-    movl $0x7fffffff, 0x34(%esi)
-    movl %edi, 0x3c(%esi)
-    movl %edx, 0x40(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0x6c(%esi)
-    movl $0x7fffffff, 0x68(%esi)
-    movl %edi, 0x70(%esi)
-    movl %edx, 0x74(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0xa0(%esi)
-    movl $0x7fffffff, 0x9c(%esi)
-    movl %edi, 0xa4(%esi)
-    movl %edx, 0xa8(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0xd4(%esi)
-    movl $0x7fffffff, 0xd0(%esi)
-    movl %edi, 0xd8(%esi)
-    movl %edx, 0xdc(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0x108(%esi)
-    movl $0x7fffffff, 0x104(%esi)
-    movl %edi, 0x10c(%esi)
-    movl %edx, 0x110(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0x13c(%esi)
-    movl $0x7fffffff, 0x138(%esi)
-    movl %edi, 0x140(%esi)
-    movl %edx, 0x144(%esi)
-    movl 4(%ecx), %esi
-    movl (%esi,%eax), %esi
-    movb %dl, 0x170(%esi)
-    movl $0x7fffffff, 0x16c(%esi)
-    addl $0x14, %eax
-    movl %edi, 0x174(%esi)
-    movl %edx, 0x178(%esi)
-    cmpl $0xa0, %eax
-    jl L1073_12
-    popl %edi
-    popl %esi
-L1073_10d:
-    retl
-
 .section .rdata,"dr",discard,"??_C@_0BG@DJJHABHK@ITEM_OBSERVATION_ROOM?$AA@"
 .p2align 2
 .globl "??_C@_0BG@DJJHABHK@ITEM_OBSERVATION_ROOM?$AA@"
@@ -8936,102 +8823,6 @@ L1096_2b4:
 .globl "??_C@_0BJ@PCKLLCAJ@tile?1white_wall_tile003h?$AA@"
 "??_C@_0BJ@PCKLLCAJ@tile?1white_wall_tile003h?$AA@":
     .asciz "tile/white_wall_tile003h"
-
-.section .text,"xr",one_only,"?ResetAntLineTempData@CVoxelTestChamber@@QAEXXZ"
-.p2align 4
-.def "?ResetAntLineTempData@CVoxelTestChamber@@QAEXXZ"; .scl 2; .type 32; .endef
-.globl "?ResetAntLineTempData@CVoxelTestChamber@@QAEXXZ"
-"?ResetAntLineTempData@CVoxelTestChamber@@QAEXXZ":
-    pushl %ebp
-    movl %esp, %ebp
-    subl $0x24, %esp
-    pushl %ebx
-    movl %ecx, %ebx
-    cmpl $0, 0x413484(%ebx)
-    movl $0, -4(%ebp)
-    jle L1109_f1
-    pushl %esi
-    pushl %edi
-    nop
-L1109_20:
-    xorl %edi, %edi
-    movl %edi, -0xc(%ebp)
-    cmpl %edi, 0x413488(%ebx)
-    jle L1109_dc
-L1109_31:
-    xorl %esi, %esi
-    movl %esi, -8(%ebp)
-    cmpl %esi, 0x41348c(%ebx)
-    jle L1109_cc
-L1109_42:
-    movl -4(%ebp), %eax
-    pushl %esi
-    pushl %edi
-    pushl %eax
-    leal -0x18(%ebp), %ecx
-    calll "??0IntVector3D@@QAE@HHH@Z"
-    pushl $0
-    pushl $0
-    pushl $0
-    leal -0x24(%ebp), %ecx
-    calll "??0IntVector3D@@QAE@HHH@Z"
-    pushl %eax
-    leal -0x18(%ebp), %ecx
-    calll "??PIntVector3D@@QBE_NABV0@@Z"
-    testb %al, %al
-    je L1109_bc
-    leal 0x413484(%ebx), %eax
-    pushl %eax
-    leal -0x18(%ebp), %ecx
-    calll "??MIntVector3D@@QBE_NABV0@@Z"
-    testb %al, %al
-    je L1109_bc
-    movl -0x18(%ebp), %ecx
-    movl -0x10(%ebp), %edx
-    imull $0x1a, %ecx
-    addl -0x14(%ebp), %ecx
-    imull $0x1a, %ecx
-    leal 2(%ecx,%edx), %eax
-    leal (%eax,%eax,2), %eax
-    addl %eax, %eax
-    cmpb $0, (%ebx,%eax,8)
-    jne L1109_bc
-    leal 0x18(%ebx,%eax,8), %esi
-    movl $6, %edi
-L1109_a5:
-    movl (%esi), %ecx
-    testl %ecx, %ecx
-    je L1109_b0
-    calll "?ResetAntLineTempData@VoxelSurface_t@@QAEXXZ"
-L1109_b0:
-    addl $4, %esi
-    decl %edi
-    jne L1109_a5
-    movl -8(%ebp), %esi
-    movl -0xc(%ebp), %edi
-L1109_bc:
-    incl %esi
-    movl %esi, -8(%ebp)
-    cmpl 0x41348c(%ebx), %esi
-    jl L1109_42
-L1109_cc:
-    incl %edi
-    movl %edi, -0xc(%ebp)
-    cmpl 0x413488(%ebx), %edi
-    jl L1109_31
-L1109_dc:
-    movl -4(%ebp), %eax
-    incl %eax
-    movl %eax, -4(%ebp)
-    cmpl 0x413484(%ebx), %eax
-    jl L1109_20
-    popl %edi
-    popl %esi
-L1109_f1:
-    popl %ebx
-    movl %ebp, %esp
-    popl %ebp
-    retl
 
 .section .text,"xr",discard,"??1?$QVector@H@@QAE@XZ"
 .p2align 4
@@ -17992,22 +17783,6 @@ L1456_a85:
 .globl "__real@3e000000"
 "__real@3e000000":
     .byte 0x00, 0x00, 0x00, 0x3e
-
-.section .text,"xr",one_only,"?UpdateAntLineSurfaceTopology@CVoxelTestChamber@@AAEXXZ"
-.p2align 4
-.def "?UpdateAntLineSurfaceTopology@CVoxelTestChamber@@AAEXXZ"; .scl 2; .type 32; .endef
-.globl "?UpdateAntLineSurfaceTopology@CVoxelTestChamber@@AAEXXZ"
-"?UpdateAntLineSurfaceTopology@CVoxelTestChamber@@AAEXXZ":
-    incl 0x4134bc(%ecx)
-    cmpb $0, 0x413499(%ecx)
-    jne L1459_14
-    jmp "?GenerateSurfaces@CVoxelTestChamber@@AAEXXZ"
-L1459_14:
-    cmpb $0, 0x41349a(%ecx)
-    jne L1459_22
-    jmp "?NeighboringSurfaces@CVoxelTestChamber@@AAEXXZ"
-L1459_22:
-    retl
 
 .section .text,"xr",one_only,"?RenderAntLineMap@CVoxelTestChamber@@QAEXXZ"
 .p2align 4

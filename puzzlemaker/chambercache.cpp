@@ -48,12 +48,17 @@ bool CVoxelTestChamber::IsAntLineMapReady() const
 	return m_bDoneGeneratingAntLineMap && m_bDoneNeighboringSurfaces;
 }
 
-void CVoxelTestChamber::FrameUpdate()
+void CVoxelTestChamber::UpdateAntLineSurfaceTopology()
 {
 	++m_antLineFrames;
 	if ( !m_bDoneGeneratingAntLineMap )
 		GenerateSurfaces();
 	else if ( !m_bDoneNeighboringSurfaces )
 		NeighboringSurfaces();
+}
+
+void CVoxelTestChamber::FrameUpdate()
+{
+	UpdateAntLineSurfaceTopology();
 	UpdateCachedExportLimit();
 }
