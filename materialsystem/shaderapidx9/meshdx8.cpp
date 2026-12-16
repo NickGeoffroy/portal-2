@@ -40,6 +40,7 @@
 #include "tier1/strtools.h"
 #include "convar.h"
 #include "shaderdevicedx8.h"
+#include "rtx_remix.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -3993,12 +3994,21 @@ void CMeshDX8::RenderPass( const unsigned char *pInstanceCommandBuffer )
 	// Set up the "per-instance" render state for non-instanced draw calls
 	ShaderAPI()->ExecuteInstanceCommandBuffer( pInstanceCommandBuffer, 0, false );
 
+#ifdef SHADERAPIRTX
+	bool bRtxDraw = RtxRemix_BeginDraw( NULL, 0 );
+#endif
+
 	for ( int iPrim=0; iPrim < s_nPrims; iPrim++ )
 	{
 		CPrimList *pPrim = &s_pPrims[iPrim];
 
 		if ( pPrim->m_NumIndices == 0 )
 			continue;
+
+#ifdef SHADERAPIRTX
+		if ( !bRtxDraw )
+			continue;
+#endif
 
 		if ( ( m_Type == MATERIAL_POINTS ) || ( m_Type == MATERIAL_INSTANCED_QUADS ) )
 		{
@@ -4046,6 +4056,10 @@ void CMeshDX8::RenderPass( const unsigned char *pInstanceCommandBuffer )
 			}
 		}
 	}
+
+#ifdef SHADERAPIRTX
+	RtxRemix_EndDraw();
+#endif
 
 	if ( g_pLastVertex )
 	{
@@ -6550,6 +6564,14 @@ void CMeshMgr::RenderPassForInstances( const unsigned char *pInstanceCommandBuff
 
 		ShaderAPI()->ExecuteInstanceCommandBuffer( pInstanceCommandBuffer, i, true );
 
+#ifdef SHADERAPIRTX
+		if ( !RtxRemix_BeginDraw( instance.m_pPoseToWorld, instance.m_nBoneCount ) )
+		{
+			RtxRemix_EndDraw();
+			continue;
+		}
+#endif
+
 		VPROF( "Dx9Device()->DrawIndexedPrimitive" );
 		VPROF_INCREMENT_COUNTER( "DrawIndexedPrimitive", 1 );
 		VPROF_INCREMENT_COUNTER( "numPrimitives", nPrimitiveCount );
@@ -6573,6 +6595,10 @@ void CMeshMgr::RenderPassForInstances( const unsigned char *pInstanceCommandBuff
 
 			nPrimitiveCount );			// Number of primitives to render. The number of vertices used 
 										// is a function of the primitive count and the primitive type.
+
+#ifdef SHADERAPIRTX
+		RtxRemix_EndDraw();
+#endif
 	}
 }
 
@@ -6643,6 +6669,9 @@ void CMeshMgr::RenderPassWithVertexAndIndexBuffers( const unsigned char *pInstan
 					}
 				}
 #endif // CHECK_INDICES
+#ifdef SHADERAPIRTX
+				if ( RtxRemix_BeginDraw( NULL, 0 ) )
+#endif
 				Dx9Device()->DrawIndexedPrimitive( 
 					ComputeMode( m_PrimitiveType ),		// Member of the D3DPRIMITIVETYPE enumerated type, describing the type of primitive to render. D3DPT_POINTLIST is not supported with this method.
 
@@ -6659,6 +6688,9 @@ void CMeshMgr::RenderPassWithVertexAndIndexBuffers( const unsigned char *pInstan
 
 					m_nNumIndices / 3/*numPrimitives*/  // Number of primitives to render. The number of vertices used is a function of the primitive count and the primitive type.
 					);
+#ifdef SHADERAPIRTX
+				RtxRemix_EndDraw();
+#endif
 
 				Assert( CMeshDX8::s_FirstVertex == 0 );
 				Assert( CMeshDX8::s_NumVertices == 0 );

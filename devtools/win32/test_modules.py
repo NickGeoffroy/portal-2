@@ -44,14 +44,15 @@ def check_imports(out, tools):
             raise RuntimeError("A local d3d9.dll would override the default renderer")
         print("DXVK entry point, SafeSEH and runtime filename checks passed")
     manifests = all_specs()
-    # Both providers export Direct3DCreate9. Verify the DLL as well as the symbol.
-    for target, provider in (("shaderapidx9", "d3d9.dll"), ("shaderapivk", "dxvk_d3d9.dll")):
+    # Every provider exports Direct3DCreate9. Verify the DLL as well as the symbol.
+    for target, provider in (("shaderapidx9", "d3d9.dll"), ("shaderapivk", "dxvk_d3d9.dll"),
+                             ("shaderapirtx", "remix_d3d9.dll")):
         if target not in products:
             continue
         text = sp.check_output([tools / "dumpbin.exe", "/nologo", "/imports", products[target]],
                                encoding="mbcs", errors="replace")
         modules = set(re.findall(r"^\s+(\S+\.dll)\s*$", text.lower(), re.M))
-        if modules.intersection({"d3d9.dll", "dxvk_d3d9.dll"}) != {provider}:
+        if modules.intersection({"d3d9.dll", "dxvk_d3d9.dll", "remix_d3d9.dll"}) != {provider}:
             raise RuntimeError(f"Wrong D3D9 provider for {target}, expected only {provider}")
     for name, spec in manifests.items():
         if "imports" not in spec:

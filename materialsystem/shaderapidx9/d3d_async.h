@@ -1152,6 +1152,15 @@ public:
 		Synchronize();
 		DO_D3D( SetTransform( mtrx_id, mt) );
 	}
+
+#ifdef SHADERAPIRTX
+	// Only the RTX Remix renderer draws without a pixel shader.
+	void SetTextureStageState( DWORD stage, D3DTEXTURESTAGESTATETYPE type, DWORD val )
+	{
+		Synchronize();
+		DO_D3D( SetTextureStageState( stage, type, val ) );
+	}
+#endif
 	
 	FORCEINLINE void SetSamplerState( int stage, D3DSAMPLERSTATETYPE state, DWORD val)
 	{

@@ -27,6 +27,7 @@
 #include "con_nprint.h"
 #include "collisionutils.h"
 #include "cache_hints.h"
+#include "tier0/icommandline.h"
 
 #ifdef PORTAL
 #include "portalrender.h"
@@ -45,6 +46,17 @@ class VMatrix;  // forward decl
 
 
 static ConVar cl_drawleaf("cl_drawleaf", "-1", FCVAR_CHEAT );
+// RTX Remix traces rays in every direction, so entities behind the camera still matter.
+static bool RtxRemixKeepsOffscreenEntities()
+{
+	static int s_nEnabled = -1;
+	if ( s_nEnabled < 0 )
+	{
+		s_nEnabled = CommandLine()->FindParm( "-rtx" ) ? 1 : 0;
+	}
+	return s_nEnabled != 0;
+}
+
 static ConVar r_PortalTestEnts( "r_PortalTestEnts", "1", FCVAR_CHEAT, "Clip entities against portal frustums." );
 static ConVar r_portalsopenall( "r_portalsopenall", "0", FCVAR_CHEAT, "Open all portals" );
 
@@ -2594,7 +2606,7 @@ int CClientLeafSystem::ExtractCulledRenderables( int nCount, RenderableInfo_t **
 		if ( !IsLeafMarker( pInfo ) )
 		{
 			// cull with main frustum
-			if ( engine->CullBox( rlInfo.m_vecMins, rlInfo.m_vecMaxs ) )
+			if ( !RtxRemixKeepsOffscreenEntities() && engine->CullBox( rlInfo.m_vecMins, rlInfo.m_vecMaxs ) )
 			{
 				// Necessary for dependent models to be grabbed
 				pInfo->m_nRenderFrame--;

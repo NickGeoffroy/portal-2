@@ -832,6 +832,21 @@ bool CSourceAppSystemGroup::Create()
 	{
 		pDLLName = "shaderapivk" DLL_EXT_STRING;
 	}
+	if ( CommandLine()->FindParm( "-rtx" ) )
+	{
+		// RTX Remix path-traces fixed-function draw calls. Plain float vertices
+		// without morph streams are the only layout it can read back.
+		pDLLName = "shaderapirtx" DLL_EXT_STRING;
+		static const char *s_pRemixParms[] = { "-no_compressed_verts", "-disallowhwmorph",
+			"-softparticlesdefaultoff", "-disable_d3d9_hacks", "-limitvsconst" };
+		for ( int i = 0; i < ARRAYSIZE( s_pRemixParms ); ++i )
+		{
+			if ( !CommandLine()->FindParm( s_pRemixParms[i] ) )
+			{
+				CommandLine()->AppendParm( s_pRemixParms[i], NULL );
+			}
+		}
+	}
 #endif
 	const char* pArg = NULL;
 	if ( CommandLine()->FindParm( "-noshaderapi" ) )

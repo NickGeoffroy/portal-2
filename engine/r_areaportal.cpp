@@ -15,6 +15,8 @@
 #include "con_nprint.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
+#include "rtx_remix.h"
+
 #include "tier0/memdbgon.h"
 
 ConVar r_ClipAreaPortals( "r_ClipAreaPortals", "1", FCVAR_CHEAT );
@@ -459,6 +461,10 @@ static void R_SetupVisibleAreaFrustums()
 // culls a node to the frustum or area frustum
 bool R_CullNode( mnode_t *pNode )
 {
+	// A path tracer also needs the nearby geometry that is off screen.
+	if ( RtxRemix_KeepBox( pNode->m_vecCenter, pNode->m_vecHalfDiagonal ) )
+		return false;
+
 	if ( !g_bViewerInSolidSpace && pNode->area > 0 )
 	{
 		// First make sure its whole area is even visible.

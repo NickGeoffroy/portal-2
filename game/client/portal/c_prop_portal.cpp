@@ -50,6 +50,7 @@
 #endif
 
 #include "debugoverlay_shared.h"
+#include "tier0/icommandline.h"
 
 IMPLEMENT_CLIENTCLASS_DT( C_Prop_Portal, DT_Prop_Portal, CProp_Portal )
 	RecvPropEHandle( RECVINFO( m_hFiredByPlayer ) ),
@@ -838,8 +839,87 @@ float C_Prop_Portal::GetPortalGhostAlpha( void ) const
 	return flOpenScalar;
 }
 
+//-----------------------------------------------------------------------------
+// RTX Remix renders what lies behind a portal by sending rays through it.
+// The renderer only needs one quad per portal to know where the portal is.
+//-----------------------------------------------------------------------------
+static bool RtxRemixTracesPortals()
+{
+	static int s_nEnabled = -1;
+	if ( s_nEnabled < 0 )
+	{
+		s_nEnabled = CommandLine()->FindParm( "-rtx" ) ? 1 : 0;
+	}
+	return s_nEnabled != 0;
+}
+
+static void DrawRayPortalQuad( IMatRenderContext *pRenderContext, C_Prop_Portal *pPortal, IMaterial *pMaterial )
+{
+	// How far the oval of the portal has grown, eased so that it starts fast.
+	float flOpen = sqrtf( clamp( pPortal->m_fOpenAmount, 0.0f, 1.0f ) );
+	flOpen = 1.0f - ( 1.0f - flOpen ) * ( 1.0f - flOpen );
+	flOpen = 1.0f - ( 1.0f - flOpen ) * ( 1.0f - flOpen );
+	flOpen = flOpen * flOpen * flOpen;
+
+	// An unlinked portal keeps its surface closed. A linked one clears it while
+	// the portal on the other side opens.
+	float flClosed = 1.0f;
+	if ( pPortal->m_pLinkedPortal != NULL )
+	{
+		float flLinkedOpen = clamp( static_cast< C_Prop_Portal* >( pPortal->m_pLinkedPortal )->m_fOpenAmount, 0.0f, 1.0f );
+		flClosed = clamp( ( ( 1.0f - sqrtf( flLinkedOpen ) ) - 0.1f ) / 0.9f, 0.0f, 1.0f );
+	}
+
+	Vector vecRight = pPortal->m_vRight * pPortal->GetHalfWidth();
+	Vector vecUp = pPortal->m_vUp * pPortal->GetHalfHeight();
+	Vector verts[4];
+	verts[0] = pPortal->m_ptOrigin + vecRight - vecUp;
+	verts[1] = pPortal->m_ptOrigin + vecRight + vecUp;
+	verts[2] = pPortal->m_ptOrigin - vecRight - vecUp;
+	verts[3] = pPortal->m_ptOrigin - vecRight + vecUp;
+
+	float flU[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+	float flV[4] = { 1.0f, 0.0f, 1.0f, 0.0f };
+	float vTangent[4] = { -pPortal->m_vRight.x, -pPortal->m_vRight.y, -pPortal->m_vRight.z, 1.0f };
+
+	// Remix keeps the first copy it sees of a mesh whose positions do not
+	// change, so the quad must be identical every frame. The two animated
+	// values travel in the material color: red = closed, green = open. The
+	// renderer turns them into device state that Remix reads per draw.
+	pMaterial->ColorModulate( flClosed, flOpen, 1.0f );
+	pRenderContext->Bind( pMaterial, pPortal->GetClientRenderable() );
+
+	pRenderContext->MatrixMode( MATERIAL_MODEL );
+	pRenderContext->PushMatrix();
+	pRenderContext->LoadIdentity();
+
+	// Remix derives the portal plane from the first three corners of this strip.
+	CMeshBuilder meshBuilder;
+	IMesh *pMesh = pRenderContext->GetDynamicMesh( false );
+	meshBuilder.Begin( pMesh, MATERIAL_TRIANGLE_STRIP, 2 );
+	for ( int i = 0; i < 4; ++i )
+	{
+		meshBuilder.Position3fv( &verts[i].x );
+		meshBuilder.TexCoord2f( 0, flU[i], flV[i] );
+		meshBuilder.TexCoord2f( 1, 0.25f, 0.0f );
+		meshBuilder.Normal3f( pPortal->m_vForward.x, pPortal->m_vForward.y, pPortal->m_vForward.z );
+		meshBuilder.Color4f( 1.0f, 1.0f, 1.0f, 1.0f );
+		meshBuilder.UserData( vTangent );
+		meshBuilder.AdvanceVertex();
+	}
+	meshBuilder.End();
+	pMesh->Draw();
+
+	pRenderContext->MatrixMode( MATERIAL_MODEL );
+	pRenderContext->PopMatrix();
+}
+
 void C_Prop_Portal::DrawPortalGhostLocations( IMatRenderContext *pRenderContext )
 {
+	// The outline of a portal behind a wall would be traced as a solid surface.
+	if ( RtxRemixTracesPortals() )
+		return;
+
 	// Allow this to be gated by a convar for recording
 	if ( portal_draw_ghosting.GetBool() == false )
 		return;
@@ -928,6 +1008,15 @@ void C_Prop_Portal::DrawPortal( IMatRenderContext *pRenderContext )
 {
 	if( (view->GetDrawFlags() & DF_RENDER_REFLECTION) != 0 )
 		return;
+
+	if ( RtxRemixTracesPortals() )
+	{
+		if ( !g_pPortalRender->IsRenderingPortal() )
+		{
+			DrawRayPortalQuad( pRenderContext, this, m_Materials.m_PortalStaticOverlay[ m_bIsPortal2 ? 1 : 0 ] );
+		}
+		return;
+	}
 
 	if( WillUseDepthDoublerThisDraw() )
 		m_fSecondaryStaticAmount = 0.0f;

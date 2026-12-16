@@ -1,11 +1,16 @@
 {
   "imports": [
     "_D3DXCompileShader@40",
+    "_D3DXCreateTextureFromFileA@12",
     "_D3DXMatrixInverse@12",
     "_D3DXMatrixMultiply@12",
     "_D3DXMatrixOrthoOffCenterRH@28",
     "_D3DXMatrixPerspectiveOffCenterRH@28",
     "_D3DXMatrixPerspectiveRH@20",
+    "_D3DXMatrixRotationX@8",
+    "_D3DXMatrixRotationY@8",
+    "_D3DXMatrixRotationZ@8",
+    "_D3DXMatrixScaling@16",
     "_D3DXMatrixTranslation@16",
     "_D3DXMatrixTranspose@8",
     "_D3DXPlaneNormalize@8",

@@ -389,10 +389,13 @@ void CShaderDeviceMgrDx8::CheckVendorDependentShadowMappingSupport( HardwareCaps
 		if ( ( pCaps->m_VendorID == VENDORID_NVIDIA ) && ( pCaps->m_SupportsShaderModel_3_0  ) )	// ps_3_0 parts from nVidia
 		{
 			// First, test for null texture support
+#ifndef SHADERAPIRTX
+			// RTX Remix 1.6.1 crashes when a draw samples a render target that has no image.
 			if ( m_pD3D->CheckDeviceFormat( nAdapter, DX8_DEVTYPE, D3DFMT_X8R8G8B8, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, NVFMT_NULL ) == S_OK )
 			{
 				pCaps->m_NullTextureFormat = IMAGE_FORMAT_NULL;
 			}
+#endif
 
 			//
 			// NVIDIA has two no-PCF formats (these are not filtering modes, but surface formats
@@ -2374,7 +2377,7 @@ bool CShaderDeviceDx8::CreateD3DDevice( void* pHWnd, int nAdapter, const ShaderD
 
 	VD3DHWND hWnd = (VD3DHWND)pHWnd;
 
-#if !defined( SHADERAPIVK ) && !defined( PIX_INSTRUMENTATION ) && !defined( _X360 ) && !defined( NVPERFHUD )
+#if !defined( SHADERAPIVK ) && !defined( SHADERAPIRTX ) && !defined( PIX_INSTRUMENTATION ) && !defined( _X360 ) && !defined( NVPERFHUD )
 	D3DPERF_SetOptions(1);	// Explicitly disallow PIX instrumented profiling in external builds
 #endif
 

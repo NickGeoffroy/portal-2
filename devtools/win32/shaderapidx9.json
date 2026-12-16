@@ -68,6 +68,7 @@
     "materialsystem/shaderapidx9/meshbase.cpp",
     "materialsystem/shaderapidx9/meshdx8.cpp",
     "materialsystem/shaderapidx9/recording.cpp",
+    "materialsystem/shaderapidx9/rtx_remix.cpp",
     "materialsystem/shaderapidx9/shaderapibase.cpp",
     "materialsystem/shaderapidx9/shaderapidx8.cpp",
     "materialsystem/shaderapidx9/shaderdevicebase.cpp",

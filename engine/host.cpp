@@ -88,6 +88,7 @@
 #include "tmessage.h"
 #include "tier0/vprof.h"
 #include "tier0/icommandline.h"
+#include "rtx_remix.h"
 #include "materialsystem/imaterialsystemhardwareconfig.h"
 #include "mapreslistgenerator.h"
 #include "downloadlistgenerator.h"
@@ -1171,6 +1172,10 @@ Writes key bindings and archived cvars to config.cfg
 
 void Host_WriteConfiguration( const int iController, const char *filename )
 {
+	// The settings forced for RTX Remix must not leak into the saved configuration.
+	if ( RtxRemix_IsEnabled() )
+		return;
+
 	if ( !filename )
 		filename = "config.cfg";
 	// Write to internal storage on the 360
@@ -3123,6 +3128,7 @@ void _Host_RunFrame_Render()
 	VPROF( "_Host_RunFrame_Render" );
 
 	CheckSpecialCheatVars();
+	RtxRemix_UpdateConVars();
 
 	int nOrgNoRendering = mat_norendering.GetInt();
 

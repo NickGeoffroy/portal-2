@@ -205,6 +205,7 @@
     "engine/occlusionsystem.cpp",
     "engine/overlay.cpp use:render_pch.h",
     "engine/r_areaportal.cpp use:render_pch.h",
+    "engine/rtx_remix.cpp",
     "engine/r_decal.cpp use:render_pch.h",
     "engine/r_efx.cpp",
     "engine/r_linefile.cpp use:render_pch.h",

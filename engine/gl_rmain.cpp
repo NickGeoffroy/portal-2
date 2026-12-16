@@ -35,6 +35,7 @@
 #include "r_decal.h"
 #include "cl_main.h"
 #include "paint.h"
+#include "rtx_remix.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -1280,6 +1281,10 @@ void CRender::BuildWorldLists( IWorldRenderList *pList, WorldListInfo_t* pInfo, 
 void CRender::DrawWorldLists( IMatRenderContext *pRenderContext, IWorldRenderList *pList, unsigned long flags, float flWaterZAdjust )
 {
 	Assert( ( flags & DRAWWORLDLISTS_DRAW_SIMPLE_WORLD_MODEL ) || pList );
+	if ( !( flags & DRAWWORLDLISTS_DRAW_SHADOWDEPTH ) )
+	{
+		RtxRemix_DrawMarkers();
+	}
 	R_DrawWorldLists( pRenderContext, pList, flags, flWaterZAdjust );
 }
 

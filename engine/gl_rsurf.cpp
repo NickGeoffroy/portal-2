@@ -54,6 +54,7 @@
 #endif
 #include "paint.h"
 #include "disp.h"
+#include "rtx_remix.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -2956,7 +2957,8 @@ static inline void DrawDisplacementsInLeaf( CWorldRenderList *pRenderList, mleaf
 		// already processed this frame? Then don't do it again!
 		if ( visitedSurfs.VisitSurface( parentSurfID ) )
 		{
-			if ( g_Frustum.CullBox( pDispInfo->m_BBoxMin, pDispInfo->m_BBoxMax ) )
+			if ( g_Frustum.CullBox( pDispInfo->m_BBoxMin, pDispInfo->m_BBoxMax ) &&
+				 !RtxRemix_KeepBox( ( pDispInfo->m_BBoxMin + pDispInfo->m_BBoxMax ) * 0.5f, ( pDispInfo->m_BBoxMax - pDispInfo->m_BBoxMin ) * 0.5f ) )
 				continue;
 			if ( MSurf_Flags( parentSurfID ) & SURFDRAW_TRANS)
 			{
@@ -3067,7 +3069,7 @@ static void FASTCALL R_DrawLeaf( CWorldRenderList *pRenderList, mleaf_t *pleaf )
 		Assert( !(flags & SURFDRAW_NODE) );
 
 		// Back face cull; only func_detail are drawn here
-		if ( (flags & SURFDRAW_NOCULL) == 0 )
+		if ( (flags & SURFDRAW_NOCULL) == 0 && !RtxRemix_IsEnabled() )
 		{
 			if ( (DotProduct(surfID->plane->normal, modelorg) - surfID->plane->dist ) < BACKFACE_EPSILON )
 				continue;
@@ -3276,7 +3278,7 @@ static void FASTCALL R_RecursiveWorldNode( CWorldRenderList *pRenderList, mnode_
 			Assert( nFlags & SURFDRAW_NODE );
 			Assert( !(nFlags & SURFDRAW_NODRAW) );
 
-			if ( !(nFlags & SURFDRAW_UNDERWATER) && ( side ^ !!(nFlags & SURFDRAW_PLANEBACK)) )
+			if ( !(nFlags & SURFDRAW_UNDERWATER) && ( side ^ !!(nFlags & SURFDRAW_PLANEBACK)) && !RtxRemix_IsEnabled() )
 				continue;		// wrong side
 
 			if ( nFlags & SURFDRAW_SKY )

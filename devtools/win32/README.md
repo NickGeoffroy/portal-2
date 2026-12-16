@@ -7,7 +7,7 @@ From the repository root in PowerShell, run
 .\build_all.bat
 ```
 
-The default build creates 42 DLLs, seven executables and 38 static libraries.
+The default build creates 43 DLLs, seven executables and 38 static libraries.
 These include both matchmaking base libraries and both Game Coordinator
 SDK variants. The command leaves the installed game untouched. It builds
 `portal2.exe` and `launcher.dll`. Playing also requires the game data and
@@ -19,7 +19,7 @@ helper `D3DX9_43.dll`.
 | `portal2\bin` | client, server, matchmaking, matchmaking_ds |
 | `portal2\bin\gc` | gc |
 | `bin` | engine, launcher, filesystem_stdio, datacache, inputsystem, scenefilecache, soundemittersystem, vstdlib |
-| `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, shaderapivk, stdshader_dbg, stdshader_dx9 |
+| `bin` | vgui2, vguimatsurface, studiorender, materialsystem, shaderapidx9, shaderapivk, shaderapirtx, stdshader_dbg, stdshader_dx9 |
 | `bin` | tier0, vscript, serverbrowser, vrad_dll, vvis_dll |
 | Run root | portal2.exe, srcds.exe |
 | `bin` | dedicated, adminserver, shaderapiempty, serverplugin_empty |
@@ -32,7 +32,8 @@ helper `D3DX9_43.dll`.
 ## Choosing a renderer
 
 The Win32 launcher uses `shaderapidx9.dll` by default. Pass `-vulkan` to
-select `shaderapivk.dll`. The existing `-noshaderapi` and explicit
+select `shaderapivk.dll` or `-rtx` to select `shaderapirtx.dll` for
+[RTX Remix](#rtx-remix-renderer). The existing `-noshaderapi` and explicit
 `-shaderapi <module>` options still take precedence.
 
 The Vulkan target compiles the same shader API sources as the Direct3D 9
@@ -62,6 +63,132 @@ For a local installation, copy both [Vulkan launchers](launchers/) next to
 uses the game's configured resolution. Both accept extra launch arguments
 and use the installed `bin\dxvk_d3d9.dll`. Install the output of
 `--with-dxvk` there to run DXVK 3.2.1.
+
+## RTX Remix renderer
+
+`-rtx` is an experimental path-traced renderer. It is an early milestone.
+With Remix 1.6.1 and the p2-rtx base mod it draws `sp_a1_intro2` with
+replaced materials, glass, foliage, lighting and working portals. Only that
+map has been looked at. Expect missing effects and a wrong-looking HUD.
+
+[RTX Remix](https://github.com/NVIDIAGameWorks/rtx-remix) builds its scene
+from Direct3D 9 draw calls that use no vertex shader. The
+[p2-rtx](https://github.com/xoxor4d/p2-rtx) mod gets there by patching the
+retail binaries in memory. This build makes the same kind of changes in source.
+
+| Area | Change with `-rtx` |
+| --- | --- |
+| Launcher | Loads `shaderapirtx.dll` and adds `-no_compressed_verts`, `-disallowhwmorph`, `-softparticlesdefaultoff`, `-disable_d3d9_hacks` and `-limitvsconst` |
+| Shader API | Draws without a vertex shader and sets the world, view and projection matrices on the device. Particles, ropes and hardware-skinned meshes keep their shader |
+| Shader API | Draws the HUD, menus and full-screen passes as texture times vertex color, without a pixel shader. `rtx_screenspace` selects other modes |
+| Shader API | Does not use null-format render targets, which crash Remix 1.6.1 when sampled |
+| Shader API | Draws each portal quad with a fixed texture, a texture matrix for the opening animation and a texture factor for the fade, so Remix treats it as a ray portal |
+| Engine | Holds the settings Remix depends on at fixed values every frame, including post-processing off, and skips saving `config.cfg` |
+| Engine | Keeps world geometry and displacements within `rtx_nocull_distance` (600 units) of the camera, and stops back-face culling world surfaces |
+| Engine | Reads `rtx-remix\markers.txt` and, once per frame in the player's view, asks the shader API to draw the marker quads of the current map. `rtx_markers 0` turns them off |
+| Shader API | Draws each marker as a small fixed-function quad that the Remix mod attaches its lights to (interface `RtxRemix001` in [`irtxremix.h`](../../public/materialsystem/irtxremix.h)) |
+| Client | Stops culling entities against the view frustum |
+| Client | Draws one plain quad per portal in place of the stencil views, the refraction pass and the outlines of portals behind walls |
+
+`shaderapirtx.dll` compiles the same sources as the other two renderers and
+links `Direct3DCreate9` to `bin\remix_d3d9.dll`. Set `rtx_fixedfunction 0`
+to keep every vertex shader, or `rtx_force_settings 0` to change the forced
+settings while testing.
+
+### Installing the runtime
+
+The runtime is a separate download and is not built here. Take
+`rtx-remix-for-x86-games-release` from a
+[Remix release](https://github.com/NVIDIAGameWorks/rtx-remix/releases).
+The renderer was written against and run with release 1.6.1.
+
+| From the release | Copy to |
+| --- | --- |
+| `d3d9.dll` (the 32-bit bridge) | `bin\remix_d3d9.dll` |
+| `.trex` folder | `bin\.trex` |
+| [`remix/rtx.conf`](remix/rtx.conf) from this folder | next to `portal2.exe` |
+| The two PNG files and `white.dds` in [`remix/textures`](remix/textures) | `rtx-remix\textures` next to `portal2.exe` |
+| [`remix/markers.txt`](remix/markers.txt) from this folder | `rtx-remix\markers.txt` next to `portal2.exe` |
+| `mods` folder of [p2-rtx-base-mod](https://github.com/xoxor4d/p2-rtx-base-mod) (optional) | `rtx-remix\mods` next to `portal2.exe` |
+
+The bridge starts its 64-bit renderer from the `.trex` folder beside its own
+DLL. Renaming the bridge keeps it out of the way of the other two renderers.
+Do not leave a `d3d9.dll` in `bin` or next to `portal2.exe`.
+
+The base mod supplies the materials, emissive surfaces and lights. Without
+it the scene is flat grey and lit by one lamp at the camera. It has no
+license file, so install it locally and keep it out of the repository.
+`rtx.conf` includes the texture category lists and the exposure and tone
+mapping settings from p2-rtx.
+
+After you install or update the base mod, run this once so that its lights
+attach to the markers (see [Lights](#lights)):
+
+```powershell
+python devtools\win32\remix\retarget_markers.py C:\Portal2\rtx-remix\mods
+```
+
+### Portals
+
+Remix renders a portal by sending rays through it, so the engine's portal
+views stay off. A quad becomes a ray portal when its first texture has a
+hash listed in `rtx.rayPortalModelTextureHashes`. The game's own portal
+material is animated, so the renderer binds `portal_blue.png` and
+`portal_orange.png` to the quads. Both files come from p2-rtx and their
+hashes match the portal materials of the base mod. Without the two files
+the console prints a warning and portals do not show the other side.
+
+Remix keeps the first copy it sees of a mesh whose positions do not change.
+The quad is therefore identical every frame. The client passes the opening
+and fade amounts in the color of the portal material, and the renderer turns
+them into a texture matrix and a texture factor that Remix reads per draw.
+
+The stock runtime supports one portal pair. Co-op needs two.
+
+Copy the two [RTX launchers](launchers/) next to `portal2.exe`, or start
+the game from its root directory.
+
+```powershell
+.\portal2.exe -game portal2 -rtx -windowed -w 1280 -h 720
+```
+
+Press Alt+X in game for the Remix menu.
+
+### Lights
+
+Remix does not use the lights compiled into a map. The base mod carries its
+own lights and light blockers for each map and hangs them on marker meshes:
+small quads that p2-rtx draws at positions from its `map_settings.toml`.
+[`remix/markers.txt`](remix/markers.txt) holds those positions (39 markers
+in 14 maps, from p2-rtx under its MIT license), and the engine draws the same
+quads. A map without markers is lit by one lamp at the camera
+(`rtx.fallbackLightMode = 1`).
+
+Remix names a mesh by its geometry hash combined with its material hash.
+The p2-rtx runtime fork lets the game set the material hash of a marker to
+100 plus the marker's number. The stock runtime uses the hash of the bound
+texture, `white.dds`, so the same quad gets another name and the mod's
+lights do not find it. [`retarget_markers.py`](remix/retarget_markers.py)
+renames the 16 marker meshes in the installed mod's `.usda` layers to the
+names of the stock runtime, and `--revert` puts the fork's names back.
+[`marker_hashes.txt`](remix/marker_hashes.txt) holds the geometry hash of
+each marker quad. The hashes depend on the exact vertices of the quad and on
+the content of `white.dds`, so change neither.
+
+Remix skips a draw call in a depth-only pass or to an off-screen target. The
+markers are drawn in the first pass of a frame that Remix would ray trace.
+
+### Differences from p2-rtx
+
+| Topic | p2-rtx | This build |
+| --- | --- | --- |
+| Engine changes | Hooks retail DLLs by address | Compiled into the engine, client and shader API |
+| Vertex layout | Sets one of about 25 hand-picked FVF codes per mesh type | Keeps the engine's vertex declaration, which Remix reads by usage |
+| Runtime | Needs xoxor4d's dxvk-remix fork for tagging through unused render states, three portal pairs and video textures | Targets the stock NVIDIA runtime |
+| Portals | Portal quads re-textured so Remix treats them as ray portals, up to three pairs | Same technique, one pair. No portal-aware visibility, so geometry far behind the other portal can be missing |
+| Culling | Per-map area and leaf overrides, portal-aware visibility | Distance around the camera only |
+| Lights | Base mod lights on marker meshes named through the runtime fork, plus Remix API lights from a per-map file | Same markers, with the mod's marker meshes renamed for the stock runtime. No API lights and no per-map fog or volumetric settings |
+| Water, paint, particles, HUD text, sky | Handled case by case | Not done yet |
 
 ## Building DXVK from source
 
@@ -104,7 +231,7 @@ dependencies but does not require an installed DXVK DLL.
 ## Library inventory
 
 With VPhysics and the MFC dialog enabled, the build produces 44 static
-libraries and 54 import libraries. Adding DXVK builds one more DLL and
+libraries and 56 import libraries. Adding DXVK builds one more DLL and
 reuses the existing import library. The Win32 manifests use no precompiled
 repository libraries.
 The table accounts for 35 of the 45 original archives. The other ten are
@@ -142,7 +269,7 @@ the values in the original build. The engine still loads `dsound.dll` at runtime
 - `game/client/npsclient.cpp` supplies the three TrackIR wrapper functions.
   Head tracking still requires NaturalPoint's registered 32-bit `NPClient.dll`.
   The driver is optional for normal play.
-- Both shader API builds use the installed 32-bit `D3DX9_43.dll` for math and
+- All three shader API builds use the installed 32-bit `D3DX9_43.dll` for math and
   shader compilation in place of the old `d3dx9.lib`. Install the legacy
   DirectX runtime on the target PC if this helper is missing.
 
@@ -159,7 +286,8 @@ game. The original DLLs still provide the implementations at runtime.
 | --- | ---: | --- |
 | `d3d9.dll` | 2 | shaderapidx9 |
 | `dxvk_d3d9.dll` | 1 | shaderapivk |
-| `D3DX9_43.dll` | 13 | shaderapidx9, shaderapivk |
+| `remix_d3d9.dll` | 1 | shaderapirtx |
+| `D3DX9_43.dll` | 18 | shaderapidx9, shaderapivk, shaderapirtx |
 | `binkw32.dll` | 19 | valve_avi |
 | `mss32.dll` | 6 | vaudio_miles |
 | `steam_api.dll` | 24 | engine, server, client, inputsystem, launcher, serverbrowser, dedicated, matchmaking |
@@ -167,7 +295,7 @@ game. The original DLLs still provide the implementations at runtime.
 Use the optional verification step to check the required names and architecture
 before compiling. Point it at the game's `bin` directory, which supplies DXVK.
 The check looks for `d3d9.dll` and `D3DX9_43.dll` in the Windows x86 system
-directory. It reads export tables with `dumpbin`
+directory. It skips `remix_d3d9.dll` when the Remix runtime is not installed. It reads export tables with `dumpbin`
 without loading or changing the DLLs. Only selected dependencies are checked.
 
 ```powershell
@@ -314,7 +442,7 @@ hashes, since the ordering affects compatibility.
   to the smaller of 12 and the logical processor count.
 - Every run starts in a new `out\win32\<run>` directory. Allow about 2.5 GiB
   per full build. The console prints the path. Only a successful build of all
-  49 default runtime products and both standalone libraries updates
+  50 default runtime products and both standalone libraries updates
   `out\win32\latest.txt`. To find the last full build,
   run
 
@@ -360,8 +488,8 @@ The first command builds the dialog and its JPEG library. The dialog uses
 `jpeglib_mfc.lib` compiled with MSVC 2022. The engine and client use
 `jpeglib.lib` compiled with Visual C++ 2010. Both use the same source list
 and each links against its consumer's C runtime. The second command
-builds 51 executables and DLLs with VPhysics and the MFC dialog. Adding
-`--with-dxvk` brings the total to 52, excluding the build tool.
+builds 52 executables and DLLs with VPhysics and the MFC dialog. Adding
+`--with-dxvk` brings the total to 53, excluding the build tool.
 
 ## Optional VPhysics build
 
@@ -411,6 +539,7 @@ Run the dependency and inventory tests at any time. Run the module tests after a
 python -B devtools\win32\test_build.py
 python -B devtools\win32\test_inventory.py
 python -B devtools\win32\test_gc_schema.py
+python -B devtools\win32\test_remix.py
 python -B devtools\win32\test_modules.py
 ```
 
@@ -423,7 +552,7 @@ round trip without the game or Steam. This also works with a partial client buil
 Use `--run <directory>` to select another full build. The tests copy
 `C:\Portal2\bin\steam_api.dll` into their working directory to load the
 client matchmaking DLL. Use `--steam-api <file>` to supply a different path.
-They check the names imported by the linked products against the six external
+They check the names imported by the linked products against the seven external
 DLL manifests, check player counts and event delivery in both matchmaking DLLs, load
 the Game Coordinator interface twice and exercise the SDK's JSON handling.
 They also check a generated Protobuf message's descriptor, binary serialization

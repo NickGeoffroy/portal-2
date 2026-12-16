@@ -106,6 +106,7 @@ mat_fullbright 1 doesn't work properly on alpha materials in testroom_standards
 #endif
 #include "filesystem/iqueuedloader.h"
 #include "shaderdevicedx8.h"
+#include "rtx_remix.h"
 #include "utldict.h"
 
 // Define this if you want to use a stubbed d3d.
@@ -4550,6 +4551,10 @@ void CShaderAPIDx8::BeginFrame()
 
 #if ALLOW_SMP_ACCESS
 	Dx9Device()->SetASyncMode( mat_use_smp.GetBool() );
+#endif
+
+#ifdef SHADERAPIRTX
+	RtxRemix_BeginFrame();
 #endif
 
 	++m_CurrentFrame;

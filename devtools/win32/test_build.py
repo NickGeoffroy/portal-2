@@ -57,12 +57,19 @@ class DependencyTest(unittest.TestCase):
                          {"DLLNAME=shaderapivk", "MEMOVERRIDE_MODULE=shaderapivk", "SHADERAPIVK"})
         self.assertEqual(set(dx9["defines"]) - set(vk["defines"]),
                          {"DLLNAME=shaderapidx9", "MEMOVERRIDE_MODULE=shaderapidx9"})
-        for target, wanted, excluded in (("shaderapidx9", "d3d9", "dxvk_d3d9"),
-                                         ("shaderapivk", "dxvk_d3d9", "d3d9")):
+        rtx = specs["shaderapirtx"]
+        self.assertIn("shaderapirtx", build.DEFAULT_TARGETS)
+        self.assertEqual(dx9["sources"], rtx["sources"])
+        self.assertEqual(set(rtx["defines"]) - set(dx9["defines"]),
+                         {"DLLNAME=shaderapirtx", "MEMOVERRIDE_MODULE=shaderapirtx", "SHADERAPIRTX"})
+        providers = {"d3d9", "dxvk_d3d9", "remix_d3d9"}
+        for target, wanted in (("shaderapidx9", "d3d9"), ("shaderapivk", "dxvk_d3d9"),
+                               ("shaderapirtx", "remix_d3d9")):
             order = build.build_order([target], specs)
             self.assertLess(order.index(wanted), order.index(target))
             self.assertIn("d3dx9_43", order)
-            self.assertNotIn(excluded, order)
+            self.assertEqual(providers.intersection(order), {wanted})
+        self.assertEqual(build.import_names(specs["remix_d3d9"]), (["Direct3DCreate9"], ["_Direct3DCreate9@4"]))
         self.assertEqual(build.import_names(specs["dxvk_d3d9"]), (["Direct3DCreate9"], ["_Direct3DCreate9@4"]))
 
     def test_cycle(self):

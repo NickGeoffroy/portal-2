@@ -30,7 +30,7 @@ TARGETS = (
     "engine", "server", "client",
     "datacache", "filesystem_stdio", "inputsystem", "launcher", "scenefilecache",
     "soundemittersystem", "studiorender", "vstdlib", "vgui2", "vguimatsurface",
-    "materialsystem", "shaderapidx9", "shaderapivk", "stdshader_dbg", "stdshader_dx9",
+    "materialsystem", "shaderapidx9", "shaderapivk", "shaderapirtx", "stdshader_dbg", "stdshader_dx9",
     "tier0", "vscript", "serverbrowser", "vbsp", "vrad", "vrad_dll", "vvis", "vvis_dll",
     "dedicated", "srcds", "adminserver", "shaderapiempty", "serverplugin_empty",
     "soundsystem", "vaudio_miles", "vaudio_speex", "valve_avi", "localize",
@@ -43,7 +43,9 @@ OPTIONAL_TARGETS = ("vphysics", "filesystemopendialog")
 STANDALONE_LIBRARIES = ("resourcefile", "vbsp2lib")
 DEFAULT_TARGETS = TARGETS + STANDALONE_LIBRARIES
 BUILD_TOOLS = ("protoc",)
-MANIFEST_ALIASES = {"jpeglib_mfc": "jpeglib", "shaderapivk": "shaderapidx9"}
+MANIFEST_ALIASES = {"jpeglib_mfc": "jpeglib", "shaderapivk": "shaderapidx9", "shaderapirtx": "shaderapidx9"}
+# Each alternative renderer loads Direct3D 9 from its own game-local DLL.
+SHADER_BACKENDS = {"shaderapivk": ("dxvk_d3d9", "SHADERAPIVK"), "shaderapirtx": ("remix_d3d9", "SHADERAPIRTX")}
 SELECTABLE = DEFAULT_TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS + ("dxvk_d3d9",)
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
@@ -318,17 +320,18 @@ def build(name, spec, out, tools, jobs):
 
 
 def load_spec(name):
-    # The Vulkan renderer shares the shader API sources with the D3D9 build.
-    # DXVK provides the D3D9 entry point in a separate, game-local DLL.
+    # The Vulkan and RTX Remix renderers share the shader API sources with the
+    # D3D9 build. DXVK or the Remix bridge provides the D3D9 entry point.
     manifest = MANIFEST_ALIASES.get(name, name)
     spec = json.loads((HERE / f"{manifest}.json").read_text(encoding="utf-8"))
-    if name == "shaderapivk":
+    if name in SHADER_BACKENDS:
+        provider, define = SHADER_BACKENDS[name]
         libraries = spec["libraries"]
-        libraries[libraries.index("@d3d9.lib")] = "@dxvk_d3d9.lib"
+        libraries[libraries.index("@d3d9.lib")] = f"@{provider}.lib"
         defines = spec["defines"]
         for key in ("DLLNAME", "MEMOVERRIDE_MODULE"):
-            defines[defines.index(f"{key}=shaderapidx9")] = f"{key}=shaderapivk"
-        defines.append("SHADERAPIVK")
+            defines[defines.index(f"{key}=shaderapidx9")] = f"{key}={name}"
+        defines.append(define)
     elif name == "jpeglib_mfc":
         # The MFC dialog and game use different C runtimes for JPEG file I/O.
         spec["compiler"] = "msvc2022"
@@ -429,7 +432,9 @@ def main():
                 if name in ("d3d9", "d3dx9_43"):
                     windows = Path(os.environ["SystemRoot"])
                     folder = windows / ("SysWOW64" if (windows / "SysWOW64").is_dir() else "System32")
-                verify_exports(folder / f"{name}.dll", exports, tools)
+                # The RTX Remix runtime is an optional download. Check it when installed.
+                if name != "remix_d3d9" or (folder / f"{name}.dll").is_file():
+                    verify_exports(folder / f"{name}.dll", exports, tools)
             continue
         if spec.get("mfc"):
             mfc = mfc_root(tools)
