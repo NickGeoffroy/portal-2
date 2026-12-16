@@ -150,6 +150,7 @@ public:
 	void SetHasPreviewed( bool );
 	bool ReadP2CFile( const QString & );
 	bool WriteP2CFile( const QString & );
+	void GetVMFExportString( QString * );
 	bool ExportVMFFile( const QString & );
 	void PieceAcrossFrom( const CEditorItemBase *, IntVector3D *, int, bool );
 	void PieceAcrossFrom( const CEditorItemBase *, const IntVector3D &, const IntVector3D &, IntVector3D *, int, bool );
@@ -312,6 +313,8 @@ private:
 	void VMFSolid( int, int, int, ExportLimitData_t &, QString * );
 	void VMFLight( int, int, int, const QColor &, int, ExportLimitData_t &, QString * );
 	void AutoLightAmbient( QString * );
+	const QString &VMFHeader();
+	const QString &VMFFooter();
 	void VMFWorld( QString * );
 	void UpdateCachedExportLimit();
 	void ResetDirty();
