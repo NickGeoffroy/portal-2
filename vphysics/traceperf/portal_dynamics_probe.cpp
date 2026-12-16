@@ -14,6 +14,82 @@ bool Near( float actual, float expected, float tolerance = 0.001f )
 	return std::fabs( actual - expected ) <= tolerance;
 }
 
+// Match the grab controller's shadow update and velocity write, without
+// the server's fallback Wake() that can mask a sleeping motion controller.
+class CarryController : public IMotionEvent
+{
+public:
+	hlshadowcontrol_params_t target = {};
+	bool writeVelocity = true;
+	int callbacks = 0;
+
+	simresult_e Simulate( IPhysicsMotionController *, IPhysicsObject *object, float dt,
+		Vector &linear, AngularImpulse &angular ) override
+	{
+		++callbacks;
+		linear.Init();
+		angular.Init();
+		object->ComputeShadowControl( target, dt, dt );
+		if ( writeVelocity )
+		{
+			Vector velocity;
+			object->GetVelocity( &velocity, nullptr );
+			object->SetVelocityInstantaneous( &velocity, nullptr );
+		}
+		return SIM_LOCAL_ACCELERATION;
+	}
+};
+
+bool CheckStationaryCarry( IPhysicsEnvironment &environment )
+{
+	const float dt = 1.0f / 60.0f;
+	environment.SetSimulationTimestep( dt );
+	environment.SetGravity( Vector( 0, 0, 0 ) );
+	CarryController carry;
+	carry.target.targetPosition.Init( 0, 0, 100 );
+	carry.target.targetRotation.Init();
+	carry.target.maxSpeed = 1000;
+	carry.target.maxDampSpeed = 2000;
+	carry.target.maxAngular = carry.target.maxDampAngular = 3600;
+	carry.target.dampFactor = 1;
+
+	objectparams_t parameters = {};
+	parameters.mass = parameters.inertia = 1.0f;
+	parameters.pName = "Stationary carry";
+	IPhysicsObject *object = environment.CreateSphereObject( 3.0f, 0, carry.target.targetPosition,
+		carry.target.targetRotation, &parameters, false );
+	if ( !object )
+		return false;
+	object->EnableCollisions( false );
+	IPhysicsMotionController *controller = environment.CreateMotionController( &carry );
+	if ( !controller )
+		return false;
+	controller->AttachObject( object, true );
+	object->Wake();
+
+	// Remain still beyond both IVP inactivity checks, then move the target.
+	for ( int i = 0; i < 510; ++i )
+		environment.Simulate( dt );
+	const bool awake = !object->IsAsleep();
+	const int before = carry.callbacks;
+	carry.target.targetPosition.x = 70;
+	for ( int i = 0; i < 30; ++i )
+		environment.Simulate( dt );
+	const int updates = carry.callbacks - before;
+	Vector position;
+	object->GetPosition( &position, nullptr );
+
+	// A stationary controller alone must still allow normal sleep.
+	carry.writeVelocity = false;
+	for ( int i = 0; i < 510; ++i )
+		environment.Simulate( dt );
+	const bool asleep = object->IsAsleep();
+	environment.DestroyMotionController( controller );
+	std::printf( "Stationary carry awake=%d updates=%d x=%.3f asleep after writes stop=%d\n",
+		awake, updates, position.x, asleep );
+	return awake && updates > 0 && Near( position.x, 70.0f, 0.01f ) && asleep;
+}
+
 bool CheckDynamics( IPhysicsEnvironment &environment )
 {
 	environment.SetSimulationTimestep( 0.01f );
@@ -257,8 +333,13 @@ int main()
 	const bool transferPassed = CheckTransfer( *physics, *environment );
 	const bool syncPassed = CheckSync( *environment );
 	physics->DestroyEnvironment( environment );
+	environment = physics->CreateEnvironment();
+	if ( !environment )
+		return 3;
+	const bool carryPassed = CheckStationaryCarry( *environment );
+	physics->DestroyEnvironment( environment );
 	auto *surfaces = static_cast<IPhysicsSurfaceProps *>( factory( VPHYSICS_SURFACEPROPS_INTERFACE_VERSION, nullptr ) );
 	const bool surfacesPassed = surfaces && CheckSurfaceProps( *surfaces );
 	FreeLibrary( module );
-	return dynamicsPassed && transferPassed && syncPassed && surfacesPassed ? 0 : 4;
+	return dynamicsPassed && transferPassed && syncPassed && carryPassed && surfacesPassed ? 0 : 4;
 }

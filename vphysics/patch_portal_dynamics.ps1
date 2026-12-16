@@ -163,12 +163,17 @@ $null = Edit-DonorSource 'vphysics\physics_object.h' @(
         "private:`r`n`tIVP_Controller *GetObjectGravityController() const;`r`n" +
         "`tbool m_useAlternateGravity;`r`n`tuint32 m_collisionHints;`r`npublic:")
 )
+# SetVelocityInstantaneous writes even when a carried object is stationary.
+# WakeNow revives sleeping cores but leaves an active core's idle timers running.
+$instantWake = "`tWakeNow();`r`n`r`n`tif ( velocity )"
 $objectSource = Edit-DonorSource 'vphysics\physics_object.cpp' @(
+    $instantWake,
     "void CPhysicsObject::${recheck})",
     "DestroyFrictionSnapshot( pSnapshot );`r`n}`r`n`r`nCPhysicsEnvironment",
     'return IsControlling( m_pObject->get_core()->environment->get_gravity_controller() );',
     'IVP_Controller *pGravity = m_pObject->get_core()->environment->get_gravity_controller();'
 ) @(
+    "`tWakeNow();`r`n`tcore->reset_freeze_check_values();`r`n`r`n`tif ( velocity )",
     "void CPhysicsObject::${recheck} bool searchForNewContacts )",
     "DestroyFrictionSnapshot( pSnapshot );`r`n`tif ( searchForNewContacts )`r`n`t`tRecheckCollisionFilter();`r`n}`r`n`r`nCPhysicsEnvironment",
     'return IsControlling( GetObjectGravityController() );',

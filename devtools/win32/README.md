@@ -396,7 +396,10 @@ python -B devtools\win32\test_modules.py --physics-only --run "out\win32\<run>"
 
 The suite compiles three probes and loads the run's VPhysics, Tier0 and
 VStdLib DLLs from an isolated directory. It checks collision, packed descriptor
-round trips, dynamics and prediction replay. For a separate comparison
+round trips, dynamics and prediction replay. The dynamics probe holds a
+stationary object for 8.5 simulated seconds, moves its target by 70 units,
+and verifies that the object follows and can sleep after velocity writes stop.
+For a separate comparison
 against the Steam DLL, use `vphysics\build_legacy_wrapper.ps1 -PortalPrediction`
 with a local development installation containing the runtime and import libraries.
 
