@@ -721,6 +721,14 @@ def compare(name):
             "?ShiftCarat@CVoxelTestChamber@@QAEXABVIntVector3D@@@Z",
             "?SetSelectionAllVolume@CVoxelTestChamber@@QAEXXZ",
         }
+        owners["chamberfaces.obj"] = {
+            "?SetPortalableAction@CVoxelTestChamber@@QAEXABVIntVector3D@@W4Orientation_t@@_N@Z",
+            "?SetSelectionSurfacePortalable@CVoxelTestChamber@@QAEX_N@Z",
+            "?SetSelectionVolumePortalable@CVoxelTestChamber@@QAEX_N@Z",
+            "?SetSelectionSurfacePortalableInvert@CVoxelTestChamber@@QAEXXZ",
+            "?SetSelectionVolumePortalableInvert@CVoxelTestChamber@@QAEXXZ",
+            "?PreservePortalability@CVoxelTestChamber@@QAEXABVIntVector3D@@0W4Orientation_t@@@Z",
+        }
         # Both original objects emitted the same inline methods.
         owners["viewportprojection.obj"] = {"?IsGeometryEnabled@CQP2EditorViewport@@QAE_NW4GeometryTypeFlag_t@@@Z"}
         owners["viewportkeyboard.obj"] = {"?MarkVoxelDataDirty@CQP2EditorViewport@@QAEXXZ"}

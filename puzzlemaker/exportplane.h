@@ -154,6 +154,8 @@ public:
 	void AddConnection( CEditorItemBase *, CEditorItemBase *, ConnectionType_t );
 	void OnDoubleClicked();
 	void DeleteSelection( bool );
+	void SetPortalableAction( const IntVector3D &, Orientation_t, bool );
+	void PreservePortalability( const IntVector3D &, const IntVector3D &, Orientation_t );
 	void SetSelectionSurfacePortalable( bool );
 	void SetSelectionVolumePortalable( bool );
 	void SetSelectionSurfacePortalableInvert();
@@ -231,6 +233,12 @@ public:
 
 private:
 	friend struct ChamberProbe;
+	void EditSelectedFaces( bool volume, bool invert, bool value );
+	static IntVector3D SurfaceNormal( Orientation_t side )
+	{
+		const int sign = side < ORIENTATION_X_NEG ? 1 : -1;
+		return IntVector3D( side % 3 == 0 ? sign : 0, side % 3 == 1 ? sign : 0, side % 3 == 2 ? sign : 0 );
+	}
 	void ResetDirty();
 	void ResetExportID();
 };
