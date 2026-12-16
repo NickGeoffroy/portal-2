@@ -18,6 +18,7 @@ struct AntLineGrid
 
 struct VoxelSurface_t : AntLineSurface_t
 {
+	void Initialize( Orientation_t, VoxelData_t * );
 	bool HasAntLineNodes() const;
 	void ResetAntLineTempData();
 	QVector<QVector<AntLineNode_t>> nodes;

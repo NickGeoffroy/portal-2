@@ -288,6 +288,8 @@ private:
 		IntVector3D &, IntVector3D & );
 	void FinishExtrusion();
 	void UpdateAntLineSurfaceTopology();
+	void RunSurfacePass( void ( CVoxelTestChamber::* )( const IntVector3D & ), bool & );
+	void GenerateCellSurfaces( const IntVector3D & );
 	void GenerateSurfaces();
 	void NeighboringSurfaces();
 	void UpdateCachedExportLimit();
