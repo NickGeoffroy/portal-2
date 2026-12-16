@@ -70,7 +70,6 @@ void CEditorItemBase::DeleteAllConnectionsOfType( const ConnectionType_t &type )
 
 // Other entry points in actions.obj and utils.obj must stay idle.
 double g_flCurTime;
-CQP2EditorMainWindow *GetMainWindow() { abort(); return nullptr; }
 void Camera_t::MovePivot( const QVector3D & ) { abort(); }
 void CEditorItemConnectionAntLine::OnWorldMoved( const IntVector3D & ) { abort(); }
 void CItemCatapult::AdjustCatapultWithHeight( float * ) { abort(); }
@@ -86,9 +85,13 @@ const QVector<CEditorItemConnection *> &CEditorItemBase::GetInputs() const { abo
 const QVector<CEditorItemConnection *> &CEditorItemBase::GetOutputs() const { abort(); return m_Outputs; }
 bool CEditorItemBase::CanTakeInputs( bool ) { abort(); return false; }
 bool CEditorItemBase::CanGiveOutputs( bool ) { abort(); return false; }
-const QVector3D &CEditorItemBase::GetLocalPos() const { abort(); return m_vecLocalPos; }
-void CEditorItemBase::SetPos( const IntVector3D &, const QVector3D & ) { abort(); }
-void CEditorItemBase::SetAngles( const IntVector3D & ) { abort(); }
+const QVector3D &CEditorItemBase::GetLocalPos() const { return m_vecLocalPos; }
+void CEditorItemBase::SetPos( const IntVector3D &pos, const QVector3D &local )
+{
+	m_ivVoxelPos = pos;
+	m_vecLocalPos = local;
+}
+void CEditorItemBase::SetAngles( const IntVector3D &angles ) { m_ivAng = angles; }
 SelectState_t CEditorItemBase::GetSelectState() const { abort(); return {}; }
 void CEditorItemBase::SetSelectState( SelectState_t ) { abort(); }
 void CEditorItemBase::SetConfigAction( int ) { abort(); }
@@ -240,12 +243,15 @@ static void Floods( CVoxelTestChamber &c )
 	}
 }
 
+#include "chamber_extrusion.h"
+
 int main()
 {
 	Selection( g_TestChamber );
 	Items( g_TestChamber );
 	Copies( g_TestChamber );
 	Floods( g_TestChamber );
+	Extrusions( g_TestChamber );
 	Rewind();
 	printf( "Chamber editing checks %d, failures %d\n", checks, failures );
 	return failures != 0;

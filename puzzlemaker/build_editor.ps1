@@ -426,10 +426,10 @@ try {
         Assert-BuildStep 'Link the editor backend probe'
         & "$work\editorbackend.exe"
         Assert-BuildStep 'Verify selection meshes, texture overrides and graphics state'
-        & $linker @linkFlags /out:chamber_edit.exe chamber_edit_probe.obj chambercarat.obj chamberfaces.obj chambercopy.obj chamberflood.obj chambervoxels.obj chamberselection.obj chamberportal.obj actions.obj utils.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
+        & $linker @linkFlags /out:chamber_edit.exe chamber_edit_probe.obj chamberbounds.obj chamberanchors.obj chambersize.obj chamberextrusion.obj chambercarat.obj chamberfaces.obj chambercopy.obj chamberflood.obj chambervoxels.obj chamberselection.obj chamberportal.obj actions.obj utils.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the chamber editing probe'
         & "$work\chamber_edit.exe"
-        Assert-BuildStep 'Verify reversible chamber edits, overlapping copies and flood fills'
+        Assert-BuildStep 'Verify chamber edits, overlapping copies, flood fills, extrusion and resizing'
         & $linker @linkFlags /out:chamber.exe chamber_probe.obj chamberstate.obj chambervoxels.obj chamberselection.obj chamberportal.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the chamber probe'
         & "$work\chamber.exe"
