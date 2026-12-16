@@ -23,7 +23,7 @@ keyboard commands, render passes, drawing, scene rendering, overlays,
 voxel shading, textured surfaces and scene dispatch. Four objects implement
 graphics state, render settings, texture creation and model loading. Three
 more handle geometry submission, model setup and drawing. The library
-contains 138 objects from 137 C++ sources and one assembly source.
+contains 144 objects from 143 C++ sources and one assembly source.
 The C++ sources include the complete item factory and item base.
 
 `mainwindow.cpp` constructs the game window, initializes the editor globals
@@ -387,7 +387,7 @@ path restores a timestamp-based filename and marks the chamber dirty. These
 are separate paths in the reference. Cleanup skips a folder that would be
 truncated by the 260-byte Win32 path buffer.
 
-Twenty-four C++ files implement 111 chamber methods, including both overloads
+Thirty C++ files implement 124 chamber methods, including both overloads
 of `GetVoxel` and `GetVoxelExtraData`. The chamber code in `recovered/datamodel.s` is
 the only assembly source left in Puzzle Maker.
 
@@ -462,6 +462,23 @@ the only assembly source left in Puzzle Maker.
 - `chamberneighbors.cpp` links the four edges of each face. Flat joins
   wrap the node indices. At corners a half-step on each face identifies
   the adjoining node.
+- `chambermaterials.cpp` selects white and black materials for the six
+  grid types. Overlay queries append the shared face ID followed by IDs
+  of matching brush fragments in creation order.
+- `chamberbrushes.cpp` writes 128-unit solids in the original plane order.
+  Faces beside open space use the shared grid ID. Hidden faces get a new
+  ID. Goo takes priority over the no-draw and grid materials.
+- `chamberlights.cpp` implements the optional ambient lighting pass.
+  The standalone probe calls it directly. The standard world export
+  leaves lighting to the item exporter.
+- `chamberworld.cpp` exports the outer shell and exposed solids, skipping
+  cells occupied by embedded items. Goo columns extend to the solid below.
+  Pools at different heights use the cheaper material.
+- `chamberexport.cpp` resets IDs and counters for each export, writes the
+  world before item entities and appends the camera and cordon settings.
+  A null output collects limits for the budget display.
+- `chamberfile.cpp` writes the VMF text through the editor file buffer
+  without a trailing null byte.
 
 The assembly uses AT&T syntax and MSVC linkage names from the supplied
 Win32 library. Each function uses instruction mnemonics and symbolic branch
@@ -491,8 +508,8 @@ new one. Add `-CheckAssembly` to compare the original and rebuilt objects
 with `tests/compare_assembly.py`. The checker compares public names, data,
 instructions, control flow and relocations. It allows equivalent branch
 widths, x87 register spellings and section offsets.
-The remaining assembly has 12,769 original instructions, 1,814 references
-and two embedded table regions. For the C++ viewport, the checker verifies
+The remaining assembly has 8,641 original instructions, 879 references
+and no embedded table regions. For the C++ viewport, the checker verifies
 ownership of all 221 named methods, the constructor and destructor, the
 global accessor and 28 public variables. It compares 23 static defaults
 with the supplied object. The startup probe checks the four paths and
@@ -1129,6 +1146,13 @@ The standalone `editorbackend_probe.cpp` simulates missing, unreadable and
 successful selection meshes. It verifies all 24 fallback vertices, UVs,
 12 triangles, repeat loads and unloads, animation defaults, material
 precedence and graphics state. The missing mesh diagnostics are expected.
+
+The standalone `chamber_vmf_probe.cpp` checks material selection, face IDs,
+brush planes, ambient lights, export limits and repeated exports. It compares
+the text with fingerprints from the original Win32 routines for a one-cell
+chamber, an embedded item and goo at one or two heights. The probe supplies
+the item callbacks and a memory-backed file to check failed opens and the
+exact byte count of a successful write.
 
 The standalone `chamber_surface_probe.cpp` exercises all 256 arrangements
 of solid cells around a shared corner. It checks node positions, reciprocal
