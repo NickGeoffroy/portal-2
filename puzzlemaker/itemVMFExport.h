@@ -6,18 +6,6 @@
 #include "tier0/tslist.h"
 #include "editorclient.h"
 
-template <typename T> class QVector : public CUtlVector<T>
-{
-public:
-	int size() const { return this->Count(); }
-	T &at( int i ) { return this->Element( i ); }
-	T &last() { return at( size() - 1 ); }
-	void pop_back() { this->RemoveMultipleFromTail( 1 ); }
-	void push_back( const T &value ) { this->AddToTail( value ); }
-	void clear() { this->Purge(); }
-	void append( const T &value ) { this->AddToTail( value ); }
-};
-
 enum ItemPropertyType_t
 {
 	INVALID_ITEM_PROPERTY = -1,

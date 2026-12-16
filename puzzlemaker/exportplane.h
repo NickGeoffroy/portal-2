@@ -83,7 +83,18 @@ private:
 	void GetTextureExtents( QVector3D *const points, QVector2D &mins, QVector2D &maxs ) const;
 };
 
-template <typename T> class QVector;
+template <typename T> class QVector : public CUtlVector<T>
+{
+public:
+	int size() const { return this->Count(); }
+	T &at( int i ) { return this->Element( i ); }
+	T &last() { return at( size() - 1 ); }
+	void pop_back() { this->RemoveMultipleFromTail( 1 ); }
+	void push_back( const T &value ) { this->AddToTail( value ); }
+	void clear() { this->Purge(); }
+	void append( const T &value ) { this->AddToTail( value ); }
+};
+
 class CEditorItemBase;
 class QColor;
 struct CollisionEntry_t;
@@ -249,7 +260,7 @@ public:
 	unsigned char chamberState[8];
 	CCarat m_carat;
 	float m_lastCompileTime;
-	CUtlVector<CEditorItemBase *> chamberItems;
+	QVector<CEditorItemBase *> chamberItems;
 	unsigned nextExportID;
 	VoxelData_t voxels[ChamberSize][ChamberSize][ChamberSize];
 	bool IsFullySubmerged( const IntVector3D &pos ) const
@@ -301,6 +312,7 @@ private:
 	void VMFSolid( int, int, int, ExportLimitData_t &, QString * );
 	void VMFLight( int, int, int, const QColor &, int, ExportLimitData_t &, QString * );
 	void AutoLightAmbient( QString * );
+	void VMFWorld( QString * );
 	void UpdateCachedExportLimit();
 	void ResetDirty();
 	void ResetExportID();
