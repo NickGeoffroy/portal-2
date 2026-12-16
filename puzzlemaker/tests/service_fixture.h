@@ -11,8 +11,10 @@ CMaterialReference::CMaterialReference( const char *, const char *, bool ) : m_p
 CMaterialReference::~CMaterialReference() = default;
 #endif
 
+#ifndef PUZZLEMAKER_TEST_EDITOR_LIFETIME
 CPuzzleMaker::CPuzzleMaker() = default;
 CPuzzleMaker::~CPuzzleMaker() = default;
+#endif
 void CPuzzleMaker::ApplySchemeSettings( vgui::IScheme * ) { UnexpectedServiceCall(); }
 bool CPuzzleMaker::FrameUpdate( bool ) { UnexpectedServiceCall(); }
 void CPuzzleMaker::RenderPuzzleMaker( FlashlightState_t *, CTextureReference *, CTextureReference *, VMatrix * ) { UnexpectedServiceCall(); }

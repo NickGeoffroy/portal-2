@@ -141,6 +141,7 @@ try {
     $tests += "$PSScriptRoot\tests\startup_probe.cpp"
     $tests += "$PSScriptRoot\tests\editormodel_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorbackend_probe.cpp"
+    $tests += "$PSScriptRoot\tests\editor_lifetime_probe.cpp"
     $tests += "$PSScriptRoot\tests\editoroverlay_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorresources_probe.cpp"
     $tests += "$PSScriptRoot\tests\editorfiles_probe.cpp"
@@ -423,6 +424,10 @@ try {
         Assert-BuildStep 'Link the editor backend probe'
         & "$work\editorbackend.exe"
         Assert-BuildStep 'Verify selection meshes, texture overrides and graphics state'
+        & $linker @linkFlags /out:editor_lifetime.exe editor_lifetime_probe.obj puzzlemaker_internal.obj stdafx.obj
+        Assert-BuildStep 'Link the editor lifetime probe'
+        & "$work\editor_lifetime.exe"
+        Assert-BuildStep 'Verify service defaults, global initialization and resource cleanup'
         & $linker @linkFlags /out:editoroverlay.exe editoroverlay_probe.obj editoroverlay.obj factory_fixture.obj editorcamera.obj intvector.obj carat.obj
         Assert-BuildStep 'Link the editor overlay probe'
         & "$work\editoroverlay.exe"
