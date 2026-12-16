@@ -338,29 +338,28 @@ void CGrabController::SetTargetPosition( const Vector &target, const QAngle &tar
 		m_timeToArrive = UTIL_GetSimulationInterval();
 #endif
 
-	if ( !IsUsingVMGrab() )
-	{
-		CBaseEntity *pAttached = GetAttached();
-		if ( pAttached )
-		{
 #if defined( GAME_DLL )
-			((CPortal_Player *)m_hHoldingPlayer.Get())->m_GrabControllerPersistentVars.m_vLastTargetPosition = target;
-			IPhysicsObject *pObj = pAttached->VPhysicsGetObject();
-			
-			if ( pObj != NULL )
-			{
+	CBaseEntity *pAttached = GetAttached();
+	if ( pAttached )
+	{
+		IPhysicsObject *pObj = pAttached->VPhysicsGetObject();
+		if ( IsUsingVMGrab() )
+		{
+			// A sleeping body stops receiving motion controller callbacks even
+			// though the viewmodel still tracks the player's carry target.
+			if ( pObj && pObj->IsMoveable() && pObj->IsAsleep() )
 				pObj->Wake();
-			}
+		}
+		else
+		{
+			((CPortal_Player *)m_hHoldingPlayer.Get())->m_GrabControllerPersistentVars.m_vLastTargetPosition = target;
+			if ( pObj )
+				pObj->Wake();
 			else
-			{
 				DetachEntity( false );
-			}
-#else
-			//TODO
-			//NDebugOverlay::BoxAngles( target, pAttached->CollisionProp()->OBBMins(), pAttached->CollisionProp()->OBBMaxs(), targetOrientation, 0, 255, 0, 25, 0.0f );
-#endif
 		}
 	}
+#endif
 }
 
 void CGrabController::GetTargetPosition( Vector *target, QAngle *targetOrientation )
