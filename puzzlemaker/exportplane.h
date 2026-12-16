@@ -94,7 +94,7 @@ struct VoxelData_t
 {
 	bool m_bSolid;
 	VoxelGooState_t m_gooState;
-	unsigned char surfaceFlags[3];
+	bool portalable[3];
 	bool dark[3];
 	unsigned char material[3];
 	unsigned char drawDecorators; // One bit per visible face.
@@ -133,6 +133,7 @@ public:
 	bool ExportVMFFile( const QString & );
 	void PieceAcrossFrom( const CEditorItemBase *, IntVector3D *, int, bool );
 	void PieceAcrossFrom( const CEditorItemBase *, const IntVector3D &, const IntVector3D &, IntVector3D *, int, bool );
+	float PortalabilityFactor( const IntVector3D &, const IntVector3D &, bool );
 	float SelectionPortalabilityFactor( bool );
 	void SetSelectionAllVolume();
 	bool IsSelectionAllSolid();
