@@ -11,6 +11,7 @@ import subprocess as sp
 import sys
 from uuid import uuid4
 
+import dxvk
 import gc_schema
 import inventory
 
@@ -43,7 +44,7 @@ STANDALONE_LIBRARIES = ("resourcefile", "vbsp2lib")
 DEFAULT_TARGETS = TARGETS + STANDALONE_LIBRARIES
 BUILD_TOOLS = ("protoc",)
 MANIFEST_ALIASES = {"jpeglib_mfc": "jpeglib", "shaderapivk": "shaderapidx9"}
-SELECTABLE = DEFAULT_TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS
+SELECTABLE = DEFAULT_TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS + ("dxvk_d3d9",)
 HELPERS = {
     "puzzlemaker_lib": "puzzlemaker/build_editor.ps1",
     "responserules_runtime": "responserules/runtime/build_runtime.ps1",
@@ -367,6 +368,7 @@ def main():
     parser.add_argument("--target", choices=SELECTABLE, action="append",
                         help="repeat to select multiple targets")
     parser.add_argument("--with-physics", action="store_true", help="also build the optional VPhysics wrapper")
+    parser.add_argument("--with-dxvk", action="store_true", help="build the optional DXVK D3D9 runtime")
     parser.add_argument("--with-mfc", action="store_true", help="also build the MFC file dialog")
     parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true", help="check inputs without compiling")
@@ -384,10 +386,19 @@ def main():
         targets.append("vphysics")
     if args.with_mfc and "filesystemopendialog" not in targets:
         targets.append("filesystemopendialog")
+    if args.with_dxvk and "dxvk_d3d9" not in targets:
+        targets.append("dxvk_d3d9")
     tools = find_tools()
     needed = [tools / "link.exe", tools / "lib.exe", tools / "cl.exe", VC / "bin/cl.exe",
               VC / "include/stdio.h", VC / "lib/libcmt.lib", WIN / "Include/windows.h",
               WIN / "Lib/kernel32.lib"]
+    build_dxvk = "dxvk_d3d9" in targets
+    if build_dxvk:
+        dxvk.check_source(dxvk.SOURCE)
+        sdk_bin = KITS / "bin" / SDK10 / "x86"
+        needed += [sdk_bin / "rc.exe", tools.parents[2] / "include/vector",
+                   KITS / "Include" / SDK10 / "ucrt/stdio.h", KITS / "Lib" / SDK10 / "um/x86/kernel32.lib"]
+        dxvk_env = dxvk.environment(msvc_environment(tools), tools, sdk_bin)
     if "vphysics" in targets:
         needed.extend(DONOR / name for name, _ in physics_sources() if name.endswith((".cpp", ".h")))
     if "gc" in targets and args.check:
@@ -413,7 +424,7 @@ def main():
             exports, symbols = import_names(spec)
             if symbols:
                 needed.append(tools / "ml.exe")
-            if args.import_dir:
+            if args.import_dir and not (build_dxvk and name == "dxvk_d3d9"):
                 folder = args.import_dir
                 if name in ("d3d9", "d3dx9_43"):
                     windows = Path(os.environ["SystemRoot"])
@@ -434,12 +445,14 @@ def main():
                 needed.append(ROOT / item.partition(" ")[0])
     order = build_order(targets, specs)
     products = [name for name in order if name in TARGETS + OPTIONAL_TARGETS + BUILD_TOOLS]
+    if build_dxvk:
+        products.append("dxvk_d3d9")
     if "tier0" in products:
         needed.extend([resource_compiler().with_name("mc.exe"), ROOT / "tier0/valveetwprovider.man"])
     missing = [str(p) for p in dict.fromkeys(needed) if not p.is_file()]
     if missing:
         raise RuntimeError("Missing build inputs\n" + "\n".join(missing))
-    print("Inputs found for", ", ".join(name for name in order if name in SELECTABLE))
+    print("Inputs found for", ", ".join(name for name in order if name in products or name in STANDALONE_LIBRARIES))
     if args.check:
         return
 
@@ -455,6 +468,10 @@ def main():
             helper(target, out)
         elif "imports" in specs[target]:
             build_import(target, specs[target], out, tools)
+            if build_dxvk and target == "dxvk_d3d9":
+                dll = dxvk.build_runtime(dxvk.SOURCE, out, dxvk_env, args.jobs, run)
+                verify_exports(dll, import_names(specs[target])[0], tools)
+                print(f"  Built {dll}")
         elif target == "vphysics":
             build_physics(out)
         else:

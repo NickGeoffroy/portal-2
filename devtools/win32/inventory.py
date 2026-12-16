@@ -39,7 +39,7 @@ def write_build(out, targets, specs, static):
 
     inputs = {}
     for name, spec in specs.items():
-        if "imports" in spec:
+        if "imports" in spec and name not in targets:
             rows.append(("Import library", f"lib/{name}.lib", name))
         for path in spec.get("libraries", []):
             if not path.startswith("@"):
